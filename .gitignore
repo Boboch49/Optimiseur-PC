@@ -1,0 +1,20 @@
+# Fichiers produits par Construire.bat
+*.exe
+*.zip
+*.rar
+Outils/
+Distribution/
+# Données locales et secrets : ne jamais publier
+Cles/
+Journaux/
+Sauvegardes/
+_tests/
+_anciennes_versions/
+*.pem
+*.key
+
+# Outils et configuration du serveur de mises à jour (privés)
+serveur/
+Publier_*
+Mettre_a_jour_Serveur.*
+serveur.txt

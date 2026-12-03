@@ -1,0 +1,387 @@
+0	PC-Optimalisator
+1	door Cédric Boboch
+2	PC-Optimalisator v1.6\nGemaakt door Cédric Boboch © 2026
+3	Overzicht van je pc: vrije ruimte, geheugen, gezondheid van de schijven. Begin hier.
+4	Dashboard
+5	Nutteloze bestanden verwijderen die schijfruimte innemen. Je documenten worden nooit aangeraakt.
+6	Opschonen
+7	Kiezen welke programma's vanzelf starten als je de pc aanzet. Hoe minder, hoe sneller de pc opstart.
+8	Opstarten
+9	De pc scannen met Microsoft Defender en een tweede mening vragen aan ClamAV (ingebouwde gratis antivirus).
+10	Antivirus
+11	Zoeken naar adware en ongewenste programma's die je browser wijzigen of advertenties tonen.
+12	Beveiliging (adware)
+13	Tracking door Microsoft, Windows-advertenties en nutteloze apps uitschakelen.
+14	Privacy
+15	Hulpmiddelen tegen hardnekkige virussen en om een pc te repareren die niet meer opstart.
+16	Noodhulp (offline)
+17	Gratis opensourcetools die bij de Optimalisator horen (temperaturen, hulp op afstand, noodstick...). Ze werken zelfs zonder internet.
+18	Gereedschapskist
+19	Stuurprogramma's zijn de kleine programma's die je hardware laten werken (videokaart, wifi, geluid...). Hier werk je ze bij.
+20	Stuurprogramma's en software
+21	Je schijven bekijken, partities vergroten of verkleinen met een schuifregelaar en van schijf wisselen (klonen).
+22	Schijven en partities
+23	Gamemodus (alle kracht voor je games) en benodigde onderdelen (Visual C++, DirectX...).
+24	Games
+25	Instellingen om de pc sneller te maken.
+26	Prestaties
+27	Veelvoorkomende problemen oplossen: geen geluid, geen internet, apparaat werkt niet, verkeerde resolutie.
+28	Probleemoplossing
+29	Controleert of Windows-bestanden beschadigd zijn en herstelt ze. Handig als de pc crasht.
+30	Herstel
+31	Alles over je pc: processor, geheugen, moederbord, BIOS, videokaart, schijven, netwerk.
+32	Systeemoverzicht
+33	Blijvende instellingen zodat de schijf niet opnieuw volloopt. Je kunt hier ook alles ongedaan maken.
+34	Blijvende instellingen
+35	Analyseert de pc: schijfruimte, geheugen, schijfgezondheid, opstartprogramma's... Wijzigt niets.
+36	ANALYSEREN
+37	Klik om te controleren
+38	De staat van je pc in één oogopslag. „Alles optimaliseren” voert de aanbevolen acties uit, met eerst een herstelpunt.
+39	Alles optimaliseren van A tot Z
+40	Voert alle aanbevolen optimalisaties in één keer uit. Eerst wordt een herstelpunt gemaakt en een venster vraagt om bevestiging.
+41	Hulp op afstand krijgen
+42	Maakt zelf een ID en wachtwoord aan om telefonisch voor te lezen aan de vertrouwenspersoon die je helpt. Je ziet alles wat die doet en kunt altijd verbreken.
+43	Grootste mappen zoeken
+44	Toont de mappen die de meeste ruimte innemen. Verwijdert niets.
+45	Live
+46	De processor is het „brein” van de pc. De belasting toont hoe hard hij nu werkt: onder 50% in rust is normaal.
+47	Processor
+48	De videokaart berekent beelden (games, video's, 3D). De belasting stijgt vooral bij gamen. Boven 85 °C: stof verwijderen en ventilatoren controleren.
+49	Videokaart
+50	Temperaturen van Windows. Groen = normaal, oranje = warm, rood = te heet (stof verwijderen, ventilatoren controleren).
+51	Temperaturen
+52	CPU-temperatuur tonen
+53	Windows geeft op deze pc geen processortemperatuur. Deze knop installeert LibreHardwareMonitor (gratis en open source), dat die uitleest, en start het. Laat het open (het kan naast de klok geminimaliseerd worden): de Optimalisator toont de temperatuur dan automatisch.
+54	Algemene staat
+55	Schijf C:
+56	Geheugen (live)
+57	Het RAM-geheugen bevat de geopende programma's. Zit het vaak boven 90%, dan wordt de pc traag: sluit programma's of voeg RAM toe.
+58	Gezondheid van de schijven
+59	Energie
+60	Wat ruimte inneemt
+61	De grootste mappen
+62	Maakt ruimte vrij op schijf C:. Je map Downloads en je documenten worden nooit aangeraakt.
+63	Bestanden die programma's maken om te werken en vergeten te wissen. Veilig.
+64	Tijdelijke bestanden
+65	Temp van Windows en je account (ouder dan 2 dagen)
+66	Het officiële opschoonprogramma van Windows: oude updates, foutrapporten, miniaturen... Veilig.
+67	Windows Schijfopruiming
+68	Systeembestanden, oude updates, foutrapporten, miniaturen, vorige Windows
+69	Windows bewaart een kopie van al geïnstalleerde updates. Die kan veilig worden verwijderd.
+70	Windows Update-cache
+71	Al geïnstalleerde updates, opnieuw gedownload indien nodig
+72	Windows bewaart oude versies van onderdelen. Comprimeren maakt ruimte vrij maar duurt even.
+73	Windows-onderdelen (WinSxS)
+74	Comprimeert oude onderdelen — 5 tot 20 minuten
+75	Leegt de prullenbak. Let op: de inhoud gaat definitief verloren.
+76	Prullenbak legen
+77	Definitief
+78	Opschonen
+79	Schoont de aangevinkte onderdelen op. De vrijgemaakte ruimte wordt aan het eind getoond.
+80	Opstartprogramma's
+81	Minder opstartprogramma's = Windows start sneller. Een uitgeschakeld programma blijft geïnstalleerd en kan hier altijd weer worden ingeschakeld.
+82	Lijst vernieuwen
+83	Leest de lijst met programma's die met Windows starten opnieuw in.
+84	Beveiliging: adware, PUP's en browserkapers
+85	Drie niveaus: de snelle scan van de Optimalisator, de bescherming van Microsoft en gespecialiseerde scanners voor een grondige scan.
+86	1. Snelle scan
+87	Bekende ongewenste programma's, opgelegde proxy, browser „beheerd door een organisatie”, gewijzigd hosts-bestand, taken die advertenties openen, gekaapte snelkoppelingen, extensies die de startpagina of zoekmachine wijzigen.
+88	Zoeken
+89	Zoekt naar tekenen van adware. Verwijdert niets: jij beslist voor elk gevonden item.
+90	Geïnstalleerde extensies (controleer ze: verwijder wat je niet kent)
+91	2. Bescherming van Microsoft
+92	Schakelt het blokkeren van mogelijk ongewenste apps in Microsoft Defender en Edge in (geen effect op Defender als een andere antivirus zoals McAfee actief is).
+93	PUP-blokkering inschakelen
+94	Laat de Windows-antivirus ongewenste programma's blokkeren (werkbalken, nep-optimalisators...).
+95	Microsoft Safety Scanner-scan
+96	Gratis antivirusprogramma van Microsoft, gedownload van de officiële site. Het scant de hele pc en verwijdert wat het vindt.
+97	Safety Scanner: officieel Microsoft-hulpmiddel, elke keer gedownload (≈200 MB), handtekening gecontroleerd, verwijdert dreigingen. 10 tot 30 min.
+98	3. Anti-adwarespecialist
+99	AdwCleaner (Malwarebytes) is de gratis referentie tegen adware, PUP's en browserkapers. Het opent op de officiële pagina: start het, klik op „Scannen” en dan „Opschonen”.
+100	AdwCleaner downloaden
+101	Opent de officiële site van AdwCleaner, het gratis referentieprogramma tegen adware.
+102	Vermindert wat Windows naar Microsoft stuurt, verwijdert advertenties en onnodig verbruik. Alles wordt eerst opgeslagen en kan met één klik worden hersteld. Windows Update blijft werken (essentieel voor de veiligheid).
+103	Tracking en gegevensverzameling
+104	Windows stuurt voortdurend gebruiksgegevens naar Microsoft. We stoppen de dienst die ze verstuurt en zetten het niveau op het toegestane minimum (bij Windows Home en Pro legt Microsoft een „vereist” minimum op).
+105	Telemetrie op minimum
+106	Stopt de dienst die diagnostische gegevens naar Microsoft stuurt
+107	Windows geeft elke pc een uniek nummer voor gerichte advertenties. We schakelen het uit.
+108	Advertentie-ID
+109	Voorkomt dat apps je volgen voor advertenties
+110	Microsoft gebruikt je diagnostische gegevens voor „tips” en aanbiedingen en vraagt soms om feedback. We schakelen beide uit.
+111	Persoonlijke ervaringen en feedbackverzoeken
+112	Geen tips meer op basis van je gegevens, geen enquêtes
+113	Windows kan de apps en bestanden die je opent vastleggen en naar je Microsoft-account sturen. We schakelen het uit.
+114	Activiteitengeschiedenis
+115	Windows bewaart en verstuurt geen lijst meer van wat je doet
+116	Windows analyseert wat je typt en met de pen schrijft om suggesties te „verbeteren” en kan dit naar Microsoft sturen. We schakelen het uit.
+117	Verzamelen van typ- en schrijfgegevens
+118	Windows leert niet meer van wat je typt
+119	Taken draaien stiekem om informatie te verzamelen en te versturen. Ze gebruiken ook processor en schijf. We schakelen ze uit.
+120	Geplande verzameltaken
+121	Programma voor verbetering van de gebruikerservaring, compatibiliteitscontroles...
+122	Als een programma crasht, stuurt Windows een rapport naar Microsoft. Verzenden kan worden uitgezet (ontwikkelaars hebben dan minder info om fouten op te lossen).
+123	Geen crashrapporten meer versturen
+124	Rapporten blijven op de pc en gaan niet meer naar Microsoft
+125	Advertenties en verspilde middelen
+126	Windows toont overal „suggesties” (advertenties) en installeert soms ongevraagd games of apps. We schakelen dat allemaal uit.
+127	Advertenties en suggesties van Windows
+128	Startmenu, vergrendelscherm, Instellingen, vanzelf geïnstalleerde apps
+129	Als je iets typt in het Startmenu, stuurt Windows het ook naar Bing. We houden het zoeken alleen op je pc (sneller).
+130	Bing-zoeken in het Startmenu
+131	Zoeken blijft op je pc in plaats van naar internet te gaan
+132	Het Widgets-paneel laadt nieuws en advertenties op de achtergrond en gebruikt geheugen. Let op: het weerbericht linksonder verdwijnt ook.
+133	Widgets en nieuws
+134	Verwijdert het nieuwspaneel (en het weer) van de taakbalk
+135	Copilot is de AI-assistent van Microsoft. Recall (op sommige nieuwe pc's) maakt voortdurend schermafbeeldingen. We schakelen beide uit.
+136	Copilot en Recall
+137	Ingebouwde AI-assistent en automatische schermafbeeldingen (Recall)
+138	Bespaart geheugen en processor. Let op: sommige apps (Mail, Teams, Telefoon...) sturen geen meldingen meer als ze gesloten zijn.
+139	Store-apps op de achtergrond
+140	Microsoft Store-apps draaien niet meer als ze gesloten zijn
+141	Toepassen
+142	Past de aangevinkte instellingen toe. Eerst worden een herstelpunt en een registerback-up gemaakt.
+143	Alles herstellen naar standaard
+144	Zet al deze instellingen terug zoals Windows ze oorspronkelijk had.
+145	Nutteloze vooraf geïnstalleerde apps
+146	Apps die standaard met Windows of door de fabrikant zijn geïnstalleerd. Vink aan wat je niet wilt: ze kunnen opnieuw uit de Microsoft Store worden geïnstalleerd als je van gedachten verandert.
+147	Toont bekende nutteloze vooraf geïnstalleerde apps. Verwijdert niets.
+148	Aangevinkte apps verwijderen
+149	Verwijdert de aangevinkte apps voor jouw account.
+150	Defender is de in Windows ingebouwde antivirus (een van de beste gratis). ClamAV is een gratis antivirus die bij de Optimalisator hoort, handig als tweede mening over een usb-stick of verdachte map.
+151	Microsoft Defender
+152	Bijwerken
+153	Downloadt de nieuwste virusdefinities (internet nodig).
+154	Snelle scan
+155	Controleert de plekken waar virussen zich het vaakst verstoppen. Enkele minuten.
+156	Volledige scan
+157	Controleert alle bestanden op de pc. Kan meer dan een uur duren; je kunt de pc blijven gebruiken.
+158	Map / stick scannen
+159	Kies een map of usb-stick om te scannen.
+160	Maximale bescherming
+161	Zet alles aan wat Defender kan: realtime, cloud, blokkeren van ongewenste software, gevaarlijke sites, updates elke 4 uur en dagelijks een snelle scan.
+162	Laatst gevonden dreigingen
+163	Actieve dreigingen verwijderen
+164	Verwijdert nog actieve dreigingen die Defender vond of zet ze in quarantaine.
+165	Je antivirus vervangen door Microsoft Defender
+166	Verwijderen en overstappen op Defender
+167	Verwijdert de betaalde of proefantivirus. Na het herstarten schakelt Defender zichzelf weer in en zet de Optimalisator maximale bescherming aan.
+168	Tweede mening: ClamAV (ingebouwd)
+169	ClamAV scant niet in realtime en vindt minder virussen dan Defender: het dient om een twijfel te bevestigen. De definities komen met de Optimalisator; werk ze bij als de pc online is.
+170	Kies een map of usb-stick: ClamAV scant hem zonder iets te verwijderen.
+171	ClamAV bijwerken
+172	Downloadt nieuwe ClamAV-definities (internet nodig, enkele MB per dag).
+173	Noodhulp en offline scan
+174	Voor virussen die zich verstoppen terwijl Windows draait, en voor de dag dat Windows niet meer start.
+175	Offline scan met Microsoft Defender
+176	De pc herstart en Defender scant de schijf VOORDAT Windows start (ongeveer 15 minuten), daarna start Windows normaal. Sla eerst je werk op. Microsoft Defender moet de actieve antivirus zijn.
+177	Herstarten en offline scannen
+178	De pc herstart en de Windows-antivirus zoekt virussen VOORDAT Windows start: sommige virussen kunnen zich niet verstoppen.
+179	Bestand controleren met ~70 antivirussen
+180	Berekent de vingerafdruk (SHA-256) van het bestand en opent het VirusTotal-rapport met resultaten van de meeste antivirusmakers. Het bestand zelf wordt niet verstuurd.
+181	Bestand kiezen…
+182	Een verdacht bestand? Deze knop vraagt ongeveer 70 antivirussen of ze het als gevaarlijk kennen. Het bestand wordt niet verstuurd.
+183	Nood-usb-stick — met één klik
+184	Steek een usb-stick in: hij wordt vanzelf herkend. Kies daarna wat erop moet. Niets in te stellen, niets te downloaden.
+185	Steek een usb-stick in…
+186	Hij wordt automatisch herkend.
+187	Er zijn meerdere sticks ingestoken: kies welke je wilt gebruiken.
+188	De pc start op met een antivirus (ClamAV) in plaats van Windows: virussen kunnen zich niet verstoppen. Stick van minstens 1 GB.
+189	ANTIVIRUS-stick
+190	reinigt een besmette pc
+191	Rescuezilla: kopieert een schijf naar een andere (bv. naar een nieuwe SSD), maakt een back-up of herstelt de hele pc. Stick van minstens 4 GB.
+192	KLOON-stick
+193	een schijf kopiëren of back-uppen
+194	Daarna: steek de stick in de pc die hersteld moet worden, zet hem aan en druk meerdere keren op de toets voor het opstartmenu (F12 Dell/Lenovo/Acer, F9 HP, F8 Asus, F11 MSI, Esc) en kies de usb-stick.
+195	Nood-usb-stick met meerdere antivirussen
+196	Maak hem NU, zolang de pc werkt. Met Ventoy kan één usb-stick (8 GB of meer) meerdere nood-antivirussen bevatten: bij het opstarten kies je welke. Ze werken ook als Windows niet meer start.\n\n1. Installeer Ventoy op de stick (hij wordt gewist).\n2. Download de ISO-bestanden van ESET SysRescue Live en Kaspersky Rescue Disk.\n3. Kopieer de .iso-bestanden gewoon naar de stick.\n4. Als het nodig is: steek de stick in, start de pc met F9 (HP), F12 (Dell, Lenovo) of F8 (Asus) en kies de antivirus.
+197	1. Ventoy (ingebouwd)
+198	Ventoy maakt van een usb-stick een noodstick die meerdere hulpmiddelen tegelijk kan bevatten.
+199	2. ESET SysRescue Live
+200	Nood-antivirus van ESET: start vanaf de usb-stick, ook als Windows niet meer werkt.
+201	2. Kaspersky Rescue Disk
+202	Nood-antivirus van Kaspersky: start vanaf de usb-stick, ook als Windows niet meer werkt.
+203	Windows-herstelomgeving
+204	Herstart in het blauwe scherm „Kies een optie”: Opstartherstel, Systeemherstel (herstelpunten van de Optimalisator), een update verwijderen, opdrachtprompt. Als Windows helemaal niet start, verschijnt dit scherm vanzelf na 2 of 3 mislukte pogingen.
+205	Herstarten in herstelmodus
+206	Herstart in het probleemoplossingsscherm van Windows (opstarten herstellen, terug naar een herstelpunt...).
+207	Deze gratis hulpmiddelen horen bij de Optimalisator: ze werken ook zonder internet. Als de pc online is, kun je ze bijwerken via hun officiële GitHub-pagina (de vingerafdruk van elk bestand wordt gecontroleerd).
+208	Bijwerken via GitHub
+209	Downloadt de nieuwste officiële versie van elk hulpmiddel van GitHub (alleen gewijzigde). Internet nodig.
+210	Licenties
+211	Toont de licentie van elk hulpmiddel en het adres van de broncode.
+212	Officiële stuurprogramma's via Windows Update, het programma van je videokaart, het programma van je pc-fabrikant en software-updates.
+213	Stuurprogramma's via Windows Update
+214	Vraagt Windows Update of er nieuwere stuurprogramma's zijn voor je hardware. Installeert niets.
+215	Gevonden stuurprogramma's installeren
+216	Installeert de gevonden stuurprogramma's. Het zijn officiële, door Microsoft gecontroleerde stuurprogramma's.
+217	Je stuurprogramma's
+218	Geïnstalleerde stuurprogramma's van fabrikanten, van oud naar nieuw. Ouder dan 3 jaar is oranje gemarkeerd: zoek een nieuwere versie met de knop „Catalogus”.
+219	Mijn stuurprogramma's tonen
+220	Toont je stuurprogramma's met versie en datum. Wijzigt niets.
+221	Back-up van stuurprogramma's (en offline stuurprogramma's)
+222	Kopieert al je stuurprogramma's naar een map (bij voorkeur op een usb-stick). Na een herinstallatie van Windows zet „Herstellen” ze allemaal in één keer terug, zelfs zonder internet.
+223	Mijn stuurprogramma's back-uppen
+224	Kies een map of usb-stick: alle stuurprogramma's worden daarheen gekopieerd. Wijzigt niets aan de pc.
+225	Stuurprogramma's herstellen
+226	Kies een back-upmap: Windows installeert de stuurprogramma's erin voor de aanwezige hardware.
+227	Databases met stuurprogramma's
+228	De Microsoft Update-catalogus bevat officiële ondertekende stuurprogramma's van fabrikanten. SDIO (Snappy Driver Installer Origin) is een gratis opensourceprogramma met offline pakketten: voor hardware die niets anders vindt.
+229	Microsoft Update-catalogus
+230	Opent de officiële catalogus met stuurprogramma's van Windows Update. Tip: de knoppen „Catalogus” naast elk apparaat zoeken voor je.
+231	TousLesDrivers.com
+232	Franse site met stuurprogramma's en het detectieprogramma „Mes Drivers”. Tip: de knop „TousLesDrivers” naast elk defect apparaat (pagina Probleemoplossing) zoekt voor je.
+233	Ontbrekende stuurprogramma's installeren (automatisch)
+234	Alles gebeurt vanzelf, zonder vensters: herstelpunt, zoeken, alleen nuttige pakketten downloaden en ontbrekende stuurprogramma's installeren. Internet nodig.
+235	Website van SDIO
+236	Opent de officiële site van SDIO (versie „Origin”, de enige veilige: de oude „Snappy Driver Installer” is dat niet meer).
+237	Start een analyse om je videokaart te herkennen.
+238	Programma openen
+239	Opent de software van je videokaart, met de nieuwste stuurprogramma's (belangrijk voor games).
+240	Programma van de fabrikant (BIOS en specifieke stuurprogramma's)
+241	Start een analyse om de fabrikant te herkennen.
+242	Installeren / openen
+243	De officiële software van het merk van je pc, die het BIOS en specifieke stuurprogramma's bijwerkt.
+244	Intel Driver & Support Assistant
+245	Officieel Intel-programma om wifi, Bluetooth en chipset bij te werken.
+246	Geïnstalleerde software
+247	Updates bekijken
+248	Toont geïnstalleerde software met een nieuwere versie. Wijzigt niets.
+249	Alles bijwerken
+250	Werkt al je software in één keer bij. Sluit eerst je programma's.
+251	Overstappen op een snellere of grotere schijf zonder Windows opnieuw te installeren: de hele oude schijf wordt naar de nieuwe gekopieerd (klonen), daarna wordt C: vergroot.
+252	LET OP: risico op gegevensverlies
+253	Partities wijzigen, verwijderen of maken kan BESTANDEN DOEN VERLIEZEN bij een verkeerde handeling, stroomstoring of defecte schijf. Een partitie verwijderen wist ALLE inhoud, definitief. Vóór elke wijziging: maak een back-up van je belangrijke bestanden (foto's, documenten) op een andere schijf of stick, sluit de laptop aan op het stroomnet en doe niets als je het niet zeker weet. Bij twijfel: vraag hulp (pagina Probleemoplossing).
+254	Zolang dit vakje niet is aangevinkt, kan geen enkele partitie worden gewijzigd.
+255	Ik begrijp de risico's, heb mijn belangrijke bestanden geback-upt en accepteer het wijzigen van de partities.
+256	Vernieuwen
+257	Leest de lijst met aangesloten schijven opnieuw in.
+258	Je schijven
+259	Klik op een partitie in een gekleurde balk: er verschijnt een schuifregelaar om te vergroten of verkleinen, en de balk toont het resultaat vóór je bevestigt. Klik op vrije (grijze) ruimte om een nieuwe partitie te maken.
+260	De stappen
+261	1. Sluit de nieuwe schijf aan: in een vrije sleuf van de pc (M.2, SATA) of in een usb-behuizing.\n2. Controleer hierboven dat hij verschijnt en groter is dan de GEBRUIKTE ruimte van de oude schijf.\n3. Kloon de oude schijf naar de nieuwe met een van de programma's hieronder („Schijf klonen” / „Disk Clone”).\n4. Zet de pc uit. Vervang de oude schijf door de nieuwe, of kies de nieuwe als eerste opstartschijf in het BIOS (F10 bij HP, anders F2 of Del).\n5. Start op vanaf de nieuwe schijf, open de Optimalisator en klik op „C: vergroten” als er ongebruikte ruimte is.\n6. Bewaar de oude schijf een paar dagen onaangeroerd: het is je back-up als er iets misgaat.
+262	Gratis kloonprogramma's
+263	Klonen gebeurt met gespecialiseerde, beproefde software: een verkeerde doelschijf kan gegevens wissen, zij beschermen daartegen.
+264	Hasleo Disk Clone (Windows)
+265	Gratis software voor Windows: de eenvoudigste manier om een schijf te klonen.
+266	Rescuezilla (usb-stick)
+267	Gratis opensourceprogramma dat vanaf een usb-stick start (kan op de Ventoy-stick). Zeer betrouwbaar, ook als Windows niet meer start.
+268	Clonezilla (experts)
+269	Zeer krachtig gratis programma maar in tekstmodus: voor gevorderden.
+270	Samsung Data Migration
+271	Is je NIEUWE schijf een Samsung, dan is hun officiële kloonsoftware gratis en heel eenvoudig.
+272	Na het klonen: C: vergroten
+273	Klik op „Vernieuwen” om te controleren.
+274	C: maximaal vergroten
+275	Na klonen naar een grotere schijf houdt C: vaak de oude grootte. Deze knop geeft het alle vrije ruimte van de schijf. Je bestanden worden niet aangeraakt.
+276	Lost de meest voorkomende problemen op met één klik. Elk programma legt in het logboek hieronder uit wat het deed.
+277	Hulp op afstand — met één klik
+278	Gratis, zonder account, zonder installatie (RustDesk is ingebouwd). Kies wie je bent:
+279	Je pc maakt zelf een ID en wachtwoord aan: lees ze telefonisch voor aan wie je helpt.
+280	Ik heb hulp nodig
+281	we gaan deze pc repareren
+282	Je neemt de pc van een vriend over: hij leest je zijn ID en wachtwoord voor.
+283	Ik ben de helper
+284	ik repareer de pc van een vriend
+285	Lees deze twee codes voor aan wie je helpt:
+286	ID
+287	WACHTWOORD
+288	Als hij verbindt, zie je alles wat hij doet. Je kunt altijd verbreken.
+289	Hulp beëindigen (toegang verbreken)
+290	Sluit RustDesk en wijzigt het wachtwoord: niemand kan nog verbinden.
+291	Typ de twee codes die je vriend op zijn scherm voorleest:
+292	Verbinden
+293	Opent het scherm van je vriend in een venster.
+294	Plan B: Snelle hulp van Windows
+295	Microsoft-programma ingebouwd in Windows 10 en 11 (de helper heeft een Microsoft-account nodig).
+296	Veiligheid: geef nooit toegang tot je pc aan iemand die je belt of schrijft zonder dat je erom vroeg (nep-Microsoft-support, nep-bankmedewerker). Een echt bedrijf vraagt nooit om je pc over te nemen.
+297	Geen geluid
+298	Herstart de audiodiensten van Windows, zet uitgeschakelde geluidsuitgangen weer aan en detecteert de hardware opnieuw.
+299	Geluid herstellen
+300	Veilig: herstart de audio van Windows. Sluit eerst lopende video's of muziek.
+301	Geen internet
+302	Schakelt uitgeschakelde netwerkkaarten in, leegt de DNS-cache, reset Winsock en TCP/IP, vernieuwt het IP-adres. Daarna is een herstart nodig.
+303	Netwerk herstellen
+304	Reset de netwerkinstellingen van Windows (zoals de opdracht „netsh winsock reset”). De verbinding kan even wegvallen. Herstart de pc daarna.
+305	Defecte apparaten
+306	Toont hardware die niet werkt (geel uitroepteken in Apparaatbeheer), met knoppen om het te herstellen.
+307	Toont defecte apparaten. Wijzigt niets.
+308	Verkeerde schermresolutie
+309	Controleert of de videokaart zijn echte stuurprogramma gebruikt en niet het noodstuurprogramma van Windows (wazig beeld, vergrendelde resolutie).
+310	Controleren
+311	Controleert het stuurprogramma van de videokaart en toont de huidige resolutie.
+312	Beeldscherminstellingen
+313	Opent Instellingen > Beeldscherm om de „aanbevolen” resolutie te kiezen.
+314	Oude apparaten
+315	Windows onthoudt elke usb-stick, muis, printer of scherm die ooit is aangesloten. Deze „spoken” zijn onschuldig maar vullen de lijst en kunnen conflicten veroorzaken.
+316	Telt oude, niet-aangesloten apparaten. Wijzigt niets.
+317	Alles opschonen
+318	Verwijdert oude apparaten uit de lijst van Windows. Worden ze weer aangesloten, dan installeert Windows ze automatisch opnieuw.
+319	Alle kracht van de pc voor je games, en de onderdelen die games nodig hebben.
+320	Gamemodus
+321	Uit
+322	Zet de processor op volle kracht en pauzeert nutteloze achtergrondtaken tijdens het gamen (indexering, updates, telemetrie...). Vergeet niet hem daarna uit te zetten: alles wordt zoals voorheen.
+323	Gamemodus inschakelen
+324	Energiebeheer op maximum, achtergronddiensten gepauzeerd, Windows-gamemodus aan.
+325	Uitschakelen
+326	Zet diensten en energiebeheer precies terug zoals voorheen.
+327	Game-onderdelen
+328	Installeert of werkt de officiële Microsoft-bibliotheken bij die games nodig hebben: Visual C++ (2010 tot 2022), DirectX, .NET en XNA. Dé oorzaak nr. 1 van „DLL ontbreekt”-fouten (MSVCP140.dll, d3dx9_43.dll...).
+329	Installeren / bijwerken
+330	Installeert ontbrekende onderdelen met winget, van Microsoft. Bijgewerkte worden overgeslagen. Enkele minuten.
+331	Alles wat je over je pc moet weten, bijvoorbeeld voor je compatibel RAM, een schijf of videokaart koopt.
+332	Informatie lezen
+333	Verzamelt hardware-informatie. Wijzigt niets.
+334	Overzicht kopiëren
+335	Kopieert het hele overzicht naar het klembord, om in een bericht of hulpforum te plakken.
+336	Instellingen automatisch aangepast aan je pc (desktop of laptop, SSD of harde schijf).
+337	Bepaalt hoe de pc stroom gebruikt. Bij een desktop gaat snelheid voor.
+338	Passend energiebeheer
+339	Desktop: Hoge prestaties — Laptop: Gebalanceerd
+340	Windows bewaart een groot bestand voor de slaapstand. We verkleinen het zonder snel opstarten te verliezen.
+341	Slaapstandbestand verkleinen
+342	Maakt enkele GB vrij, houdt snel opstarten
+343	Verwijdert dit bestand helemaal: meer ruimte, maar de pc start iets trager.
+344	Slaapstand helemaal verwijderen
+345	Maakt nog meer vrij, maar schakelt snel opstarten uit
+346	Windows kan je gamesessies op de achtergrond opnemen. Uitzetten levert wat kracht op.
+347	Xbox Game DVR op de achtergrond uitschakelen
+348	Levert een paar beelden per seconde extra op in games
+349	Normaal schijfonderhoud, zoals Windows wekelijks doet.
+350	Schijf optimaliseren
+351	TRIM voor een SSD, defragmentatie voor een harde schijf
+352	Past de aangevinkte instellingen toe. Eerst wordt een back-up gemaakt.
+353	Windows controleren en herstellen
+354	DISM herstelt de Windows-image, daarna controleert en herstelt SFC beschadigde systeembestanden. Er wordt niets verwijderd. Reken op 15 tot 40 minuten.
+355	Controleren en herstellen
+356	Controleert en herstelt Windows-bestanden. Er wordt niets verwijderd. Lang (15 tot 40 min) maar veilig.
+357	Registerinstellingen die voorkomen dat de schijf weer volloopt. Elke sleutel wordt opgeslagen voordat hij wordt gewijzigd.
+358	Bij het opstarten en daarna dagelijks: nieuwe versie van de Optimalisator (GitHub-repository), virusdefinities, en wekelijks de ingebouwde hulpmiddelen. Alles zonder vensters.
+359	Automatische update-assistent
+360	Houdt de Optimalisator, zijn hulpmiddelen en antivirussen zelf up-to-date.
+361	Nu controleren
+362	Start direct het zoeken naar updates.
+363	Maakt een Windows-taak die de Optimalisator 30 seconden na het aanmelden start, zonder toestemming te vragen. Vink uit om hem te verwijderen.
+364	De Optimalisator met Windows starten
+365	Start vanzelf, geminimaliseerd naast de klok (zonder venster, zonder het opstarten te vertragen). Werkt direct.
+366	Windows ruimt elke week vanzelf op. Je map Downloads wordt nooit aangeraakt.
+367	Automatisch Opslaginzicht
+368	Elke week: tijdelijke bestanden verwijderd, prullenbak na 30 dagen geleegd, Downloads nooit aangeraakt
+369	Windows kan updates bewaren om ze met andere pc's te delen. We beperken de ruimte die dat inneemt.
+370	Cache voor gedeelde updates beperken tot 5 GB
+371	Bezorgingsoptimalisatie
+372	Windows bewaart rapporten als een programma crasht. We beperken het aantal.
+373	Windows-foutrapporten beperken tot 50
+374	Past de aangevinkte instellingen toe. Elke instelling wordt eerst opgeslagen, je kunt terug.
+375	Back-ups
+376	Een instelling terugdraaien: kies de bijbehorende registerback-up. Vóór wijzigingen wordt ook een Windows-herstelpunt gemaakt.
+377	Back-up herstellen…
+378	Maakt een instelling van de Optimalisator ongedaan door de vorige back-up terug te zetten.
+379	Map openen
+380	Opent de map waar de back-ups staan.
+381	Klaar.
+383	3. Ingebouwde anti-adwarescan (ClamAV, offline)
+384	De gratis ClamAV-engine (al ingebouwd) zoekt adware, PUP's en ongewenste tools in de mappen waar ze zich installeren: programma's, app-gegevens, downloads, bureaublad. Er wordt niets verwijderd: je ziet de lijst en verwijdert daarna met Bulk Crap Uninstaller (Gereedschapskist). Reken op 10 tot 40 minuten.
+385	Anti-adwarescan starten
+386	Offline scan op adware en ongewenste programma's met ClamAV (ingebouwd). Verwijdert niets.
+387	4. Anti-adwarespecialist (online)

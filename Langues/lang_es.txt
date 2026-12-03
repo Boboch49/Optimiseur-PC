@@ -1,0 +1,387 @@
+0	Optimizador PC
+1	por Cédric Boboch
+2	Optimizador PC v1.6\nCreado por Cédric Boboch © 2026
+3	Resumen de tu PC: espacio libre, memoria, salud de los discos. Empieza aquí.
+4	Panel
+5	Eliminar archivos inútiles que ocupan espacio en el disco. Tus documentos nunca se tocan.
+6	Limpieza
+7	Elegir qué programas se inician solos al encender el PC. Cuantos menos, más rápido arranca.
+8	Inicio
+9	Analizar el PC con Microsoft Defender y pedir una segunda opinión a ClamAV (antivirus libre integrado).
+10	Antivirus
+11	Buscar adware y programas no deseados que cambian tu navegador o muestran anuncios.
+12	Seguridad (adware)
+13	Cortar el rastreo de Microsoft, los anuncios de Windows y las aplicaciones inútiles.
+14	Privacidad
+15	Herramientas para virus persistentes y para reparar un PC que ya no arranca.
+16	Rescate (sin conexión)
+17	Herramientas gratuitas y de código abierto incluidas con el Optimizador (temperaturas, ayuda remota, llave de rescate...). Funcionan incluso sin Internet.
+18	Caja de herramientas
+19	Los controladores son los pequeños programas que hacen funcionar tu hardware (tarjeta gráfica, Wi-Fi, sonido...). Aquí se actualizan.
+20	Controladores y programas
+21	Ver tus discos, ampliar o reducir particiones con un cursor y cambiar de disco (clonación).
+22	Discos y particiones
+23	Modo Juego (toda la potencia para tus juegos) y componentes necesarios (Visual C++, DirectX...).
+24	Juegos
+25	Ajustes para que el PC sea más rápido.
+26	Rendimiento
+27	Reparar averías comunes: sin sonido, sin Internet, dispositivo que no funciona, mala resolución.
+28	Solución de problemas
+29	Comprueba que los archivos de Windows no estén dañados y los repara. Útil si el PC se cuelga.
+30	Reparación
+31	Todo sobre tu PC: procesador, memoria, placa base, BIOS, tarjeta gráfica, discos, red.
+32	Ficha del sistema
+33	Ajustes permanentes para que el disco no vuelva a llenarse. También puedes deshacerlo todo aquí.
+34	Ajustes permanentes
+35	Analiza el estado del PC: espacio, memoria, salud de discos, programas de inicio... No modifica nada.
+36	ANALIZAR
+37	Haz clic para comprobar
+38	Estado de tu PC de un vistazo. «Optimizar todo» encadena las acciones recomendadas, con un punto de restauración antes.
+39	Optimizar todo de la A a la Z
+40	Hace todas las optimizaciones recomendadas de una vez. Antes se crea una copia (punto de restauración) y una ventana te pide confirmación.
+41	Recibir ayuda remota
+42	Prepara solo un identificador y una contraseña para leer por teléfono a la persona de confianza que te ayuda. Ves todo lo que hace y puedes cortar cuando quieras.
+43	Encontrar las carpetas más grandes
+44	Lista las carpetas que más ocupan, para saber qué ordenar. No borra nada.
+45	En directo
+46	El procesador es el «cerebro» del PC. La carga indica cuánto trabaja ahora: por debajo del 50 % en reposo es normal.
+47	Procesador
+48	La tarjeta gráfica calcula las imágenes (juegos, vídeos, 3D). La carga sube sobre todo jugando. Por encima de 85 °C, limpia el polvo y revisa los ventiladores.
+49	Tarjeta gráfica
+50	Temperaturas dadas por Windows. Verde = normal, naranja = caliente, rojo = demasiado caliente (limpiar el polvo, revisar ventiladores).
+51	Temperaturas
+52	Mostrar temp. del procesador
+53	Windows no da la temperatura del procesador en este PC. Este botón instala LibreHardwareMonitor (gratuito y libre), que la lee, y lo inicia. Déjalo abierto (puede minimizarse junto al reloj): el Optimizador mostrará la temperatura automáticamente.
+54	Estado general
+55	Disco C:
+56	Memoria (en directo)
+57	La memoria RAM contiene los programas abiertos. Si suele estar por encima del 90 %, el PC se ralentiza: cierra programas o añade RAM.
+58	Salud de los discos
+59	Alimentación
+60	Lo que ocupa espacio
+61	Las carpetas más grandes
+62	Libera espacio en el disco C:. Tu carpeta Descargas y tus documentos nunca se tocan.
+63	Archivos que los programas crean para trabajar y olvidan borrar. Sin riesgo.
+64	Archivos temporales
+65	Temp de Windows y de tu cuenta (más de 2 días)
+66	La herramienta oficial de limpieza de Windows: actualizaciones viejas, informes de errores, miniaturas... Sin riesgo.
+67	Liberador de espacio de Windows
+68	Archivos de sistema, actualizaciones antiguas, informes de errores, miniaturas, Windows anterior
+69	Windows guarda una copia de las actualizaciones ya instaladas. Se puede borrar sin riesgo.
+70	Caché de Windows Update
+71	Actualizaciones ya instaladas, se vuelven a descargar si hace falta
+72	Windows guarda versiones antiguas de sus componentes. Compactarlas libera espacio pero tarda.
+73	Componentes de Windows (WinSxS)
+74	Compacta las versiones antiguas — 5 a 20 minutos
+75	Vacía la papelera. Atención: lo que contiene se perderá definitivamente.
+76	Vaciar la papelera
+77	Definitivo
+78	Limpiar
+79	Limpia las casillas marcadas. El espacio liberado se muestra al final.
+80	Programas de inicio
+81	Menos programas al inicio = Windows arranca más rápido. Un programa desactivado sigue instalado y se puede reactivar aquí en cualquier momento.
+82	Actualizar la lista
+83	Vuelve a leer la lista de programas que se inician con Windows.
+84	Seguridad: adware, PUP y secuestradores del navegador
+85	Tres niveles: el análisis rápido del Optimizador, la protección de Microsoft y los escáneres especializados para un análisis a fondo.
+86	1. Análisis rápido
+87	Programas no deseados conocidos, proxy impuesto, navegador «administrado por una organización», archivo hosts modificado, tareas que abren anuncios, accesos directos alterados, extensiones que cambian la página de inicio o la búsqueda.
+88	Buscar
+89	Busca señales de adware. No borra nada: tú decides para cada elemento encontrado.
+90	Extensiones instaladas (revísalas: elimina las que no reconozcas)
+91	2. Protección de Microsoft
+92	Activa el bloqueo de aplicaciones potencialmente no deseadas en Microsoft Defender y Edge (sin efecto en Defender si otro antivirus como McAfee está activo).
+93	Activar el bloqueo de PUP
+94	Pide al antivirus de Windows que bloquee los programas no deseados (barras de herramientas, falsos optimizadores...).
+95	Análisis Microsoft Safety Scanner
+96	Herramienta antivirus gratuita de Microsoft, descargada del sitio oficial. Analiza todo el PC y elimina lo que encuentra.
+97	Safety Scanner: herramienta oficial de Microsoft, descargada cada vez (≈200 MB), firma verificada, elimina las amenazas. 10 a 30 min.
+98	3. Especialista anti-adware
+99	AdwCleaner (Malwarebytes) es la referencia gratuita contra adware, PUP y secuestradores. Se abre en su página oficial: ejecútalo, haz clic en «Analizar» y luego «Limpiar».
+100	Obtener AdwCleaner
+101	Abre el sitio oficial de AdwCleaner, la herramienta gratuita de referencia contra el adware.
+102	Reduce lo que Windows envía a Microsoft, quita anuncios y lo que consume recursos para nada. Todo se guarda antes y se puede restaurar con un clic. Windows Update sigue funcionando (imprescindible para la seguridad).
+103	Rastreo y recopilación de datos
+104	Windows envía constantemente información sobre el uso del PC a Microsoft. Paramos el servicio que la envía y ponemos el nivel mínimo permitido (en Windows Home y Pro, Microsoft impone un mínimo «requerido»).
+105	Telemetría al mínimo
+106	Detiene el servicio que envía datos de diagnóstico a Microsoft
+107	Windows da a cada PC un número único para que las aplicaciones muestren anuncios dirigidos. Lo desactivamos.
+108	Identificador de publicidad
+109	Impide que las aplicaciones te sigan para la publicidad
+110	Microsoft usa tus datos de diagnóstico para proponerte «consejos» y ofertas, y a veces pide opiniones. Cortamos ambos.
+111	Experiencias personalizadas y solicitudes de opinión
+112	Sin consejos basados en tus datos, sin encuestas
+113	Windows puede registrar las aplicaciones y archivos que abres y enviarlos a tu cuenta Microsoft. Lo desactivamos.
+114	Historial de actividad
+115	Windows ya no guarda ni envía la lista de lo que haces
+116	Windows analiza lo que escribes con el teclado y el lápiz para «mejorar» sus sugerencias, y puede enviarlo a Microsoft. Lo cortamos.
+117	Recopilación de escritura
+118	Windows ya no aprende de lo que escribes
+119	Hay tareas que se ejecutan a escondidas para recopilar información y enviarla. También consumen CPU y disco. Las desactivamos.
+120	Tareas programadas de recopilación
+121	Programa de mejora de la experiencia, análisis de compatibilidad...
+122	Cuando un programa falla, Windows envía un informe a Microsoft. Se puede cortar el envío (los editores tendrán menos información para corregir errores).
+123	No enviar más informes de fallos
+124	Los informes se quedan en el PC, ya no se envían a Microsoft
+125	Publicidad y recursos desperdiciados
+126	Windows muestra «sugerencias» (anuncios) por todas partes y a veces instala juegos o aplicaciones sin preguntar. Lo cortamos todo.
+127	Anuncios y sugerencias de Windows
+128	Menú Inicio, pantalla de bloqueo, Configuración, aplicaciones instaladas solas
+129	Cuando escribes en el menú Inicio, Windows también lo envía a Bing. Dejamos la búsqueda solo en tu PC (más rápido).
+130	Búsqueda Bing en el menú Inicio
+131	La búsqueda se queda en tu PC en lugar de ir a Internet
+132	El panel Widgets carga noticias y anuncios en segundo plano y consume memoria. Atención: el tiempo abajo a la izquierda también desaparece.
+133	Widgets y noticias
+134	Quita el panel de noticias (y el tiempo) de la barra de tareas
+135	Copilot es el asistente de IA de Microsoft. Recall (en algunos PC recientes) toma capturas de tu pantalla continuamente. Desactivamos ambos.
+136	Copilot y Recall
+137	Asistente de IA integrado y capturas automáticas (Recall)
+138	Ahorra memoria y procesador. Atención: algunas apps (Correo, Teams, Teléfono...) no enviarán notificaciones cuando estén cerradas.
+139	Apps de la Store en segundo plano
+140	Las apps de Microsoft Store ya no se ejecutan cuando están cerradas
+141	Aplicar
+142	Aplica los ajustes marcados. Antes se hace un punto de restauración y una copia del registro.
+143	Restablecer todo
+144	Deja todos estos ajustes como Windows los tenía de origen.
+145	Aplicaciones preinstaladas inútiles
+146	Aplicaciones instaladas de serie con Windows o por el fabricante. Marca las que no quieras: se pueden reinstalar desde Microsoft Store si cambias de opinión.
+147	Lista las aplicaciones preinstaladas conocidas como inútiles. No borra nada.
+148	Eliminar las aplicaciones marcadas
+149	Desinstala las aplicaciones marcadas para tu cuenta.
+150	Defender es el antivirus integrado en Windows (uno de los mejores gratuitos). ClamAV es un antivirus libre incluido con el Optimizador, útil para una segunda opinión sobre una memoria USB o una carpeta dudosa.
+151	Microsoft Defender
+152	Actualizar
+153	Descarga las últimas firmas de virus (requiere Internet).
+154	Análisis rápido
+155	Revisa los lugares donde más se esconden los virus. Unos minutos.
+156	Análisis completo
+157	Revisa todos los archivos del PC. Puede durar más de una hora; puedes seguir usando el PC.
+158	Analizar una carpeta / USB
+159	Elige una carpeta o una memoria USB para analizar.
+160	Protección máxima
+161	Activa todo lo que Defender sabe hacer: tiempo real, nube, bloqueo de software no deseado, sitios peligrosos, actualizaciones cada 4 h y análisis rápido diario.
+162	Últimas amenazas detectadas
+163	Eliminar las amenazas activas
+164	Elimina o pone en cuarentena las amenazas aún activas encontradas por Defender.
+165	Sustituir tu antivirus por Microsoft Defender
+166	Desinstalar y pasar a Defender
+167	Desinstala el antivirus de pago o de prueba. Tras reiniciar, Defender se reactiva solo y el Optimizador lo configura en protección máxima.
+168	Segunda opinión: ClamAV (integrado)
+169	ClamAV no analiza en tiempo real y detecta menos virus que Defender: sirve para confirmar una duda. Sus firmas vienen con el Optimizador; actualízalas cuando el PC esté conectado.
+170	Elige una carpeta o memoria USB: ClamAV la analiza sin borrar nada.
+171	Actualizar ClamAV
+172	Descarga las nuevas firmas de ClamAV (requiere Internet, unos MB al día).
+173	Rescate y análisis sin conexión
+174	Para los virus que se esconden cuando Windows funciona, y para el día en que Windows ya no arranque.
+175	Análisis sin conexión de Microsoft Defender
+176	El PC se reinicia y Defender analiza el disco ANTES de que arranque Windows (unos 15 minutos), luego Windows se reinicia normalmente. Guarda tu trabajo antes. Microsoft Defender debe ser el antivirus activo.
+177	Reiniciar y analizar sin conexión
+178	El PC se reinicia y el antivirus de Windows busca virus ANTES de que arranque Windows: algunos virus no pueden esconderse.
+179	Comprobar un archivo con ~70 antivirus
+180	Calcula la huella (SHA-256) del archivo y abre su informe en VirusTotal, que reúne los resultados de la mayoría de antivirus. El archivo no se envía.
+181	Elegir un archivo…
+182	¿Tienes un archivo dudoso? Este botón pregunta a unos 70 antivirus si lo conocen como peligroso. El archivo no se envía.
+183	Memoria USB de rescate — en un clic
+184	Conecta una memoria USB: se detecta sola. Luego elige qué poner en ella. Nada que ajustar, nada que descargar.
+185	Conecta una memoria USB…
+186	Se detectará automáticamente.
+187	Hay varias memorias conectadas: elige la que quieras usar.
+188	El PC arrancará con un antivirus (ClamAV) en lugar de Windows: los virus no pueden esconderse. Memoria de 1 GB mínimo.
+189	USB ANTIVIRUS
+190	limpia un PC infectado
+191	Rescuezilla: copia un disco en otro (p. ej. a un SSD nuevo), hace copia o restaura todo el PC. Memoria de 4 GB mínimo.
+192	USB CLONACIÓN
+193	copiar o respaldar un disco
+194	Después: conecta la memoria al PC a reparar, enciéndelo y pulsa varias veces la tecla del menú de arranque (F12 Dell/Lenovo/Acer, F9 HP, F8 Asus, F11 MSI, Esc) y elige la memoria USB.
+195	Memoria USB de rescate multiantivirus
+196	Prepárala AHORA, mientras el PC funciona. Con Ventoy, una sola memoria USB (8 GB o más) puede contener varios antivirus de rescate: al arrancar eliges cuál lanzar. Funcionan aunque Windows no arranque.\n\n1. Instala Ventoy en la memoria (se borra).\n2. Descarga los ISO de ESET SysRescue Live y Kaspersky Rescue Disk.\n3. Copia los archivos .iso en la memoria.\n4. El día D: conecta la memoria, arranca el PC pulsando F9 (HP), F12 (Dell, Lenovo) o F8 (Asus) y elige el antivirus.
+197	1. Ventoy (integrado)
+198	Ventoy convierte una memoria USB en memoria de rescate con varias herramientas a la vez.
+199	2. ESET SysRescue Live
+200	Antivirus de rescate ESET: arranca desde la memoria USB, aunque Windows ya no funcione.
+201	2. Kaspersky Rescue Disk
+202	Antivirus de rescate Kaspersky: arranca desde la memoria USB, aunque Windows ya no funcione.
+203	Entorno de recuperación de Windows
+204	Reinicia en la pantalla azul «Elegir una opción»: Reparación de inicio, Restaurar sistema (puntos creados por el Optimizador), desinstalar una actualización, símbolo del sistema. Si Windows no arranca, esta pantalla aparece sola tras 2 o 3 fallos.
+205	Reiniciar en modo recuperación
+206	Reinicia en la pantalla de solución de problemas de Windows (reparar el inicio, volver a un punto de restauración...).
+207	Estas herramientas libres vienen con el Optimizador: funcionan incluso sin Internet. Con conexión, puedes actualizarlas desde su página oficial de GitHub (se verifica la huella de cada archivo).
+208	Actualizar desde GitHub
+209	Descarga la última versión oficial de cada herramienta desde GitHub (solo las que cambiaron). Requiere Internet.
+210	Licencias
+211	Muestra la licencia de cada herramienta y la dirección de su código fuente.
+212	Controladores oficiales por Windows Update, herramienta de tu tarjeta gráfica, herramienta del fabricante y actualización de tus programas.
+213	Controladores de Windows Update
+214	Pregunta a Windows Update si hay controladores más recientes para tu hardware. No instala nada.
+215	Instalar los controladores encontrados
+216	Instala los controladores encontrados. Son controladores oficiales verificados por Microsoft.
+217	Tus controladores
+218	Controladores de fabricantes instalados, del más antiguo al más reciente. Los de más de 3 años aparecen en naranja: busca una versión más reciente con el botón «Catálogo».
+219	Mostrar mis controladores
+220	Lista tus controladores con su versión y fecha. No modifica nada.
+221	Copia de controladores (y controladores sin conexión)
+222	Copia todos tus controladores en una carpeta (mejor en una memoria USB). Tras reinstalar Windows, incluso sin Internet, «Restaurar» los vuelve a poner todos.
+223	Copiar mis controladores
+224	Elige una carpeta o memoria USB: se copian todos los controladores. No cambia nada en el PC.
+225	Restaurar controladores
+226	Elige una carpeta de copia: Windows instala los controladores que contiene para el hardware presente.
+227	Bases de controladores
+228	El catálogo de Microsoft Update contiene los controladores oficiales firmados por los fabricantes. SDIO (Snappy Driver Installer Origin) es una herramienta libre con paquetes de controladores sin conexión: úsala para el hardware que nada más encuentra.
+229	Catálogo de Microsoft Update
+230	Abre el catálogo oficial de controladores de Windows Update. Consejo: los botones «Catálogo» junto a cada dispositivo buscan por ti.
+231	TousLesDrivers.com
+232	Sitio francés de controladores, con su herramienta de detección «Mes Drivers». Consejo: el botón «TousLesDrivers» junto a cada dispositivo con error (página Solución de problemas) busca por ti.
+233	Instalar los controladores que faltan (automático)
+234	Todo se hace solo, sin ventanas: punto de restauración, búsqueda, descarga solo de los paquetes útiles e instalación de los controladores que faltan. Requiere Internet.
+235	Sitio de SDIO
+236	Abre el sitio oficial de SDIO (versión «Origin», la única segura: el antiguo «Snappy Driver Installer» ya no lo es).
+237	Haz un análisis para detectar tu tarjeta gráfica.
+238	Abrir la herramienta
+239	Abre el programa de tu tarjeta gráfica, que tiene los controladores más recientes (importante para juegos).
+240	Herramienta del fabricante (BIOS y controladores específicos)
+241	Haz un análisis para detectar el fabricante.
+242	Instalar / abrir
+243	El programa oficial de la marca de tu PC, que actualiza la BIOS y los controladores específicos.
+244	Intel Driver & Support Assistant
+245	Herramienta oficial de Intel para actualizar Wi-Fi, Bluetooth y chipset.
+246	Programas instalados
+247	Ver actualizaciones
+248	Muestra los programas instalados con una versión más reciente. No modifica nada.
+249	Actualizar todo
+250	Actualiza todos tus programas de una vez. Cierra tus programas antes.
+251	Pasar a un disco más rápido o más grande sin reinstalar Windows: se copia todo el disco antiguo en el nuevo (clonación) y luego se amplía C: para usar todo el espacio.
+252	ATENCIÓN: riesgo de pérdida de datos
+253	Modificar, eliminar o crear particiones puede hacer PERDER ARCHIVOS por un error, un corte de luz o un disco defectuoso. Eliminar una partición borra TODO su contenido, definitivamente. Antes de cualquier cambio: copia tus archivos importantes (fotos, documentos) en otro disco o memoria, conecta el portátil a la corriente y no hagas nada si no estás seguro. En caso de duda, pide ayuda (página Solución de problemas).
+254	Mientras esta casilla no esté marcada, no se puede modificar ninguna partición.
+255	He entendido los riesgos, he copiado mis archivos importantes y acepto modificar las particiones.
+256	Actualizar
+257	Vuelve a leer la lista de discos conectados.
+258	Tus discos
+259	Haz clic en una partición en una barra de color: aparece un cursor para ampliarla o reducirla, y la barra muestra el resultado antes de validar. Haz clic en un espacio libre (gris) para crear una nueva partición.
+260	Los pasos
+261	1. Conecta el disco nuevo: en una ranura libre del PC (M.2, SATA) o en una caja USB.\n2. Comprueba arriba que aparece y que su tamaño es mayor que el espacio USADO del disco antiguo.\n3. Clona el disco antiguo en el nuevo con una de las herramientas de abajo («Clonar un disco» / «Disk Clone»).\n4. Apaga el PC. Sustituye el disco antiguo por el nuevo, o elige el nuevo como primer disco de arranque en la BIOS (F10 en HP, F2 o Supr en otros).\n5. Arranca con el disco nuevo, abre el Optimizador y haz clic en «Ampliar C:» si queda espacio sin usar.\n6. Guarda el disco antiguo intacto unos días: es tu copia si algo va mal.
+262	Herramientas de clonación gratuitas
+263	La clonación la hacen programas especializados y probados: un error de disco destino puede borrar datos, ellos lo evitan.
+264	Hasleo Disk Clone (Windows)
+265	Programa gratuito que se instala en Windows: lo más sencillo para clonar un disco.
+266	Rescuezilla (memoria USB)
+267	Herramienta gratuita y libre que arranca desde una memoria USB (puede ir en la memoria Ventoy). Muy fiable, incluso si Windows ya no arranca.
+268	Clonezilla (expertos)
+269	Herramienta gratuita muy potente pero en modo texto: para usuarios avanzados.
+270	Samsung Data Migration
+271	Si tu disco NUEVO es Samsung, su programa oficial de clonación es gratuito y muy sencillo.
+272	Tras la clonación: ampliar C:
+273	Haz clic en «Actualizar» para comprobar.
+274	Ampliar C: al máximo
+275	Tras clonar a un disco mayor, C: suele conservar su tamaño antiguo. Este botón le da todo el espacio libre del disco. Tus archivos no se tocan.
+276	Repara las averías más comunes con un clic. Cada herramienta explica lo que ha hecho en el registro de abajo.
+277	Ayuda remota — en un clic
+278	Gratis, sin cuenta, sin instalar nada (RustDesk está integrado). Elige quién eres:
+279	Tu PC prepara solo un identificador y una contraseña: léelos por teléfono a la persona que te ayuda.
+280	Necesito ayuda
+281	vamos a reparar este PC
+282	Vas a tomar el control del PC de un amigo: él te lee su identificador y su contraseña.
+283	Soy el que repara
+284	reparo el PC de un amigo
+285	Lee estos dos códigos a la persona que te ayuda:
+286	IDENTIFICADOR
+287	CONTRASEÑA
+288	Cuando se conecte, verás todo lo que hace. Puedes cortar en cualquier momento.
+289	Terminar la ayuda (cortar el acceso)
+290	Cierra RustDesk y cambia la contraseña: nadie más puede conectarse.
+291	Escribe los dos códigos que tu amigo lee en su pantalla:
+292	Conectar
+293	Abre la pantalla de tu amigo en una ventana.
+294	Plan B: Asistencia rápida de Windows
+295	Herramienta de Microsoft integrada en Windows 10 y 11 (quien ayuda necesita una cuenta Microsoft).
+296	Seguridad: nunca des acceso a tu PC a alguien que te llama o escribe sin que lo hayas pedido (falso soporte de Microsoft, falso asesor bancario). Una empresa real nunca pide tomar el control de tu PC.
+297	Sin sonido
+298	Reinicia los servicios de audio de Windows, reactiva las salidas de sonido desactivadas y vuelve a detectar el hardware.
+299	Reparar el sonido
+300	Sin riesgo: reinicia el audio de Windows. Cierra antes vídeos o música.
+301	Sin Internet
+302	Reactiva las tarjetas de red desactivadas, vacía la caché DNS, restablece Winsock y TCP/IP, renueva la dirección IP. Después hay que reiniciar.
+303	Reparar la red
+304	Restablece los ajustes de red de Windows (como el comando «netsh winsock reset»). La conexión puede cortarse unos segundos. Reinicia el PC después.
+305	Dispositivos con error
+306	Lista el hardware que no funciona (signo de exclamación amarillo en el Administrador de dispositivos), con botones para repararlo.
+307	Lista los dispositivos con error. No modifica nada.
+308	Mala resolución de pantalla
+309	Comprueba que la tarjeta gráfica usa su controlador real y no el de emergencia de Windows (imagen borrosa, resolución bloqueada).
+310	Comprobar
+311	Comprueba el controlador de la tarjeta gráfica y muestra la resolución actual.
+312	Configuración de pantalla
+313	Abre Configuración > Pantalla para elegir la resolución «recomendada».
+314	Dispositivos antiguos
+315	Windows guarda rastro de cada memoria USB, ratón, impresora o pantalla conectada alguna vez. Estos «fantasmas» no son peligrosos pero llenan la lista y pueden causar conflictos.
+316	Cuenta los dispositivos antiguos no conectados. No modifica nada.
+317	Limpiar todo
+318	Elimina los dispositivos antiguos de la lista de Windows. Si se vuelven a conectar, Windows los reinstala solo.
+319	Toda la potencia del PC para tus juegos, y los componentes que necesitan.
+320	Modo Juego
+321	Desactivado
+322	Pone el procesador a tope y pausa las tareas de fondo inútiles mientras juegas (indexación, actualizaciones, telemetría...). Recuerda desactivarlo después: todo vuelve a como estaba.
+323	Activar el modo Juego
+324	Plan de energía al máximo, servicios de fondo en pausa, Modo Juego de Windows activado.
+325	Desactivar
+326	Deja los servicios y el plan de energía exactamente como antes.
+327	Componentes de juego
+328	Instala o actualiza las bibliotecas oficiales de Microsoft que necesitan los juegos: Visual C++ (2010 a 2022), DirectX, .NET y XNA. Es la causa n.º 1 de errores «falta DLL» (MSVCP140.dll, d3dx9_43.dll...).
+329	Instalar / actualizar
+330	Instala los componentes que faltan con winget, desde Microsoft. Los ya actualizados se omiten. Unos minutos.
+331	Todo lo que hay que saber sobre tu PC, por ejemplo antes de comprar RAM, un disco o una tarjeta gráfica compatible.
+332	Leer la información
+333	Reúne la información del hardware. No modifica nada.
+334	Copiar la ficha
+335	Copia toda la ficha al portapapeles, para pegarla en un mensaje o un foro de ayuda.
+336	Ajustes adaptados automáticamente a tu PC (sobremesa o portátil, SSD o disco duro).
+337	Ajusta cómo usa el PC la electricidad. En un PC de sobremesa se prioriza la velocidad.
+338	Plan de energía adaptado
+339	Sobremesa: Alto rendimiento — Portátil: Equilibrado
+340	Windows guarda un archivo grande para la hibernación. Lo reducimos sin perder el inicio rápido.
+341	Reducir el archivo de hibernación
+342	Libera varios GB, mantiene el inicio rápido
+343	Elimina por completo este archivo: más espacio, pero el PC arranca un poco más lento.
+344	Eliminar por completo la hibernación
+345	Libera aún más, pero desactiva el inicio rápido
+346	Windows puede grabar tus partidas en segundo plano. Desactivarlo libera algo de potencia.
+347	Desactivar Xbox Game DVR en segundo plano
+348	Gana algunas imágenes por segundo en los juegos
+349	Mantenimiento normal del disco, como Windows hace cada semana.
+350	Optimizar el disco
+351	TRIM para un SSD, desfragmentación para un disco duro
+352	Aplica los ajustes marcados. Antes se hace una copia.
+353	Comprobación y reparación de Windows
+354	DISM repara la imagen de Windows y luego SFC comprueba y repara los archivos de sistema dañados. No se borra nada. Cuenta 15 a 40 minutos.
+355	Comprobar y reparar
+356	Comprueba y repara los archivos de Windows. No se borra nada. Largo (15 a 40 min) pero seguro.
+357	Ajustes del registro que impiden que el disco se vuelva a llenar. Cada clave se guarda antes de modificarse.
+358	Al iniciar y luego una vez al día: nueva versión del Optimizador (repositorio GitHub), firmas antivirus, y cada semana las herramientas integradas. Todo sin ventanas.
+359	Asistente de actualización automática
+360	Mantiene el Optimizador, sus herramientas y sus antivirus al día solo.
+361	Comprobar ahora
+362	Comprueba las actualizaciones ahora mismo.
+363	Crea una tarea de Windows que inicia el Optimizador 30 segundos tras iniciar sesión, sin pedir permiso. Desmarca para quitarla.
+364	Iniciar el Optimizador con Windows
+365	Se inicia solo, minimizado junto al reloj (sin ventana, sin ralentizar el inicio). Se aplica al instante.
+366	Windows hará limpieza solo cada semana. Tu carpeta Descargas nunca se toca.
+367	Sensor de almacenamiento automático
+368	Cada semana: archivos temporales borrados, papelera vaciada tras 30 días, Descargas nunca tocadas
+369	Windows puede guardar actualizaciones para compartirlas con otros PC. Limitamos el espacio que ocupa.
+370	Limitar la caché de actualizaciones compartidas a 5 GB
+371	Optimización de distribución
+372	Windows guarda informes cuando un programa falla. Limitamos su número.
+373	Limitar los informes de errores de Windows a 50
+374	Aplica los ajustes marcados. Cada ajuste se guarda antes, puedes volver atrás.
+375	Copias de seguridad
+376	Deshacer un ajuste: elige la copia del registro correspondiente. También se crea un punto de restauración de Windows antes de los cambios.
+377	Restaurar una copia…
+378	Anula un ajuste hecho por el Optimizador restaurando la copia de antes.
+379	Abrir la carpeta
+380	Abre la carpeta donde se guardan las copias.
+381	Listo.
+383	3. Análisis anti-adware integrado (ClamAV, sin conexión)
+384	El motor libre ClamAV (ya integrado) busca adware, PUP y herramientas no deseadas en las carpetas donde se instalan: programas, datos de aplicaciones, descargas, escritorio. No se borra nada: ves la lista y luego desinstalas con Bulk Crap Uninstaller (Caja de herramientas). Cuenta 10 a 40 minutos.
+385	Iniciar el análisis anti-adware
+386	Análisis sin conexión de adware y programas no deseados con ClamAV (integrado). No borra nada.
+387	4. Especialista anti-adware (en línea)

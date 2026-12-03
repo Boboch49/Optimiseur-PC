@@ -1,0 +1,387 @@
+0	PC Optimizer
+1	by Cédric Boboch
+2	PC Optimizer v1.6\nCreated by Cédric Boboch © 2026
+3	Overview of your PC: free space, memory, disk health. Start here.
+4	Dashboard
+5	Delete useless files that take up disk space. Your documents are never touched.
+6	Cleanup
+7	Choose which programs start by themselves when you turn on the PC. The fewer there are, the faster the PC starts.
+8	Startup
+9	Scan the PC with Microsoft Defender, and get a second opinion from ClamAV (built-in free antivirus).
+10	Antivirus
+11	Look for adware and unwanted programs that change your browser or show ads.
+12	Security (adware)
+13	Stop Microsoft tracking, Windows ads and useless apps running for nothing.
+14	Privacy
+15	Tools for stubborn viruses and to repair a PC that no longer starts.
+16	Rescue (offline)
+17	Free open source tools supplied with the Optimizer (temperatures, remote help, rescue key...). They work even without Internet.
+18	Toolbox
+19	Drivers are the small programs that make your hardware work (graphics card, Wi-Fi, sound...). Update them here.
+20	Drivers and software
+21	See your disks, grow or shrink partitions with a slider, and switch disks (cloning).
+22	Disks and partitions
+23	Game Mode (full power for your games) and components games need (Visual C++, DirectX...).
+24	Games
+25	Settings to make the PC faster.
+26	Performance
+27	Fix common problems: no sound, no Internet, device not working, wrong resolution.
+28	Troubleshooting
+29	Checks that Windows files are not damaged and repairs them. Useful if the PC crashes or bugs.
+30	Repair
+31	Everything about your PC: processor, memory, motherboard, BIOS, graphics card, disks, network.
+32	System sheet
+33	Settings that stay in place so the disk does not fill up again. You can undo everything here too.
+34	Lasting settings
+35	Analyzes the PC: disk space, memory, disk health, startup programs... Changes nothing.
+36	ANALYZE
+37	Click to check
+38	Your PC status at a glance. "Optimize everything" runs the recommended actions, with a restore point first.
+39	Optimize everything from A to Z
+40	Runs all recommended optimizations at once. A backup (restore point) is created first, and a window asks you to confirm.
+41	Get remote help
+42	Automatically prepares an ID and a password to read over the phone to the trusted person helping you. You see everything they do and can cut off whenever you want.
+43	Find the biggest folders
+44	Lists the folders that take the most space, so you know what to sort. Deletes nothing.
+45	Live
+46	The processor is the "brain" of the PC. Load shows how hard it is working right now: below 50% at rest is normal.
+47	Processor
+48	The graphics card computes images (games, videos, 3D). Load rises mostly in games. Above 85 °C in games, clean the dust and check the fans.
+49	Graphics card
+50	Temperatures provided by Windows. Green = normal, orange = hot, red = too hot (clean the dust, check the fans).
+51	Temperatures
+52	Show CPU temperature
+53	Windows does not report the CPU temperature on this PC. This button installs LibreHardwareMonitor (free and open source), which reads it, then starts it. Keep it open (it can minimize next to the clock): the Optimizer will show the temperature automatically.
+54	Overall status
+55	Drive C:
+56	Memory (live)
+57	RAM holds the open programs. If it is often above 90%, the PC slows down: close programs or add RAM.
+58	Disk health
+59	Power
+60	What takes up space
+61	The biggest folders
+62	Frees up space on drive C:. Your Downloads folder and your documents are never touched.
+63	Files that programs create to work and forget to delete. Safe.
+64	Temporary files
+65	Windows and user Temp (older than 2 days)
+66	The official Windows cleanup tool: old updates, error reports, image thumbnails... Safe.
+67	Windows Disk Cleanup
+68	System files, old updates, error reports, thumbnails, previous Windows
+69	Windows keeps a copy of updates already installed. It can be deleted safely.
+70	Windows Update cache
+71	Updates already installed, downloaded again if needed
+72	Windows keeps old versions of its components. Compacting them frees space but takes time.
+73	Windows components (WinSxS)
+74	Compacts old component versions — 5 to 20 minutes
+75	Empties the Recycle Bin. Warning: what is inside will be lost permanently.
+76	Empty the Recycle Bin
+77	Permanent
+78	Clean
+79	Cleans the checked items. The space freed is shown at the end.
+80	Startup programs
+81	Fewer startup programs = Windows starts faster. A disabled program stays installed and can be re-enabled here at any time.
+82	Refresh the list
+83	Reloads the list of programs that start with Windows.
+84	Security: adware, PUPs and browser hijackers
+85	Three levels: the Optimizer's quick scan, Microsoft protection, then specialized scanners for an in-depth scan.
+86	1. Quick scan
+87	Known unwanted programs, forced proxy, browser "managed by an organization", modified hosts file, tasks that open ads, hijacked shortcuts, extensions that change the home page or search.
+88	Search
+89	Looks for signs of adware. Deletes nothing: you decide for each item found.
+90	Installed extensions (check them: remove the ones you don't recognize)
+91	2. Microsoft protection
+92	Enables blocking of potentially unwanted apps in Microsoft Defender and Edge (no effect on Defender if another antivirus such as McAfee is active).
+93	Enable PUP blocking
+94	Asks the Windows antivirus to block unwanted programs (toolbars, fake optimizers...).
+95	Microsoft Safety Scanner scan
+96	Free Microsoft antivirus tool, downloaded from the official site. It scans the whole PC and removes what it finds.
+97	Safety Scanner: official Microsoft tool, downloaded each time (≈200 MB), signature checked, removes threats found. 10 to 30 min.
+98	3. Anti-adware specialist
+99	AdwCleaner (Malwarebytes) is the free reference against adware, PUPs and browser hijackers. It opens on its official page: run it, click "Scan", then "Clean".
+100	Get AdwCleaner
+101	Opens the official AdwCleaner site, the reference free tool against adware.
+102	Reduces what Windows sends to Microsoft, removes ads and what wastes resources. Everything is backed up first and can be restored in one click. Windows Update keeps working (essential for security).
+103	Tracking and data collection
+104	Windows constantly sends information about PC usage to Microsoft. We stop the service that sends it and set the level to the minimum allowed (on Windows Home and Pro, Microsoft imposes a "required" minimum).
+105	Telemetry at minimum
+106	Stops the service that sends diagnostic data to Microsoft
+107	Windows gives each PC a unique number so apps can show targeted ads. We disable it.
+108	Advertising ID
+109	Prevents apps from tracking you for ads
+110	Microsoft uses your diagnostic data to offer "tips" and offers, and sometimes asks for feedback. We turn both off.
+111	Tailored experiences and feedback requests
+112	No more tips based on your data, no more surveys
+113	Windows can record the apps and files you open and send them to your Microsoft account. We disable it.
+114	Activity history
+115	Windows no longer keeps or sends the list of what you do
+116	Windows analyzes what you type and write with a pen to "improve" its suggestions, and may send it to Microsoft. We turn it off.
+117	Typing and handwriting collection
+118	Windows no longer learns from what you type
+119	Tasks run secretly to collect information about the PC and send it. They also use CPU and disk. We disable them.
+120	Data collection scheduled tasks
+121	Customer Experience Improvement Program, compatibility checks...
+122	When a program crashes, Windows sends a report to Microsoft. Sending can be turned off (developers will have less info to fix bugs).
+123	Stop sending crash reports
+124	Reports stay on the PC, they are no longer sent to Microsoft
+125	Ads and wasted resources
+126	Windows shows "suggestions" (ads) everywhere and sometimes installs games or apps without asking. We turn all that off.
+127	Windows ads and suggestions
+128	Start menu, lock screen, Settings, apps installed by themselves
+129	When you type something in the Start menu, Windows also sends it to Bing on the Internet. We keep search on your PC only (faster).
+130	Bing search in the Start menu
+131	Search stays on your PC instead of going to the Internet
+132	The Widgets panel loads news and ads in the background and uses memory. Warning: the small weather at the bottom left also disappears.
+133	Widgets and news
+134	Removes the news panel (and weather) from the taskbar
+135	Copilot is Microsoft's AI assistant. Recall (on some recent PCs) continuously takes screenshots of your screen. We disable both.
+136	Copilot and Recall
+137	Built-in AI assistant and automatic screenshots (Recall)
+138	Saves memory and CPU. Warning: some apps (Mail, Teams, Phone...) will no longer send notifications when closed.
+139	Store apps in the background
+140	Microsoft Store apps no longer run when closed
+141	Apply
+142	Applies the checked settings. A restore point and a registry backup are made first.
+143	Restore all defaults
+144	Puts all these settings back the way Windows originally had them.
+145	Useless preinstalled apps
+146	Apps installed by default with Windows or by the manufacturer. Check the ones you don't want: they can be reinstalled from the Microsoft Store if you change your mind.
+147	Lists preinstalled apps known to be useless. Deletes nothing.
+148	Remove checked apps
+149	Uninstalls the checked apps for your account.
+150	Defender is the antivirus built into Windows (one of the best free ones). ClamAV is a free antivirus supplied with the Optimizer, useful for a second opinion on a USB stick or a suspicious folder.
+151	Microsoft Defender
+152	Update
+153	Downloads the latest virus signatures (Internet required).
+154	Quick scan
+155	Checks the places where viruses hide most often. A few minutes.
+156	Full scan
+157	Checks all files on the PC. Can take more than an hour; you can keep using the PC.
+158	Scan a folder / USB stick
+159	Choose a folder or a USB stick to scan.
+160	Maximum protection
+161	Turns on everything Defender can do: real time, cloud, blocking of unwanted software, dangerous sites, updates every 4 hours and a quick scan every day.
+162	Latest threats detected
+163	Remove active threats
+164	Removes or quarantines threats still active found by Defender.
+165	Replace your antivirus with Microsoft Defender
+166	Uninstall and switch to Defender
+167	Uninstalls the paid or trial antivirus. After restarting, Defender turns itself back on and the Optimizer sets it to maximum protection.
+168	Second opinion: ClamAV (built-in)
+169	ClamAV does not scan in real time and detects fewer viruses than Defender: it is used to confirm a doubt. Its signatures come with the Optimizer; update them when the PC is online.
+170	Choose a folder or USB stick: ClamAV scans it without deleting anything.
+171	Update ClamAV
+172	Downloads new ClamAV signatures (Internet required, a few MB per day).
+173	Rescue and offline scan
+174	For viruses that hide while Windows is running, and for the day Windows no longer starts.
+175	Microsoft Defender offline scan
+176	The PC restarts and Defender scans the disk BEFORE Windows starts (about 15 minutes), then Windows restarts normally. Save your work first. Requires Microsoft Defender to be the active antivirus.
+177	Restart and scan offline
+178	The PC restarts and the Windows antivirus looks for viruses BEFORE Windows starts: some viruses cannot hide.
+179	Check a file with ~70 antiviruses
+180	Computes the file's fingerprint (SHA-256) and opens its VirusTotal report, which gathers results from most antivirus vendors. The file itself is not sent.
+181	Choose a file…
+182	Got a suspicious file? This button asks about 70 antiviruses whether they know it as dangerous. The file is not sent.
+183	Rescue USB stick — in one click
+184	Plug in a USB stick: it is detected automatically. Then choose what to put on it. Nothing to set, nothing to download.
+185	Plug in a USB stick…
+186	It will be detected automatically.
+187	Several sticks are plugged in: choose the one to use.
+188	The PC will start on an antivirus (ClamAV) instead of Windows: viruses cannot hide. 1 GB stick minimum.
+189	ANTIVIRUS stick
+190	cleans an infected PC
+191	Rescuezilla: copies a disk to another (e.g. to a new SSD), backs up or restores the whole PC. 4 GB stick minimum.
+192	CLONING stick
+193	copy or back up a disk
+194	Then: plug the stick into the PC to fix, turn it on and press the boot menu key several times (F12 Dell/Lenovo/Acer, F9 HP, F8 Asus, F11 MSI, Esc), then choose the USB stick.
+195	Multi-antivirus rescue USB stick
+196	Prepare it NOW, while the PC works. With Ventoy, a single USB stick (8 GB or more) can hold several rescue antiviruses: at startup, you choose which one to run. They work even if Windows no longer starts.\n\n1. Install Ventoy on the stick (it is erased).\n2. Download the ESET SysRescue Live and Kaspersky Rescue Disk ISO files.\n3. Simply copy the .iso files to the stick.\n4. On the day: plug in the stick, start the PC pressing F9 (HP), F12 (Dell, Lenovo) or F8 (Asus) and choose the antivirus.
+197	1. Ventoy (built-in)
+198	Ventoy turns a USB stick into a rescue stick that can hold several tools at once.
+199	2. ESET SysRescue Live
+200	ESET rescue antivirus: it starts from the USB stick, even if Windows no longer works.
+201	2. Kaspersky Rescue Disk
+202	Kaspersky rescue antivirus: it starts from the USB stick, even if Windows no longer works.
+203	Windows Recovery Environment
+204	Restarts on the blue "Choose an option" screen: Startup Repair, System Restore (restore points created by the Optimizer), uninstall an update, command prompt. If Windows does not start at all, this screen appears by itself after 2 or 3 failures.
+205	Restart in recovery mode
+206	Restarts on the Windows troubleshooting screen (repair startup, go back to a restore point...).
+207	These free tools come with the Optimizer: they work even without Internet. When the PC is online, you can update them from their official GitHub page (each file's fingerprint is checked).
+208	Update from GitHub
+209	Downloads the latest official version of each tool from GitHub (only those that changed). Requires Internet.
+210	Licenses
+211	Shows each tool's license and the address of its source code.
+212	Official drivers via Windows Update, your graphics card tool, your PC manufacturer's tool and software updates.
+213	Windows Update drivers
+214	Asks Windows Update whether there are newer drivers for your hardware. Installs nothing.
+215	Install the drivers found
+216	Installs the drivers found. These are official drivers verified by Microsoft.
+217	Your drivers
+218	Manufacturer drivers installed, from oldest to newest. Those older than 3 years are flagged in orange: look for a newer version with the "Catalog" button.
+219	Show my drivers
+220	Lists your drivers with their version and date. Changes nothing.
+221	Driver backup (and offline drivers)
+222	Copies all your drivers to a folder (ideally on a USB stick). After reinstalling Windows, even without Internet, "Restore" puts them all back at once.
+223	Back up my drivers
+224	Choose a folder or USB stick: all drivers are copied there. Changes nothing on the PC.
+225	Restore drivers
+226	Choose a backup folder: Windows installs the drivers it contains for the hardware present.
+227	Driver databases
+228	The Microsoft Update catalog contains official signed drivers sent by manufacturers. SDIO (Snappy Driver Installer Origin) is a free open source tool with offline driver packs: use it for hardware nothing else finds.
+229	Microsoft Update Catalog
+230	Opens the official Windows Update driver catalog. Tip: the "Catalog" buttons next to each device search for you.
+231	TousLesDrivers.com
+232	French driver site, with their "Mes Drivers" detection tool. Tip: the "TousLesDrivers" button next to each faulty device (Troubleshooting page) searches for you.
+233	Install missing drivers (automatic)
+234	Everything happens by itself, without windows: restore point, search, download of only the useful packs and installation of missing drivers. Internet required.
+235	SDIO website
+236	Opens the official SDIO site ("Origin" version, the only safe one: the old "Snappy Driver Installer" no longer is).
+237	Run an analysis to detect your graphics card.
+238	Open the tool
+239	Opens your graphics card software, which has the latest drivers (important for games).
+240	Manufacturer tool (BIOS and specific drivers)
+241	Run an analysis to detect the manufacturer.
+242	Install / open
+243	The official software of your PC brand, which updates the BIOS and specific drivers.
+244	Intel Driver & Support Assistant
+245	Intel's official tool to update Wi-Fi, Bluetooth and chipset.
+246	Installed software
+247	See updates
+248	Shows installed software that has a newer version. Changes nothing.
+249	Update everything
+250	Updates all your software at once. Close your programs first.
+251	Move to a faster or bigger disk without reinstalling Windows: the whole old disk is copied to the new one (cloning), then C: is extended to use all the space.
+252	WARNING: risk of data loss
+253	Changing, deleting or creating partitions can LOSE FILES in case of a wrong move, a power cut or a failing disk. Deleting a partition erases ALL its content, permanently. Before any change: back up your important files (photos, documents) to another disk or a stick, plug the laptop into the mains, and do nothing if you are not sure. When in doubt, ask for help (Troubleshooting page).
+254	As long as this box is not checked, no partition can be changed.
+255	I understand the risks, I have backed up my important files and I accept to change the partitions.
+256	Refresh
+257	Reloads the list of connected disks.
+258	Your disks
+259	Click a partition in a colored bar: a slider appears to grow or shrink it, and the bar shows the result before you confirm. Click a free (gray) space to create a new partition there.
+260	The steps
+261	1. Connect the new disk: in a free slot of the PC (M.2, SATA) or in a USB enclosure.\n2. Check above that it appears, and that its size is larger than the USED space of the old disk.\n3. Clone the old disk to the new one with one of the tools below (choose "Clone a disk" / "Disk Clone").\n4. Turn off the PC. Replace the old disk with the new one, or choose the new disk as first boot disk in the BIOS (F10 on HP, F2 or Del elsewhere).\n5. Start on the new disk, open the Optimizer, and click "Extend C:" if some space is unused.\n6. Keep the old disk intact for a few days: it is your backup if something goes wrong.
+262	Free cloning tools
+263	Cloning is done by specialized, proven software: a wrong target disk can erase data, they protect against that.
+264	Hasleo Disk Clone (Windows)
+265	Free software installed in Windows: the easiest way to clone a disk.
+266	Rescuezilla (USB stick)
+267	Free open source tool that starts from a USB stick (it can go on the Ventoy stick). Very reliable, even if Windows no longer starts.
+268	Clonezilla (experts)
+269	Very powerful free tool but in text mode: for advanced users.
+270	Samsung Data Migration
+271	If your NEW disk is a Samsung, its official cloning software is free and very simple.
+272	After cloning: extend C:
+273	Click "Refresh" to check.
+274	Extend C: to the maximum
+275	After cloning to a bigger disk, C: often keeps its old size. This button gives it all the free space on the disk. Your files are not touched.
+276	Fixes the most common problems in one click. Each tool explains what it did in the log below.
+277	Remote help — in one click
+278	Free, no account, nothing to install (RustDesk is built in). Choose who you are:
+279	Your PC prepares an ID and a password by itself: read them over the phone to the person helping you.
+280	I need help
+281	we will fix this PC
+282	You will take control of a friend's PC: they read you their ID and password.
+283	I am the helper
+284	I fix a friend's PC
+285	Read these two codes to the person helping you:
+286	ID
+287	PASSWORD
+288	When they connect, you see everything they do. You can cut off at any time.
+289	End help (cut access)
+290	Closes RustDesk and changes the password: nobody can connect anymore.
+291	Type the two codes your friend reads on their screen:
+292	Connect
+293	Opens your friend's screen in a window.
+294	Plan B: Windows Quick Assist
+295	Microsoft tool built into Windows 10 and 11 (the helper needs a Microsoft account).
+296	Security: never give access to your PC to someone who calls or writes to you without you asking (fake Microsoft support, fake bank adviser). A real company never asks to take control of your PC.
+297	No sound
+298	Restarts Windows audio services, re-enables disabled sound outputs and re-detects hardware.
+299	Fix sound
+300	Safe: restarts Windows audio. Close videos or music playing first.
+301	No Internet
+302	Re-enables disabled network adapters, flushes the DNS cache, resets Winsock and TCP/IP, renews the IP address. A restart is required afterwards.
+303	Fix the network
+304	Resets Windows network settings (like the "netsh winsock reset" command). The connection may drop for a few seconds. Restart the PC afterwards.
+305	Faulty devices
+306	Lists hardware that does not work (yellow exclamation mark in Device Manager), with buttons to fix it.
+307	Lists faulty devices. Changes nothing.
+308	Wrong screen resolution
+309	Checks that the graphics card uses its real driver and not the Windows fallback driver (blurry image, locked resolution).
+310	Check
+311	Checks the graphics card driver and shows the current resolution.
+312	Display settings
+313	Opens Settings > Display to choose the "recommended" resolution.
+314	Old devices
+315	Windows keeps track of every USB stick, mouse, printer or screen ever plugged in. These "ghosts" are harmless but clutter the list and can cause conflicts.
+316	Counts old unplugged devices. Changes nothing.
+317	Clean all
+318	Removes old devices from the Windows list. If they are plugged in again, Windows reinstalls them automatically.
+319	All the PC's power for your games, and the components games need.
+320	Game Mode
+321	Off
+322	Runs the processor at full speed and pauses useless background tasks while you play (indexing, updates, telemetry...). Remember to turn it off afterwards: everything is put back as before.
+323	Turn on Game Mode
+324	Maximum power plan, background services paused, Windows Game Mode on.
+325	Turn off
+326	Puts services and the power plan back exactly as before.
+327	Game components
+328	Installs or updates the official Microsoft libraries games need: Visual C++ (2010 to 2022), DirectX, .NET and XNA. This is the #1 cause of "missing DLL" errors (MSVCP140.dll, d3dx9_43.dll...).
+329	Install / update
+330	Installs missing components with winget, from Microsoft. Those already up to date are skipped. A few minutes.
+331	Everything you need to know about your PC, for example before buying compatible RAM, a disk or a graphics card.
+332	Read the information
+333	Gathers hardware information. Changes nothing.
+334	Copy the sheet
+335	Copies the whole sheet to the clipboard, to paste it into a message or a help forum.
+336	Settings automatically adapted to your PC (desktop or laptop, SSD or hard drive).
+337	Sets how the PC uses electricity. On a desktop PC, speed comes first.
+338	Suitable power plan
+339	Desktop: High performance — Laptop: Balanced
+340	Windows keeps a big file for hibernation. We shrink it without losing fast startup.
+341	Shrink the hibernation file
+342	Frees several GB, keeps fast startup
+343	Deletes this file completely: more space, but the PC starts a bit slower.
+344	Remove hibernation completely
+345	Frees even more, but disables fast startup
+346	Windows can record your game sessions in the background. Turning it off frees some power.
+347	Disable Xbox Game DVR in the background
+348	Gains a few frames per second in games
+349	Normal disk maintenance, as Windows does every week.
+350	Optimize the disk
+351	TRIM for an SSD, defragmentation for a hard drive
+352	Applies the checked settings. A backup is made first.
+353	Windows check and repair
+354	DISM repairs the Windows image, then SFC checks and repairs damaged system files. Nothing is deleted. Allow 15 to 40 minutes.
+355	Check and repair
+356	Checks and repairs Windows files. Nothing is deleted. Long (15 to 40 min) but safe.
+357	Registry settings that stop the disk from filling up again. Each key is backed up before being changed.
+358	At startup then once a day: new Optimizer version (GitHub repository), antivirus signatures, and every week the built-in tools. Everything happens without windows.
+359	Automatic update assistant
+360	Keeps the Optimizer, its tools and its antiviruses up to date by itself.
+361	Check now
+362	Starts checking for updates right away.
+363	Creates a Windows task that starts the Optimizer 30 seconds after login, without asking for permission. Uncheck to remove it.
+364	Start the Optimizer with Windows
+365	It starts by itself, minimized next to the clock (no window, without slowing startup). Applies immediately.
+366	Windows will clean up by itself every week. Your Downloads folder is never touched.
+367	Automatic Storage Sense
+368	Every week: temporary files deleted, Recycle Bin emptied after 30 days, Downloads never touched
+369	Windows can keep updates to share them with other PCs. We limit the space it takes.
+370	Limit the shared update cache to 5 GB
+371	Delivery Optimization
+372	Windows keeps reports when a program crashes. We limit their number.
+373	Limit Windows error reports to 50
+374	Applies the checked settings. Each setting is backed up first, you can go back.
+375	Backups
+376	Undo a setting: choose the matching registry backup. A Windows restore point is also created before changes.
+377	Restore a backup…
+378	Undoes a setting made by the Optimizer, by restoring the backup from before.
+379	Open the folder
+380	Opens the folder where backups are stored.
+381	Ready.
+383	3. Built-in anti-adware scan (ClamAV, offline)
+384	The free ClamAV engine (already built in) looks for adware, PUPs and unwanted tools in the folders where they install: programs, app data, downloads, desktop. Nothing is deleted: you see the list, then uninstall with Bulk Crap Uninstaller (Toolbox). Allow 10 to 40 minutes.
+385	Start the anti-adware scan
+386	Offline scan for adware and unwanted programs with ClamAV (built in). Deletes nothing.
+387	4. Anti-adware specialist (online)
