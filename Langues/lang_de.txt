@@ -385,3 +385,94 @@
 385	Anti-Adware-Prüfung starten
 386	Offline-Prüfung auf Adware und unerwünschte Programme mit ClamAV (integriert). Löscht nichts.
 387	4. Anti-Adware-Spezialist (online)
+388	Deine Internetverbindung über ein anderes Land leiten (kostenlose VPN-Gate-Server).
+389	Deine Internetverbindung läuft über ein anderes Land: Websites sehen die Adresse des VPN-Servers statt deiner. Wähle ein Land und klicke auf Aktivieren.
+390	Gut zu wissen vor der Nutzung
+391	Diese Server sind kostenlos und werden von Freiwilligen bereitgestellt (Projekt VPN Gate der Universität Tsukuba). Sie protokollieren die Verbindungen etwa 2 Wochen lang, und der Betreiber des Servers kann den durchlaufenden Datenverkehr sehen. Nutze es, um eine Sperre zu umgehen oder deine Adresse auf einer Website zu verbergen, NICHT für deine Bank, deine Einkäufe oder deine Passwörter.
+392	Land wählen
+393	Länderliste laden
+394	Lädt die aktuelle Liste der verfügbaren kostenlosen Server herunter.
+395	VPN aktivieren
+396	Verbindet sich mit dem besten Server des gewählten Landes (installiert beim ersten Mal den freien OpenVPN-Client).
+397	Schaltet das VPN aus: zurück zu deiner normalen Verbindung.
+398	VPN deaktiviert.
+399	Verbindung wird hergestellt...
+400	VPN deaktiviert: normale Internetverbindung.
+401	VPN AKTIV: Internetausgang über
+402	sichtbare Adresse
+403	Fehler
+404	Verbindung nicht möglich
+405	Familie
+406	Kinder im Internet schützen, Nutzungszeiten begrenzen und die Dokumente der Familie sichern. Alles lässt sich rückgängig machen.
+407	Familienfilter
+408	Blockiert Websites für Erwachsene und gefährliche Websites (Viren, Betrug) auf dem ganzen PC, in allen Browsern. Kostenloser Dienst Cloudflare for Families, ohne Softwareinstallation.
+409	Familienfilter aktivieren
+410	Ersetzt die DNS-Server durch die von Cloudflare for Families (1.1.1.3). Die bisherigen Einstellungen werden gesichert.
+411	Stellt die ursprünglichen DNS-Server wieder her.
+412	Nutzungszeiten
+413	Wähle das Windows-Konto des Kindes und die Zeiten, in denen es den PC benutzen darf. Außerhalb dieser Zeiten kann es sich nicht anmelden, und eine offene Sitzung wird automatisch beendet (mit einer Meldung 5 Minuten vorher). Das Konto, das den PC-Optimierer verwendet, wird nie eingeschränkt.
+414	Konten laden
+415	Listet die Windows-Konten dieses PCs auf.
+416	Unter der Woche, von
+417	Am Wochenende, von
+418	Zeiten anwenden
+419	Begrenzung aufheben
+420	Das gewählte Konto kann den PC wieder jederzeit benutzen.
+421	Sicherung der Dokumente
+422	Kopiert die Ordner Dokumente, Bilder, Desktop, Videos und Musik aller Konten auf eine externe Festplatte, einen USB-Stick oder einen Netzwerkordner. Nur neue oder geänderte Dateien werden kopiert, in der Sicherung wird nie etwas gelöscht.
+423	Auswählen...
+424	Wähle das Laufwerk oder den Ordner, in dem die Sicherung gespeichert werden soll.
+425	Jetzt sichern
+426	Eine Windows-Aufgabe wiederholt die Sicherung jeden Abend, oder sobald der PC eingeschaltet wird, falls die Uhrzeit schon vorbei ist.
+427	Tägliche automatische Sicherung
+428	Um 19:30 Uhr in den gewählten Ordner (wenn das Laufwerk angeschlossen ist).
+429	Gesundheitsbericht
+430	Zusammenfassung des PC-Zustands: grün = gut, orange = im Auge behalten, rot = beheben.
+431	Filter für Websites für Erwachsene, Nutzungszeiten der Kinder und Sicherung der Dokumente.
+432	
+433	Wenn die Verbindung zum VPN-Server abbricht, wird das Internet blockiert, statt wieder über deine normale Verbindung zu laufen. Das Deaktivieren des VPN stellt alles wieder her wie vorher; ein Neustart ebenfalls.
+434	Internet trennen, wenn das VPN ausfällt
+435	Deine echte Adresse wird nie preisgegeben, solange das VPN aktiv ist.
+436	Eine Windows-Aufgabe erledigt die Wartung von selbst, ohne nachzufragen: temporäre Dateien, Virensignaturen, Software-Updates, Suche nach Windows-Updates und schneller Virenscan.
+437	Wöchentliche automatische Wartung
+438	Sonntags um 3:00 Uhr, oder beim nächsten Einschalten, falls der PC aus war. Gilt sofort.
+439	Setzt den gesamten PC auf den Zustand des letzten Wiederherstellungspunkts zurück (der vor jeder Optimierung automatisch erstellt wird). Deine Dokumente bleiben unberührt.
+440	Letzte Änderungen rückgängig machen
+441	Die Endzeit muss nach der Startzeit liegen.
+442	Dieses Konto ist ein Administrator: Es könnte die Begrenzung selbst aufheben. Für ein Kind ist ein Standardkonto besser.
+443	Trotzdem anwenden?
+444	Dieser Ordner liegt auf demselben Laufwerk wie Windows: Wenn das Laufwerk ausfällt, ist auch die Sicherung verloren. Eine externe Festplatte ist sicherer.
+445	Diesen Ordner trotzdem verwenden?
+446	Wähle zuerst aus, wo die Sicherung gespeichert werden soll.
+447	Kein Wiederherstellungspunkt auf diesem PC.
+448	PC auf den Zustand zurücksetzen vom
+449	Seitdem geänderte Einstellungen und Programme werden rückgängig gemacht. Deine Dokumente, Fotos und Dateien bleiben unberührt.
+450	Der PC wird sofort neu gestartet: Speichere deine Arbeit. Das kann 10 bis 20 Minuten dauern.
+451	Das VPN ist ausgefallen: Das Internet ist getrennt, um deine Adresse zu schützen. Klicke auf Aktivieren, um dich wieder zu verbinden, oder auf Deaktivieren, um zur normalen Verbindung zurückzukehren.
+452	Familienfilter AKTIV: Websites für Erwachsene und gefährliche Websites werden blockiert.
+453	Familienfilter deaktiviert.
+454	Administrator
+455	Letzte Sicherung:
+456	Sicherung nicht möglich: Laufwerk oder Ordner nicht gefunden.
+457	Langue / Language
+458	Deine Internetverbindung läuft über ein anderes Land: Websites sehen die Adresse des VPN-Servers statt deiner eigenen. Wähle ein Land und klicke dann auf Aktivieren. Nur AES-256-Verschlüsselung; wenn das VPN ausfällt, wird das Internet getrennt und der Optimierer verbindet sich von selbst wieder.
+459	Werbeblocker und Familienfilter
+460	Blockiert Werbung, Tracker und gefährliche Websites (Viren, Betrug) auf dem ganzen PC, in allen Browsern und Apps, ohne zu installierende Erweiterung (AdGuard DNS, kostenlos). Der Familienmodus blockiert zusätzlich Websites für Erwachsene. Wird bei der Installation automatisch aktiviert.
+461	Werbung + Erwachsenenseiten
+462	Familienmodus: Werbung, Tracker, gefährliche Websites und Websites für Erwachsene blockiert.
+463	Nur Werbung
+464	Werbung, Tracker und gefährliche Websites blockiert.
+465	Wenn eine nützliche Website nicht mehr funktioniert: stellt die ursprünglichen DNS-Einstellungen wieder her.
+466	Sendet nur: den PC-Namen, das verwendete Konto, die Windows-Version und die Gesundheitsnote (freier Speicher, Laufwerke, Akku, Updates, Virenschutz). Keine Dateien, keine besuchten Websites, keine Passwörter. Nur ankreuzen, wenn die Person einverstanden ist.
+467	Status dieses PCs an den Techniker senden
+468	Die Person, die sich um diesen PC kümmert, sieht seine Gesundheitsnote aus der Ferne. Es wird nichts Persönliches gesendet.
+469	Server
+470	Verschlüsselung
+471	AKTIV: Werbung, Tracker, gefährliche Websites und Websites für Erwachsene blockiert.
+472	AKTIV: Werbung, Tracker und gefährliche Websites blockiert.
+473	Blocker deaktiviert.
+474	ClamAV ist auf diesem PC nicht installiert.
+475	ClamAV: installiert, Signaturen vom
+476	ClamAV: installiert, Signaturen müssen heruntergeladen werden (Schaltfläche „ClamAV aktualisieren“).
+477	überwacht USB-Sticks und Downloads ständig.
+478	USB-Sticks werden automatisch von Defender geprüft (ClamAV im Arbeitsspeicher würde diesen PC verlangsamen).

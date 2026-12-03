@@ -385,3 +385,94 @@
 385	Uruchom skanowanie anty-adware
 386	Skanowanie offline w poszukiwaniu adware i niechcianych programów za pomocą ClamAV (wbudowany). Niczego nie usuwa.
 387	4. Specjalista od adware (online)
+388	Kieruj połączenie internetowe przez inny kraj (darmowe serwery VPN Gate).
+389	Twoje połączenie internetowe wychodzi przez inny kraj: strony widzą adres serwera VPN zamiast twojego. Wybierz kraj, a następnie kliknij Włącz.
+390	Warto wiedzieć przed użyciem
+391	Te serwery są darmowe i udostępniane przez wolontariuszy (projekt VPN Gate Uniwersytetu w Tsukubie). Przechowują dziennik połączeń przez około 2 tygodnie, a osoba prowadząca serwer może widzieć przechodzący ruch. Używaj go, aby obejść blokadę lub ukryć swój adres na stronie, a NIE do banku, zakupów czy haseł.
+392	Wybierz kraj
+393	Wczytaj listę krajów
+394	Pobiera aktualną listę dostępnych darmowych serwerów.
+395	Włącz VPN
+396	Łączy się z najlepszym serwerem w wybranym kraju (za pierwszym razem instaluje wolnego klienta OpenVPN).
+397	Wyłącza VPN: powrót do zwykłego połączenia.
+398	VPN wyłączony.
+399	Łączenie...
+400	VPN wyłączony: zwykłe połączenie internetowe.
+401	VPN AKTYWNY: wyjście do Internetu przez
+402	widoczny adres
+403	Błąd
+404	połączenie niemożliwe
+405	Rodzina
+406	Chroń dzieci w internecie, ograniczaj godziny korzystania i twórz kopie zapasowe dokumentów rodziny. Wszystko można cofnąć.
+407	Filtr rodzinny
+408	Blokuje strony dla dorosłych i niebezpieczne strony (wirusy, oszustwa) na całym komputerze, we wszystkich przeglądarkach. Bezpłatna usługa Cloudflare for Families, bez instalowania oprogramowania.
+409	Włącz filtr rodzinny
+410	Zastępuje serwery DNS serwerami Cloudflare for Families (1.1.1.3). Poprzednie ustawienia są zapisywane.
+411	Przywraca oryginalne serwery DNS.
+412	Godziny korzystania
+413	Wybierz konto Windows dziecka i godziny, w których może korzystać z komputera. Poza nimi nie może się zalogować, a otwarta sesja zamyka się sama (z komunikatem 5 minut wcześniej). Konto, które używa Optymalizatora PC, nigdy nie jest ograniczane.
+414	Wczytaj konta
+415	Wyświetla konta Windows na tym komputerze.
+416	W dni powszednie, od
+417	W weekend, od
+418	Zastosuj godziny
+419	Usuń limit
+420	Wybrane konto może znowu korzystać z komputera o każdej porze.
+421	Kopia zapasowa dokumentów
+422	Kopiuje foldery Dokumenty, Obrazy, Pulpit, Wideo i Muzyka wszystkich kont na dysk zewnętrzny, pendrive lub folder sieciowy. Kopiowane są tylko nowe lub zmienione pliki; z kopii zapasowej nic nigdy nie jest usuwane.
+423	Wybierz...
+424	Wybierz dysk lub folder, w którym ma być zapisana kopia zapasowa.
+425	Utwórz kopię teraz
+426	Zadanie Windows ponawia kopię zapasową każdego wieczoru lub zaraz po włączeniu komputera, jeśli ta godzina już minęła.
+427	Automatyczna codzienna kopia zapasowa
+428	O 19:30, do wybranego folderu (jeśli dysk jest podłączony).
+429	Raport stanu
+430	Podsumowanie stanu komputera: zielony = dobrze, pomarańczowy = do obserwacji, czerwony = do naprawy.
+431	Filtr stron dla dorosłych, godziny korzystania przez dzieci i kopia zapasowa dokumentów.
+432	
+433	Jeśli połączenie z serwerem VPN zostanie zerwane, internet zostanie zablokowany, zamiast wrócić do Twojego zwykłego połączenia. Wyłączenie VPN przywraca wszystko do poprzedniego stanu; ponowne uruchomienie również.
+434	Odetnij internet, gdy VPN przestanie działać
+435	Twój prawdziwy adres nigdy nie wycieknie, gdy VPN jest aktywny.
+436	Zadanie Windows samo wykonuje konserwację, o nic nie pytając: pliki tymczasowe, sygnatury antywirusowe, aktualizacje programów, wyszukiwanie aktualizacji Windows i szybkie skanowanie antywirusowe.
+437	Automatyczna cotygodniowa konserwacja
+438	W niedzielę o 3:00 lub przy następnym włączeniu, jeśli komputer był wyłączony. Obowiązuje od razu.
+439	Przywraca cały komputer do stanu z ostatniego punktu przywracania (tworzonego automatycznie przed każdą optymalizacją). Twoje dokumenty pozostają nietknięte.
+440	Cofnij ostatnie zmiany
+441	Godzina zakończenia musi być późniejsza niż godzina rozpoczęcia.
+442	To konto ma uprawnienia administratora: mogłoby samo usunąć limit. Dla dziecka lepsze jest konto standardowe.
+443	Zastosować mimo to?
+444	Ten folder znajduje się na tym samym dysku co Windows: jeśli dysk ulegnie awarii, kopia zapasowa również przepadnie. Dysk zewnętrzny jest bezpieczniejszy.
+445	Użyć mimo to tego folderu?
+446	Najpierw wybierz, gdzie zapisać kopię zapasową.
+447	Brak punktów przywracania na tym komputerze.
+448	Przywrócić komputer do stanu z
+449	Ustawienia i programy zmienione od tego czasu zostaną cofnięte. Twoje dokumenty, zdjęcia i pliki pozostają nietknięte.
+450	Komputer zaraz uruchomi się ponownie: zapisz swoją pracę. Może to potrwać od 10 do 20 minut.
+451	VPN przestał działać: internet został odcięty, aby chronić Twój adres. Kliknij Włącz, aby połączyć się ponownie, lub Wyłącz, aby wrócić do zwykłego połączenia.
+452	Filtr rodzinny AKTYWNY: strony dla dorosłych i niebezpieczne strony są blokowane.
+453	Filtr rodzinny wyłączony.
+454	administrator
+455	Ostatnia kopia zapasowa:
+456	Nie można utworzyć kopii zapasowej: nie znaleziono dysku ani folderu.
+457	Langue / Language
+458	Twoje połączenie z Internetem wychodzi przez inny kraj: strony widzą adres serwera VPN zamiast twojego. Wybierz kraj, a potem kliknij Włącz. Tylko szyfrowanie AES-256; jeśli VPN się rozłączy, Internet zostanie odcięty, a Optymalizator sam połączy się ponownie.
+459	Bloker reklam i filtr rodzinny
+460	Blokuje reklamy, elementy śledzące i niebezpieczne strony (wirusy, oszustwa) na całym komputerze, we wszystkich przeglądarkach i aplikacjach, bez instalowania rozszerzeń (AdGuard DNS, za darmo). Tryb Rodzina dodatkowo blokuje strony dla dorosłych. Włączany automatycznie podczas instalacji.
+461	Reklamy + strony dla dorosłych
+462	Tryb Rodzina: reklamy, elementy śledzące, niebezpieczne strony i strony dla dorosłych zablokowane.
+463	Tylko reklamy
+464	Reklamy, elementy śledzące i niebezpieczne strony zablokowane.
+465	Jeśli przydatna strona przestała działać: przywraca oryginalne ustawienia DNS.
+466	Wysyła tylko: nazwę komputera, używane konto, wersję systemu Windows i ocenę stanu (wolne miejsce, dyski, bateria, aktualizacje, antywirus). Żadnych plików, odwiedzanych stron ani haseł. Zaznacz tylko wtedy, gdy ta osoba się zgadza.
+467	Wyślij stan tego komputera do serwisanta
+468	Osoba, która opiekuje się tym komputerem, widzi zdalnie jego ocenę stanu. Nic osobistego nie jest wysyłane.
+469	serwerów
+470	szyfrowanie
+471	AKTYWNY: reklamy, elementy śledzące, niebezpieczne strony i strony dla dorosłych zablokowane.
+472	AKTYWNY: reklamy, elementy śledzące i niebezpieczne strony zablokowane.
+473	Bloker wyłączony.
+474	ClamAV nie jest zainstalowany na tym komputerze.
+475	ClamAV: zainstalowany, sygnatury z dnia
+476	ClamAV: zainstalowany, sygnatury do pobrania (przycisk „Zaktualizuj ClamAV”).
+477	stale monitoruje pendrive'y i pobierane pliki.
+478	pendrive'y skanowane automatycznie przez Defender (ClamAV w pamięci spowolniłby ten komputer).

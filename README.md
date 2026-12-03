@@ -44,13 +44,17 @@ Après en avoir testé plusieurs, j'ai décidé de développer le mien, avec des
 |:-:|---|---|
 | 📊 | **Tableau de bord** | Processeur, carte graphique, températures, disque et mémoire en direct. « Tout optimiser » en un clic. |
 | 🧹 | **Nettoyage et démarrage** | Fichiers inutiles, cache Windows Update, programmes lancés au démarrage. |
-| 🛡️ | **Antivirus** | Microsoft Defender réglé en protection maximale, analyse anti-adware avec ClamAV. |
+| 🛡️ | **Antivirus** | Microsoft Defender réglé en protection maximale, retrait des antivirus d'essai, analyse anti-adware avec ClamAV. |
+| 👁️ | **Surveillance permanente** | Clés USB analysées dès leur branchement, nouveaux téléchargements vérifiés, alerte si un disque commence à lâcher. |
+| 🚫 | **Bloqueur de publicités** | Publicités, traqueurs et sites dangereux bloqués sur tout le PC (AdGuard DNS), sans extension. |
+| 👨‍👩‍👧 | **Famille** | Filtre des sites pour adultes, horaires d'utilisation des enfants, sauvegarde automatique des documents. |
 | 🔒 | **Confidentialité** | Télémétrie, publicités de Windows, applications préinstallées inutiles. Tout est réversible. |
-| 🌍 | **VPN** | Choix du pays et connexion en un clic (serveurs VPN Gate, client OpenVPN). |
+| 🌍 | **VPN** | Choix du pays, chiffrement AES-256 uniquement, coupure d'Internet si le VPN tombe et reconnexion automatique (VPN Gate, OpenVPN). |
 | 🔧 | **Pilotes et logiciels** | Windows Update, outil du fabricant, Snappy Driver Installer Origin, mises à jour winget. |
 | 💽 | **Disques et partitions** | Éditeur à curseur avec aperçu, confirmations avant toute opération risquée. |
 | 🆘 | **Secours** | Clé USB antivirus ou de clonage en un clic, aide à distance avec RustDesk. |
-| 🔄 | **Mises à jour automatiques** | Logiciel, outils et signatures antivirus, avec vérification de signature. |
+| 🔄 | **Entretien automatique** | Chaque semaine : nettoyage, mises à jour et analyse antivirus. Note de santé du PC sur 100. Point de restauration avant chaque modification. |
+| 📦 | **Mises à jour automatiques** | Logiciel, outils et signatures antivirus, avec vérification de signature. |
 
 Interface disponible en **10 langues** : français, anglais, espagnol, allemand, italien, portugais, néerlandais, polonais, russe et arabe.
 
@@ -61,7 +65,7 @@ Interface disponible en **10 langues** : français, anglais, espagnol, allemand,
 ## Installation
 
 1. Télécharger **`Installer_OptimiseurPC_vX.X.exe`** depuis la [page des versions](https://github.com/Boboch49/Optimiseur-PC/releases/latest).
-2. Lancer le fichier et cliquer sur **Installer**.
+2. Lancer le fichier et cliquer sur **Installer**. C'est tout : la protection, le bloqueur de publicités, l'entretien et la surveillance se règlent automatiquement.
 3. Les mises à jour suivantes s'installent automatiquement.
 
 > [!NOTE]
@@ -90,6 +94,8 @@ aux services nécessaires à ses fonctions, et seulement lorsque ces fonctions s
 | Logiciels installés | winget (Microsoft) |
 | Signatures antivirus | Microsoft Defender, base ClamAV |
 | VPN | Liste publique VPN Gate, puis le serveur choisi |
+| Bloqueur de publicités | Serveurs DNS AdGuard (remplacent ceux de la box ; désactivable en un clic) |
+| Note de santé à distance | Uniquement si la case « Envoyer l'état de ce PC au dépanneur » est cochée (désactivée par défaut) |
 | Aide à distance | Serveurs RustDesk, uniquement pendant une session demandée |
 
 ## Compiler depuis les sources

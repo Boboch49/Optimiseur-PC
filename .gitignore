@@ -18,3 +18,6 @@ serveur/
 Publier_*
 Mettre_a_jour_Serveur.*
 serveur.txt
+
+# Service de rapports (serveur privé)
+Installer_Rapports.*

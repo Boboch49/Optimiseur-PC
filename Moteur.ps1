@@ -118,9 +118,15 @@ function Trouver-Exe($noms, $dossiers) {
     return $null
 }
 
+function Utf8-Repare([string]$s) {
+    # winget écrit en UTF-8 mais PowerShell le lit en page OEM (850) : « dÃ©jÃ  » -> « déjà »
+    if (-not $s -or $s -notmatch '[^\x00-\x7F]') { return $s }
+    try { return (New-Object System.Text.UTF8Encoding($false, $true)).GetString([Console]::OutputEncoding.GetBytes($s)) } catch { return $s }
+}
+
 function Winget-Lignes {
-    # Filtre les barres de progression de winget
-    process { if ($_ -match '[A-Za-z0-9]{2}') { Log ([string]$_).TrimEnd() } }
+    # Filtre les barres de progression de winget et répare les accents
+    process { if ($_ -match '[A-Za-z0-9]{2}') { Log (Utf8-Repare ([string]$_).TrimEnd()) } }
 }
 
 function Maj-ClamAV($dossierClam) {
@@ -152,6 +158,8 @@ function Chemin-Outil($id) {
 }
 
 $UrlServeur = 'https://exemple.invalid/optimiseur/'
+$UrlRapport = 'https://exemple.invalid/rapport'
+$FlagRapport = Join-Path $env:ProgramData 'OptimiseurPC\rapport.on'
 $ClePublique = 'tk+oRWADnQGoXr4sLYMmar9tnh1kpY5dPyiJ4qqeMuflDanzYlzJBtpGjXMyK+9tWhyXPxtVIOduF7Y/r953I4HCSQRd0vccZ0C1AOdoZO+vkNBpJYaaLl1bMejOexZ3NZXStYzTsdDwxwO9lrADMNlhkLHn3BZe9NXMcf6zX0T1MWFUupDnK/z69vN+izH9qLJgbLqgI4QGXe8X7BAld+0qZRFoI+q1adSh5r4O4JHmkPJ/kqFOdFodnczO4AYCJ+Vh0XJakKBkReeRmLGL1C2PqehjVfjGDehX6vLITjuQZsa8imoMYH/Fsi3J2sWTH7fJavzIFY0XD73I6uOJj09y0dCDjYCmFkFc8AYvVXDyJByXeaabuCmtKbZjL0+9J1llMcZoVQ8oW8l/f45DFxUNMTtNvY4M6inEYP1lu00TeEXVi2SbO9aTO81D/XoOgcRe3Q5M/DZnD8BpmAqyrUb6w52SbYPurYO3DW19WZQ5wrS/Jo1DFnWhOmcHz4Dj'   # clé publique du serveur de mises à jour (la clé secrète ne quitte jamais le serveur)
 function Lire-Signe($nom, $h) {
     # Télécharge un index du serveur de mises à jour et vérifie sa signature RSA ; lève une erreur si elle est absente ou fausse
@@ -239,6 +247,57 @@ function Rd-Id($exe) {
 }
 
 # ======================================================== ACTIONS
+$script:MoteurChemin = $PSCommandPath
+
+function Copier-Moteur {
+    # Copie du moteur dans un dossier réservé aux administrateurs, pour les tâches planifiées
+    $dos = Join-Path $env:ProgramData 'OptimiseurPC\Taches'
+    New-Item -ItemType Directory -Force -Path $dos | Out-Null
+    & icacls.exe $dos /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' 2>&1 | Out-Null
+    $dst = Join-Path $dos 'Moteur.ps1'
+    if ($script:MoteurChemin -and ($script:MoteurChemin -ne $dst)) { Copy-Item -LiteralPath $script:MoteurChemin -Destination $dst -Force }
+    return $dst
+}
+
+# ---- Coupure d'Internet si le VPN tombe (pare-feu Windows)
+$KsGroupe = 'OptimiseurPC KillSwitch'
+$KsTache  = 'Optimiseur PC - Securite VPN'
+$VpnCartes = 'TAP-Windows|Wintun|OpenVPN|Data Channel'
+
+function Ip-Nombre([string]$ip) { $b = ([Net.IPAddress]$ip).GetAddressBytes(); return ([int64]$b[0] * 16777216 + [int64]$b[1] * 65536 + [int64]$b[2] * 256 + [int64]$b[3]) }
+function Nombre-Ip([int64]$n) { return ('{0}.{1}.{2}.{3}' -f (($n -shr 24) -band 255), (($n -shr 16) -band 255), (($n -shr 8) -band 255), ($n -band 255)) }
+
+function KS-Retirer {
+    Remove-NetFirewallRule -Group $KsGroupe -ErrorAction SilentlyContinue
+    Unregister-ScheduledTask -TaskName $KsTache -Confirm:$false -ErrorAction SilentlyContinue
+}
+
+function KS-Activer([string[]]$serveurs) {
+    KS-Retirer
+    $ips = @(foreach ($sv in $serveurs) { if ($sv -match '^\d+\.\d+\.\d+\.\d+$') { $sv } else { @([Net.Dns]::GetHostAddresses($sv) | Where-Object { $_.AddressFamily -eq 'InterNetwork' })[0].IPAddressToString } })
+    # Tout Internet est bloqué sur les cartes réseau normales, sauf le réseau local et le serveur VPN.
+    # Le trafic du tunnel passe par la carte VPN, qui n'est pas concernée.
+    $exclus = @(
+        @('0.0.0.0', '0.255.255.255'), @('10.0.0.0', '10.255.255.255'), @('127.0.0.0', '127.255.255.255'),
+        @('169.254.0.0', '169.254.255.255'), @('172.16.0.0', '172.31.255.255'), @('192.168.0.0', '192.168.255.255'),
+        @('224.0.0.0', '255.255.255.255')
+    ) + @($ips | ForEach-Object { , @($_, $_) }) | ForEach-Object { [pscustomobject]@{ D = (Ip-Nombre $_[0]); F = (Ip-Nombre $_[1]) } } | Sort-Object D
+    $plages = @(); [int64]$cur = 0
+    foreach ($e in $exclus) {
+        if ($e.D -gt $cur) { $plages += ((Nombre-Ip $cur) + '-' + (Nombre-Ip ($e.D - 1))) }
+        if ($e.F + 1 -gt $cur) { $cur = $e.F + 1 }
+    }
+    $cartes = @(Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.InterfaceDescription -notmatch $VpnCartes } | ForEach-Object { $_.Name })
+    if (-not $cartes) { return $false }
+    New-NetFirewallRule -Group $KsGroupe -DisplayName 'Optimiseur PC - coupure si le VPN tombe (IPv4)' -Direction Outbound -Action Block -Profile Any -InterfaceAlias $cartes -RemoteAddress $plages -ErrorAction Stop | Out-Null
+    New-NetFirewallRule -Group $KsGroupe -DisplayName 'Optimiseur PC - coupure si le VPN tombe (IPv6)' -Direction Outbound -Action Block -Profile Any -InterfaceAlias $cartes -RemoteAddress '2000::/3' -ErrorAction SilentlyContinue | Out-Null
+    # Sécurité : au redémarrage du PC, la coupure est retirée (sinon plus d'Internet du tout)
+    $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -Command `"Remove-NetFirewallRule -Group '$KsGroupe' -ErrorAction SilentlyContinue; Unregister-ScheduledTask -TaskName '$KsTache' -Confirm:`$false`""
+    $princ = New-ScheduledTaskPrincipal -UserId 'S-1-5-18' -LogonType ServiceAccount -RunLevel Highest
+    Register-ScheduledTask -TaskName $KsTache -Action $act -Trigger (New-ScheduledTaskTrigger -AtStartup) -Principal $princ -Description 'Optimiseur PC : retire la coupure VPN au démarrage' -Force | Out-Null
+    return $true
+}
+
 switch ($Action) {
 
 # ------------------------------------------------------------ ANALYSE
@@ -329,6 +388,7 @@ switch ($Action) {
     Log 'Création d''un point de restauration...'
     try {
         Enable-ComputerRestore -Drive 'C:\' -ErrorAction SilentlyContinue
+        New-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore' -Name SystemRestorePointCreationFrequency -Value 0 -PropertyType DWord -Force -ErrorAction SilentlyContinue | Out-Null
         Checkpoint-Computer -Description "Optimiseur PC $H" -RestorePointType MODIFY_SETTINGS -ErrorAction Stop
         Log 'Point de restauration créé.'
     } catch {
@@ -1244,6 +1304,7 @@ switch ($Action) {
     foreach ($id in $ids.Keys) {
         Log "▸ $($ids[$id])..."
         $out = winget install --id $id -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Out-String
+        $out = Utf8-Repare $out
         if ($LASTEXITCODE -eq 0) { Log '    installé ou mis à jour' }
         elseif ($LASTEXITCODE -eq -1978335189 -or $out -match 'already installed|déjà installé|No available upgrade|Aucune mise à niveau') { Log '    déjà à jour' }
         else { Log "    non installé (code $LASTEXITCODE)" }
@@ -1788,26 +1849,39 @@ public static class DisqueBrut {
 
 # ---------------------------------------------------------- VPN (serveurs bénévoles VPN Gate + client OpenVPN)
 'VpnPays' {
-    # Liste publique des serveurs VPN Gate (université de Tsukuba) : un pays par ligne ##VPNPAYS|code|pays|nombre
-    $cache = Join-Path $env:ProgramData 'OptimiseurPC\vpngate.csv'
-    New-Item -ItemType Directory -Force (Split-Path $cache) | Out-Null
+    # Liste publique des serveurs VPN Gate (université de Tsukuba) : ##VPNPAYS|code|pays|nombre|vitesse Mbit/s
+    $dos = Join-Path $env:ProgramData 'OptimiseurPC'
+    $cache = Join-Path $dos 'vpngate.csv'; $echecs = Join-Path $dos 'vpn_echecs.txt'
+    New-Item -ItemType Directory -Force $dos | Out-Null
     Log 'Récupération de la liste des serveurs VPN...'
     try { Invoke-WebRequest 'http://www.vpngate.net/api/iphone/' -OutFile $cache -UseBasicParsing -TimeoutSec 60 -Headers @{ 'User-Agent' = 'OptimiseurPC-CedricBoboch' } }
     catch { if (-not (Test-Path $cache)) { Log "Liste des serveurs injoignable : $($_.Exception.Message)"; D VPNPAYSCOUNT 0; break } else { Log 'Liste en ligne injoignable : utilisation de la dernière liste connue.' } }
     $l = @(Get-Content $cache -Encoding UTF8 | Where-Object { $_ -and $_ -notmatch '^\*' }); $l[0] = $l[0].TrimStart('#')
-    $srv = @($l | ConvertFrom-Csv | Where-Object { $_.OpenVPN_ConfigData_Base64 -and $_.CountryShort })
-    $n = 0
-    $srv | Group-Object CountryShort | Sort-Object Count -Descending | ForEach-Object {
-        D VPNPAYS $_.Name (Net ($_.Group[0].CountryLong)) $_.Count; $n++
+    $srv = @($l | ConvertFrom-Csv | Where-Object { $_.OpenVPN_ConfigData_Base64 -and $_.CountryShort -and $_.IP })
+    # Pays dont aucun serveur n'a accepté le chiffrement fort ces 12 dernières heures : cachés
+    $caches = @{}
+    if (Test-Path $echecs) {
+        foreach ($e in Get-Content $echecs -ErrorAction SilentlyContinue) { $x = $e.Split('|'); try { if ([datetime]::Parse($x[1]) -gt (Get-Date).AddHours(-12)) { $caches[$x[0]] = $true } } catch { } }
     }
+    $n = 0
+    $srv | Group-Object CountryShort | Where-Object { -not $caches.ContainsKey($_.Name) } | ForEach-Object {
+        $v = ($_.Group | ForEach-Object { [double]$_.Speed } | Measure-Object -Maximum).Maximum
+        [pscustomobject]@{ Code = $_.Name; Pays = $_.Group[0].CountryLong; Nb = $_.Count; Mbits = [math]::Round($v / 1e6) }
+    } | Sort-Object Mbits -Descending | ForEach-Object { D VPNPAYS $_.Code (Net $_.Pays) $_.Nb $_.Mbits; $n++ }
+    if ($caches.Count) { Log "$($caches.Count) pays cachés (aucun serveur avec chiffrement fort récemment)." }
     D VPNPAYSCOUNT $n
-    Log "$($srv.Count) serveurs disponibles dans $n pays."
+    Log "$($srv.Count) serveurs disponibles dans $n pays, classés du plus rapide au plus lent."
 }
 
 'VpnActiver' {
-    # Arg = code pays (JP, US, KR...). Essaie les meilleurs serveurs du pays jusqu'à ce qu'un réponde.
-    $code = ([string]$Arg).Trim().ToUpper()
-    $cache = Join-Path $env:ProgramData 'OptimiseurPC\vpngate.csv'
+    # Arg = "code pays[;ks][;auto]". Chiffrement AES-256-GCM uniquement ; essaie les meilleurs serveurs du pays.
+    $pa = ([string]$Arg).Split(';'); $code = $pa[0].Trim().ToUpper(); $coupure = $pa -contains 'ks'; $auto = $pa -contains 'auto'
+    $dos = Join-Path $env:ProgramData 'OptimiseurPC'
+    $cache = Join-Path $dos 'vpngate.csv'; $etat = Join-Path $dos 'vpn.etat'; $echecs = Join-Path $dos 'vpn_echecs.txt'
+    if (-not $auto) { Remove-Item $etat -Force -ErrorAction SilentlyContinue }
+    if ($auto -and (-not (Test-Path $cache) -or (Get-Item $cache).LastWriteTime -lt (Get-Date).AddHours(-2))) {
+        try { Invoke-WebRequest 'http://www.vpngate.net/api/iphone/' -OutFile $cache -UseBasicParsing -TimeoutSec 60 -Headers @{ 'User-Agent' = 'OptimiseurPC-CedricBoboch' } } catch { }
+    }
     if (-not (Test-Path $cache)) { Log 'Charge d''abord la liste des pays.'; D VPN erreur 'Liste des pays absente'; break }
     $ovpnExe = Join-Path $env:ProgramFiles 'OpenVPN\bin\openvpn.exe'
     if (-not (Test-Path $ovpnExe)) {
@@ -1817,17 +1891,18 @@ public static class DisqueBrut {
     }
     Get-Process openvpn -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     $l = @(Get-Content $cache -Encoding UTF8 | Where-Object { $_ -and $_ -notmatch '^\*' }); $l[0] = $l[0].TrimStart('#')
-    $liste = @($l | ConvertFrom-Csv | Where-Object { $_.CountryShort -eq $code -and $_.OpenVPN_ConfigData_Base64 } | Sort-Object { [double]$_.Score } -Descending | Select-Object -First 5)
+    $liste = @($l | ConvertFrom-Csv | Where-Object { $_.CountryShort -eq $code -and $_.OpenVPN_ConfigData_Base64 -and $_.IP } | Sort-Object { [double]$_.Score } -Descending | Select-Object -First 10)
     if (-not $liste) { Log "Aucun serveur pour le pays $code."; D VPN erreur 'Aucun serveur dans ce pays'; break }
-    $dos = Join-Path $env:ProgramData 'OptimiseurPC'
+    # Coupure de sécurité dès maintenant : seuls les serveurs candidats sont joignables pendant la connexion
+    if ($coupure) { try { $null = KS-Activer @($liste | ForEach-Object { $_.IP }) } catch { Log "Coupure de sécurité non installée : $($_.Exception.Message)"; $coupure = $false } }
     $conf = Join-Path $dos 'vpn.ovpn'; $journal = Join-Path $dos 'vpn.log'
-    $ok = $false
+    $ok = $false; $chiffre = ''
     foreach ($sv in $liste) {
         Log "Connexion à $($sv.HostName) ($($sv.CountryLong))..."
         $txt = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($sv.OpenVPN_ConfigData_Base64))
-        # Compatibilité OpenVPN 2.6 avec les anciens serveurs VPN Gate + pas de fuite DNS sous Windows
-        $txt = ($txt -split "`r?`n" | Where-Object { $_ -notmatch '^\s*(data-ciphers|tls-cipher|block-outside-dns)\b' }) -join "`r`n"
-        $txt += "`r`ndata-ciphers AES-256-GCM:AES-128-GCM:CHACHA20-POLY1305:AES-128-CBC`r`ndata-ciphers-fallback AES-128-CBC`r`ntls-cipher DEFAULT:@SECLEVEL=0`r`nblock-outside-dns`r`n"
+        # Chiffrement fort uniquement (AES-256-GCM) + pas de fuite DNS + reconnexion automatique
+        $txt = ($txt -split "`r?`n" | Where-Object { $_ -notmatch '^\s*(cipher|data-ciphers|data-ciphers-fallback|ncp-ciphers|tls-cipher|block-outside-dns|ping|ping-restart|connect-retry-max)\b' }) -join "`r`n"
+        $txt += "`r`ndata-ciphers AES-256-GCM`r`ntls-cipher DEFAULT:@SECLEVEL=0`r`nblock-outside-dns`r`nping 10`r`nping-restart 60`r`nconnect-retry-max 2`r`n"
         [IO.File]::WriteAllText($conf, $txt, (New-Object Text.UTF8Encoding($false)))
         Remove-Item $journal -Force -ErrorAction SilentlyContinue
         $pr = Start-Process -FilePath $ovpnExe -ArgumentList "--config `"$conf`" --log `"$journal`"" -WindowStyle Hidden -PassThru
@@ -1835,22 +1910,36 @@ public static class DisqueBrut {
             Start-Sleep 1
             $j = if (Test-Path $journal) { Get-Content $journal -Raw -ErrorAction SilentlyContinue } else { '' }
             if ($j -match 'Initialization Sequence Completed') { $ok = $true; break }
-            if ($pr.HasExited -or $j -match 'AUTH_FAILED|TLS Error|Exiting due to fatal error|Connection refused') { break }
+            if ($pr.HasExited -or $j -match 'AUTH_FAILED|TLS Error|Exiting due to fatal error|Connection refused|failed to negotiate|no shared cipher|OPTIONS ERROR') { break }
         }
-        if ($ok) { break }
+        if ($ok) {
+            $m = [regex]::Match($j, "Data Channel: cipher '([^']+)'")
+            $chiffre = if ($m.Success) { $m.Groups[1].Value } else { 'AES-256-GCM' }
+            if ($chiffre -and $chiffre -notmatch '256') { $ok = $false; Log "  chiffrement $chiffre trop faible, serveur ignoré" }
+            else { break }
+        }
         try { $pr.Kill() } catch { }
-        Log '  ce serveur ne répond pas, essai du suivant...'
+        Get-Process openvpn -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        Log '  ce serveur ne répond pas ou n''accepte pas le chiffrement fort, essai du suivant...'
     }
-    if (-not $ok) { Log 'Aucun serveur de ce pays n''a accepté la connexion. Essaie un autre pays.'; D VPN erreur 'Aucun serveur disponible'; break }
+    if (-not $ok) {
+        Add-Content $echecs "$code|$(Get-Date -Format o)" -Encoding UTF8
+        if (-not $auto) { KS-Retirer }
+        Log 'Aucun serveur de ce pays n''a accepté une connexion chiffrée en AES-256. Essaie un autre pays.'
+        D VPN erreur 'Aucun serveur disponible avec chiffrement fort'
+        break
+    }
+    if ($coupure) { try { $null = KS-Activer @($sv.IP); Log 'Sécurité : si le VPN tombe, Internet est coupé (ton adresse réelle ne fuit pas) et l''Optimiseur se reconnecte tout seul.' } catch { Log "Coupure de sécurité : $($_.Exception.Message)" } }
     Start-Sleep 2
     $ip = ''; try { $ip = (Invoke-WebRequest 'https://api.ipify.org' -UseBasicParsing -TimeoutSec 15).Content.Trim() } catch { }
-    Set-Content (Join-Path $dos 'vpn.etat') "$code|$($sv.CountryLong)|$($sv.HostName)" -Encoding UTF8
-    D VPN on $code (Net $sv.CountryLong) (Net $sv.HostName) $ip
-    Log "VPN actif : sortie Internet en $($sv.CountryLong) (adresse visible : $ip)."
+    Set-Content $etat "$code|$($sv.CountryLong)|$($sv.HostName)|$chiffre" -Encoding UTF8
+    D VPN on $code (Net $sv.CountryLong) (Net $sv.HostName) $ip $chiffre
+    Log "VPN actif : sortie Internet en $($sv.CountryLong) (adresse visible : $ip, chiffrement $chiffre)."
 }
 
 'VpnDesactiver' {
     Get-Process openvpn -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    KS-Retirer
     Remove-Item (Join-Path $env:ProgramData 'OptimiseurPC\vpn.etat') -Force -ErrorAction SilentlyContinue
     D VPN off
     Log 'VPN désactivé : connexion Internet normale.'
@@ -1858,7 +1947,8 @@ public static class DisqueBrut {
 
 'VpnEtat' {
     $f = Join-Path $env:ProgramData 'OptimiseurPC\vpn.etat'
-    if ((Get-Process openvpn -ErrorAction SilentlyContinue) -and (Test-Path $f)) { $e = (Get-Content $f -Raw).Trim().Split('|'); D VPN on $e[0] (Net $e[1]) (Net $e[2]) '' }
+    if ((Get-Process openvpn -ErrorAction SilentlyContinue) -and (Test-Path $f)) { $e = (Get-Content $f -Raw).Trim().Split('|'); D VPN on $e[0] (Net $e[1]) (Net $e[2]) '' $(if ($e.Count -gt 3) { $e[3] } else { '' }) }
+    elseif (Get-NetFirewallRule -Group $KsGroupe -ErrorAction SilentlyContinue) { D VPN coupe }
     else { D VPN off }
 }
 
@@ -2021,6 +2111,489 @@ public static class DisqueBrut {
     } else {
         if (Get-ScheduledTask -TaskName $nomTache -ErrorAction SilentlyContinue) { D AUTO on } else { D AUTO off }
     }
+}
+
+# ---------------------------------------------------------- FAMILLE
+'ComptesListe' {
+    # Comptes Windows locaux actifs (sauf le compte qui utilise l'Optimiseur)
+    $cfg = Join-Path $env:ProgramData 'OptimiseurPC\Taches\couvrefeu.json'
+    $regles = @{}; if (Test-Path $cfg) { (Get-Content $cfg -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $regles[$_.Name] = $_.Value } }
+    $admins = @(Get-LocalGroupMember -SID 'S-1-5-32-544' -ErrorAction SilentlyContinue | ForEach-Object { ($_.Name -split '\\')[-1] })
+    Get-LocalUser | Where-Object { $_.Enabled -and $_.Name -ne $env:USERNAME -and $_.SID -notlike '*-500' -and $_.SID -notlike '*-501' -and $_.SID -notlike '*-503' -and $_.SID -notlike '*-504' } | ForEach-Object {
+        $r = $regles[$_.Name]; $txt = if ($r) { "$($r.SemDe)h-$($r.SemA)h / $($r.WeDe)h-$($r.WeA)h" } else { '' }
+        D COMPTE (Net $_.Name) $(if ($admins -contains $_.Name) { 'admin' } else { '' }) $txt
+    }
+}
+
+'Horaires' {
+    # Arg = "compte;semDe;semA;weDe;weA" ou "compte;off"
+    $p = ([string]$Arg).Split(';')
+    $nom = $p[0]
+    if (-not (Get-LocalUser -Name $nom -ErrorAction SilentlyContinue)) { Log "Compte introuvable : $nom"; break }
+    if ($nom -eq $env:USERNAME) { Log 'Impossible de limiter le compte qui utilise l''Optimiseur (tu te bloquerais toi-même).'; break }
+    $dos = Join-Path $env:ProgramData 'OptimiseurPC\Taches'
+    New-Item -ItemType Directory -Force -Path $dos | Out-Null
+    & icacls.exe $dos /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' 2>&1 | Out-Null
+    $cfg = Join-Path $dos 'couvrefeu.json'
+    $regles = @{}; if (Test-Path $cfg) { (Get-Content $cfg -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $regles[$_.Name] = $_.Value } }
+    if ($p[1] -eq 'off') {
+        & net.exe user $nom /times:all 2>&1 | Out-Null
+        $regles.Remove($nom)
+        Log "Plus de limite d'horaires pour $nom."
+    } else {
+        $sd = [int]$p[1]; $sa = [int]$p[2]; $wd = [int]$p[3]; $wa = [int]$p[4]
+        if ($sa -le $sd -or $wa -le $wd) { Log 'L''heure de fin doit être après l''heure de début.'; break }
+        # Contrôle par tâche système chaque minute (fonctionne quelle que soit la langue de Windows)
+        $regles[$nom] = [pscustomobject]@{ SemDe = $sd; SemA = $sa; WeDe = $wd; WeA = $wa }
+        Log "Horaires de $nom : en semaine de ${sd}h à ${sa}h, le week-end de ${wd}h à ${wa}h."
+        Log 'En dehors de ces heures, la session est fermée automatiquement (message 5 minutes avant).'
+    }
+    ([pscustomobject]$regles) | ConvertTo-Json -Depth 3 | Set-Content $cfg -Encoding UTF8
+    # Script de contrôle lancé toutes les 5 minutes par le système
+    $scr = Join-Path $dos 'couvrefeu.ps1'
+    @'
+$cfg = Join-Path $PSScriptRoot 'couvrefeu.json'
+if (-not (Test-Path $cfg)) { return }
+$regles = Get-Content $cfg -Raw | ConvertFrom-Json
+Add-Type -Namespace OPC -Name Wts -MemberDefinition @"
+[DllImport("wtsapi32.dll")] public static extern bool WTSLogoffSession(System.IntPtr h, int id, bool wait);
+[DllImport("wtsapi32.dll", CharSet = CharSet.Unicode)] public static extern bool WTSSendMessage(System.IntPtr h, int id, string titre, int lt, string msg, int lm, int style, int delai, out int rep, bool wait);
+"@
+$n = Get-Date; $we = $n.DayOfWeek -eq 'Saturday' -or $n.DayOfWeek -eq 'Sunday'
+$min = $n.Hour * 60 + $n.Minute
+foreach ($e in @(Get-CimInstance Win32_Process -Filter "Name='explorer.exe'")) {
+    $u = (Invoke-CimMethod -InputObject $e -MethodName GetOwner).User
+    $r = $regles.$u; if (-not $r) { continue }
+    $de = 60 * $(if ($we) { $r.WeDe } else { $r.SemDe }); $a = 60 * $(if ($we) { $r.WeA } else { $r.SemA })
+    $rep = 0
+    if ($min -lt $de -or $min -ge $a) { [OPC.Wts]::WTSLogoffSession([IntPtr]::Zero, $e.SessionId, $false) | Out-Null }
+    elseif (($a - $min) -eq 5) { $t = 'Optimiseur PC'; $m = 'Ton temps sur l''ordinateur est presque fini : la session va se fermer dans 5 minutes. Enregistre ton travail.'; [OPC.Wts]::WTSSendMessage([IntPtr]::Zero, $e.SessionId, $t, $t.Length * 2, $m, $m.Length * 2, 0x40, 60, [ref]$rep, $false) | Out-Null }
+}
+'@ | Set-Content $scr -Encoding UTF8
+    $nomTache = 'Optimiseur PC - Horaires'
+    if ($regles.Count -gt 0) {
+        $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$scr`""
+        $dec = New-ScheduledTaskTrigger -Once -At (Get-Date).Date -RepetitionInterval (New-TimeSpan -Minutes 1)
+        $princ = New-ScheduledTaskPrincipal -UserId 'S-1-5-18' -LogonType ServiceAccount -RunLevel Highest
+        $param = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew
+        Register-ScheduledTask -TaskName $nomTache -Action $act -Trigger $dec -Principal $princ -Settings $param -Description 'Optimiseur PC (Cédric Boboch) : ferme la session en dehors des horaires autorisés' -Force | Out-Null
+    } else {
+        Unregister-ScheduledTask -TaskName $nomTache -Confirm:$false -ErrorAction SilentlyContinue
+    }
+}
+
+'Sauvegarde' {
+    # Arg = dossier de destination (disque externe, clé, dossier réseau)
+    $dest = ([string]$Arg).Trim()
+    if (-not $dest -or -not (Test-Path $dest)) { Log "Destination introuvable : $dest (disque débranché ?)"; D SAUV erreur; break }
+    $racine = Join-Path $dest ("Sauvegarde_" + $env:COMPUTERNAME)
+    $total = 0; $erreurs = 0
+    Get-ChildItem 'C:\Users' -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -notin @('Public', 'Default', 'Default User', 'All Users', 'defaultuser0') } | ForEach-Object {
+        $profil = $_
+        foreach ($d in @('Documents', 'Pictures', 'Desktop', 'Videos', 'Music')) {
+            $src = Join-Path $profil.FullName $d
+            if (-not (Test-Path $src)) { continue }
+            $cible = Join-Path (Join-Path $racine $profil.Name) $d
+            Log "Sauvegarde de $($profil.Name)\$d..."
+            & robocopy.exe $src $cible /E /XO /XJ /R:1 /W:1 /MT:8 /NP /NFL /NDL /NJH /NJS /XF desktop.ini thumbs.db | Out-Null
+            if ($LASTEXITCODE -ge 8) { $erreurs++; Log "  certains fichiers n'ont pas pu être copiés (fichier ouvert ou disque plein ?)" } else { $total++ }
+        }
+    }
+    Set-Content (Join-Path $racine 'derniere_sauvegarde.txt') (Get-Date -Format 'dd/MM/yyyy HH:mm') -Encoding UTF8 -ErrorAction SilentlyContinue
+    Log "Sauvegarde terminée : $total dossier(s) copiés dans $racine."
+    D SAUV ok (Get-Date -Format 'dd/MM/yyyy HH:mm') (Net $racine)
+}
+
+'SauvegardeAuto' {
+    # Arg = "on;<destination>" / off / etat
+    $nomTache = 'Optimiseur PC - Sauvegarde'
+    $p = ([string]$Arg).Split(';', 2)
+    if ($p.Count -gt 1) { $p[1] = $p[1].TrimEnd('\') }   # « E:\ » casserait les guillemets de la tâche
+    if ($p[0] -eq 'on') {
+        $scr = Copier-Moteur
+        $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$scr`" -Action Sauvegarde -Arg `"$($p[1])`" -Dossier `"$(Split-Path $scr)`""
+        $dec = New-ScheduledTaskTrigger -Daily -At '19:30'
+        $princ = New-ScheduledTaskPrincipal -UserId 'S-1-5-18' -LogonType ServiceAccount -RunLevel Highest
+        $param = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 4) -MultipleInstances IgnoreNew
+        Register-ScheduledTask -TaskName $nomTache -Action $act -Trigger $dec -Principal $princ -Settings $param -Description "Optimiseur PC (Cédric Boboch) : sauvegarde des documents vers $($p[1])" -Force | Out-Null
+        Log "Sauvegarde automatique chaque jour à 19 h 30 vers $($p[1]) (ou dès que le PC est allumé si l'heure est passée)."
+        D SAUVAUTO on (Net $p[1])
+    } elseif ($p[0] -eq 'off') {
+        Unregister-ScheduledTask -TaskName $nomTache -Confirm:$false -ErrorAction SilentlyContinue
+        Log 'Sauvegarde automatique arrêtée.'
+        D SAUVAUTO off
+    } else {
+        $t = Get-ScheduledTask -TaskName $nomTache -ErrorAction SilentlyContinue
+        if ($t) { $null = Copier-Moteur; $dst = if ($t.Actions[0].Arguments -match '-Arg "([^"]*)"') { $Matches[1] } else { '' }; D SAUVAUTO on (Net $dst) } else { D SAUVAUTO off }
+    }
+}
+
+# ---------------------------------------------------------- ENTRETIEN, SANTÉ, ANNULATION
+'Entretien' {
+    # Arg = on / off / etat : entretien automatique chaque semaine, la nuit
+    $nomTache = 'Optimiseur PC - Entretien'
+    if ($Arg -eq 'on') {
+        $scr = Copier-Moteur
+        $dj = Join-Path (Split-Path $scr) 'entretien.log'
+        # cmd /c : le moteur écrit directement sur la sortie standard (les redirections PowerShell ne la voient pas)
+        $act = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument "/c powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$scr`" -Action EntretienAuto -Dossier `"$Dossier`" > `"$dj`" 2>&1"
+        $dec = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At '03:00'
+        $princ = New-ScheduledTaskPrincipal -UserId 'S-1-5-18' -LogonType ServiceAccount -RunLevel Highest
+        $param = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -WakeToRun -RunOnlyIfNetworkAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 3) -MultipleInstances IgnoreNew
+        Register-ScheduledTask -TaskName $nomTache -Action $act -Trigger $dec -Principal $princ -Settings $param -Description 'Optimiseur PC (Cédric Boboch) : nettoyage, mises à jour et analyse antivirus chaque semaine' -Force | Out-Null
+        Log 'Entretien automatique : chaque dimanche à 3 h (ou au prochain allumage si le PC était éteint).'
+        D ENTRETIEN on
+    } elseif ($Arg -eq 'off') {
+        Unregister-ScheduledTask -TaskName $nomTache -Confirm:$false -ErrorAction SilentlyContinue
+        Log 'Entretien automatique arrêté.'
+        D ENTRETIEN off
+    } else {
+        if (Get-ScheduledTask -TaskName $nomTache -ErrorAction SilentlyContinue) { $null = Copier-Moteur; D ENTRETIEN on } else { D ENTRETIEN off }
+    }
+}
+
+'EntretienAuto' {
+    Log "Entretien automatique du $(Get-Date -Format 'dd/MM/yyyy HH:mm')"
+    # winget n'est pas dans le PATH du compte système : on le cherche
+    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+        $wg = Get-ChildItem "$env:ProgramFiles\WindowsApps\Microsoft.DesktopAppInstaller_*_x64__8wekyb3d8bbwe\winget.exe" -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1
+        if ($wg) { $env:PATH += ';' + $wg.DirectoryName }
+    }
+    $lim = (Get-Date).AddDays(-2); $avant = Libre
+    $dossiersTemp = @('C:\Windows\Temp') + @(Get-ChildItem 'C:\Users' -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'AppData\Local\Temp' })
+    foreach ($t in $dossiersTemp) {
+        if (Test-Path $t) { Get-ChildItem $t -Recurse -Force -File -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt $lim } | Remove-Item -Force -ErrorAction SilentlyContinue }
+    }
+    Log "Fichiers temporaires : $(Taille ([math]::Max(0, (Libre) - $avant))) libérés."
+    try { Update-MpSignature -ErrorAction Stop; Log 'Signatures antivirus à jour.' } catch { Log "Signatures antivirus : $($_.Exception.Message)" }
+    if (Get-Command winget -ErrorAction SilentlyContinue) {
+        Log 'Mise à jour des logiciels...'
+        winget upgrade --all --include-unknown --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Winget-Lignes
+    }
+    $c = Chemin-Outil 'clamav'; if ($c) { Maj-ClamAV (Split-Path $c -Parent) }
+    try { & UsoClient.exe StartScan 2>&1 | Out-Null; Log 'Recherche des mises à jour Windows lancée.' } catch { }
+    try { Start-MpScan -ScanType QuickScan -ErrorAction Stop; Log 'Analyse antivirus rapide terminée.' } catch { Log "Analyse antivirus : $($_.Exception.Message)" }
+    Clear-DnsClientCache
+    if (Test-Path $FlagRapport) { & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script:MoteurChemin -Action Sante -Dossier $Dossier | Where-Object { $_ -notlike '##*' } | ForEach-Object { Log $_ } }
+    Log 'Entretien terminé.'
+}
+
+'Sante' {
+    # Note de santé : une ligne par point contrôlé (ok / attention / mauvais)
+    $pts = 100; $script:santeListe = @()
+    $note = { param($niv, $lib, $det) D SANTE $niv $lib (Net $det); $script:santeListe += [pscustomobject]@{ niveau = $niv; libelle = $lib; detail = [string]$det }; if ($niv -eq 'warn') { $script:pts -= 12 } elseif ($niv -eq 'bad') { $script:pts -= 30 } }
+    $c = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'"
+    $pct = [math]::Round(100 * $c.FreeSpace / $c.Size)
+    & $note $(if ($pct -lt 10) { 'bad' } elseif ($pct -lt 20) { 'warn' } else { 'ok' }) 'Place libre sur C:' "$pct % libre ($(Taille $c.FreeSpace))"
+    $dq = @(Get-PhysicalDisk -ErrorAction SilentlyContinue)
+    if ($dq) {
+        $mal = @($dq | Where-Object { $_.HealthStatus -ne 'Healthy' })
+        $usure = @($dq | Get-StorageReliabilityCounter -ErrorAction SilentlyContinue | Where-Object { $_.Wear -ge 80 })
+        $tmp = @($dq | Get-StorageReliabilityCounter -ErrorAction SilentlyContinue | Where-Object { $_.Temperature -gt 0 } | ForEach-Object { $_.Temperature })
+        $det = if ($mal) { "$($mal[0].FriendlyName) : $($mal[0].HealthStatus) — sauvegarde tes fichiers" } elseif ($usure) { 'un SSD est usé à plus de 80 %' } else { "$($dq.Count) disque(s) en bon état" }
+        if ($tmp) { $det += " — $(($tmp | Measure-Object -Maximum).Maximum) °C" }
+        & $note $(if ($mal) { 'bad' } elseif ($usure -or ($tmp -and ($tmp | Measure-Object -Maximum).Maximum -ge 60)) { 'warn' } else { 'ok' }) 'Santé des disques' $det
+    }
+    try {
+        $tz = @(Get-CimInstance -Namespace root/wmi -ClassName MSAcpi_ThermalZoneTemperature -ErrorAction Stop | ForEach-Object { [math]::Round($_.CurrentTemperature / 10 - 273.15) } | Where-Object { $_ -gt 0 -and $_ -lt 120 })
+        if ($tz) { $m = ($tz | Measure-Object -Maximum).Maximum; & $note $(if ($m -ge 90) { 'bad' } elseif ($m -ge 75) { 'warn' } else { 'ok' }) 'Température' "$m °C (capteur de la carte mère)" }
+    } catch { }
+    try {
+        $plein = @(Get-CimInstance -Namespace root/wmi -ClassName BatteryFullChargedCapacity -ErrorAction Stop)
+        $orig = @(Get-CimInstance -Namespace root/wmi -ClassName BatteryStaticData -ErrorAction Stop)
+        if ($plein -and $orig -and $orig[0].DesignedCapacity -gt 0) {
+            $b = [math]::Round(100 * $plein[0].FullChargedCapacity / $orig[0].DesignedCapacity)
+            if ($b -gt 100) { $b = 100 }
+            & $note $(if ($b -lt 50) { 'bad' } elseif ($b -lt 70) { 'warn' } else { 'ok' }) 'Batterie' "garde $b % de sa capacité d'origine"
+        }
+    } catch { }
+    $hf = Get-HotFix -ErrorAction SilentlyContinue | Where-Object { $_.InstalledOn } | Sort-Object InstalledOn -Descending | Select-Object -First 1
+    if ($hf) {
+        $j = [int]((Get-Date) - $hf.InstalledOn).TotalDays
+        & $note $(if ($j -gt 60) { 'bad' } elseif ($j -gt 35) { 'warn' } else { 'ok' }) 'Mises à jour Windows' $(if ($j -le 1) { 'installées récemment' } else { "dernière installée il y a $j jours" })
+    }
+    if (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired') { & $note 'warn' 'Redémarrage' 'Windows attend un redémarrage pour finir des mises à jour' }
+    else {
+        $up = [int]((Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime).TotalDays
+        & $note $(if ($up -gt 14) { 'warn' } else { 'ok' }) 'Redémarrage' $(if ($up -gt 14) { "PC pas redémarré depuis $up jours" } else { "dernier démarrage il y a $up jour(s)" })
+    }
+    try {
+        $mp = Get-MpComputerStatus -ErrorAction Stop
+        $age = [int]$mp.AntivirusSignatureAge
+        & $note $(if (-not $mp.RealTimeProtectionEnabled) { 'bad' } elseif ($age -gt 7) { 'warn' } else { 'ok' }) 'Antivirus' $(if (-not $mp.RealTimeProtectionEnabled) { 'protection en temps réel coupée' } else { "actif, signatures de $(if ($age -le 0) { 'moins d''un jour' } else { "$age jour(s)" })" })
+    } catch { }
+    if ($pts -lt 0) { $pts = 0 }
+    D SANTENOTE $pts
+    if (Test-Path $FlagRapport) {
+        try {
+            $guid = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Cryptography' -ErrorAction Stop).MachineGuid
+            $id = -join ([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($guid)) | Select-Object -First 12 | ForEach-Object { $_.ToString('x2') })
+            $os = Get-CimInstance Win32_OperatingSystem
+            $dv = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -ErrorAction SilentlyContinue).DisplayVersion
+            $exe = Join-Path $Dossier 'OptimiseurPC.exe'
+            $ver = if (Test-Path $exe) { (Get-Item $exe).VersionInfo.FileVersion -replace '\.0\.0$', '' } else { '' }
+            $util = ((Get-CimInstance Win32_ComputerSystem).UserName -split '\\')[-1]
+            $corps = [ordered]@{ id = $id; pc = $env:COMPUTERNAME; utilisateur = $util; windows = "$($os.Caption -replace 'Microsoft ', '') $dv"; version = $ver; note = $pts; sante = $script:santeListe } | ConvertTo-Json -Depth 4 -Compress
+            $null = Invoke-WebRequest $UrlRapport -Method Post -Body ([Text.Encoding]::UTF8.GetBytes($corps)) -ContentType 'application/json; charset=utf-8' -UseBasicParsing -TimeoutSec 15
+            Log 'Rapport envoyé au dépanneur.'
+        } catch { Log "Rapport non envoyé : $($_.Exception.Message)" }
+    }
+}
+
+'DernierPoint' {
+    # Dernier point de restauration (créé par l'Optimiseur ou non)
+    $rp = Get-ComputerRestorePoint -ErrorAction SilentlyContinue | Sort-Object SequenceNumber | Select-Object -Last 1
+    if ($rp) { D POINT $rp.SequenceNumber ([Management.ManagementDateTimeConverter]::ToDateTime($rp.CreationTime).ToString('dd/MM/yyyy à HH:mm')) (Net $rp.Description) }
+    else { D POINT 0 '' '' }
+}
+
+'AnnulerModifs' {
+    # Arg = numéro du point de restauration : Windows redémarre et revient à cet état
+    $n = [int]$Arg
+    if ($n -le 0) { Log 'Aucun point de restauration.'; break }
+    Log 'Retour au point de restauration : le PC va redémarrer (ça peut prendre 10 à 20 minutes, ne pas l''éteindre).'
+    try { Restore-Computer -RestorePoint $n -Confirm:$false -ErrorAction Stop } catch { Log "Échec : $($_.Exception.Message)" }
+}
+
+'Filtre' {
+    # Arg = pub / famille / off / etat. DNS AdGuard : pubs + traqueurs + sites dangereux (et sites adultes en mode famille).
+    $f = Join-Path $Sauvegardes 'dns_avant_filtre.json'
+    $dnsPub = @('94.140.14.14', '94.140.15.15', '2a10:50c0::ad1:ff', '2a10:50c0::ad2:ff')
+    $dnsFam = @('94.140.14.15', '94.140.15.16', '2a10:50c0::bad1:ff', '2a10:50c0::bad2:ff')
+    $tous = $dnsPub + $dnsFam + @('1.1.1.3', '1.0.0.3', '2606:4700:4700::1113', '2606:4700:4700::1003')
+    # Cartes réseau réelles : physiques, ou portant la passerelle Internet (ex. carte Hyper-V reliée au Wi-Fi)
+    $idx = @(Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.InterfaceDescription -notmatch $VpnCartes } | ForEach-Object { $_.ifIndex })
+    $idx += @(Get-NetIPConfiguration -ErrorAction SilentlyContinue | Where-Object { $_.IPv4DefaultGateway -and $_.InterfaceDescription -notmatch $VpnCartes } | ForEach-Object { $_.InterfaceIndex })
+    $idx = @($idx | Sort-Object -Unique)
+    if ($Arg -in 'pub', 'famille') {
+        if (-not (Test-Path $f)) {
+            @(foreach ($i in $idx) {
+                $a = Get-NetAdapter -InterfaceIndex $i -ErrorAction SilentlyContinue
+                $ns = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$($a.InterfaceGuid)" -ErrorAction SilentlyContinue).NameServer
+                [pscustomobject]@{ Index = $i; Auto = [bool](-not $ns); V4 = @(([string]$ns) -split '[ ,]' | Where-Object { $_ }) }
+            }) | ConvertTo-Json -Depth 3 | Set-Content $f -Encoding UTF8
+        }
+        $srv = if ($Arg -eq 'famille') { $dnsFam } else { $dnsPub }
+        foreach ($i in $idx) { Set-DnsClientServerAddress -InterfaceIndex $i -ServerAddresses $srv -ErrorAction SilentlyContinue }
+        Clear-DnsClientCache
+        D FILTRE $Arg
+        if ($Arg -eq 'famille') { Log 'Bloqueur actif : publicités, traqueurs, sites dangereux et sites pour adultes sont bloqués sur tout le PC (AdGuard DNS Famille).' }
+        else { Log 'Bloqueur actif : publicités, traqueurs et sites dangereux sont bloqués sur tout le PC (AdGuard DNS).' }
+    } elseif ($Arg -eq 'off') {
+        foreach ($i in $idx) { Set-DnsClientServerAddress -InterfaceIndex $i -ResetServerAddresses -ErrorAction SilentlyContinue }
+        if (Test-Path $f) {
+            foreach ($a in @(Get-Content $f -Raw | ConvertFrom-Json)) {
+                $v4 = @($a.V4 | Where-Object { $_ -and $tous -notcontains $_ })
+                if (-not $a.Auto -and $v4) { Set-DnsClientServerAddress -InterfaceIndex $a.Index -ServerAddresses $v4 -ErrorAction SilentlyContinue }
+            }
+            Remove-Item $f -Force
+        }
+        Clear-DnsClientCache
+        D FILTRE off
+        Log 'Bloqueur désactivé : DNS d''origine remis.'
+    } else {
+        $m = 'off'
+        foreach ($i in $idx) {
+            $s = @((Get-DnsClientServerAddress -InterfaceIndex $i -AddressFamily IPv4 -ErrorAction SilentlyContinue).ServerAddresses)
+            if ($s -contains '94.140.14.15' -or $s -contains '1.1.1.3') { $m = 'famille' } elseif ($s -contains '94.140.14.14' -and $m -eq 'off') { $m = 'pub' }
+        }
+        D FILTRE $m
+    }
+}
+
+'ClamEtat' {
+    $c = Chemin-Outil 'clamav'
+    if (-not $c) { D CLAMETAT absent; break }
+    $db = Join-Path (Split-Path $c -Parent) 'database'
+    $fic = @(Get-ChildItem $db -Include *.cvd, *.cld -Recurse -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)
+    $surv = [bool](Get-ScheduledTask -TaskName 'Optimiseur PC - Surveillance' -ErrorAction SilentlyContinue)
+    $mode = if ((Test-Path (Join-Path $env:ProgramData 'OptimiseurPC\Taches\clamd.actif'))) { 'clamav' } else { 'defender' }
+    D CLAMETAT $(if ($fic.Count -ge 3) { 'ok' } else { 'sanssig' }) $(if ($fic) { $fic[0].LastWriteTime.ToString('dd/MM/yyyy') } else { '' }) $(if ($surv) { $mode } else { 'off' })
+}
+
+'Surveillance' {
+    # Arg = on / off / etat : surveillance permanente (clés USB, Téléchargements, Bureau, santé des disques, VPN, sauvegarde)
+    $nomTache = 'Optimiseur PC - Surveillance'
+    if ($Arg -eq 'on') {
+        $scr = Copier-Moteur
+        $dos = Split-Path $scr
+        $clam = Chemin-Outil 'clamav'
+        $q = Join-Path $env:ProgramData 'OptimiseurPC\Quarantaine'
+        New-Item -ItemType Directory -Force -Path $q | Out-Null
+        & icacls.exe $q /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' 2>&1 | Out-Null
+        $ram = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB)
+        $conf = Join-Path $dos 'clamd.conf'
+        if ($clam -and $ram -ge 8) {
+            $db = Join-Path (Split-Path $clam -Parent) 'database'
+            "DatabaseDirectory $db`r`nTCPSocket 3310`r`nTCPAddr 127.0.0.1`r`nMaxFileSize 200M`r`nMaxScanSize 400M`r`nMaxThreads 4`r`nLogFile $dos\clamd.log`r`nLogFileMaxSize 2M`r`n" | Set-Content $conf -Encoding ASCII
+            Set-Content (Join-Path $dos 'clamd.actif') 'on'
+            Log "Surveillance ClamAV en mémoire (ce PC a $ram Go de RAM)."
+        } else {
+            Remove-Item (Join-Path $dos 'clamd.actif') -Force -ErrorAction SilentlyContinue
+            Log "Surveillance avec Microsoft Defender (ce PC a $ram Go de RAM : ClamAV en mémoire le ralentirait)."
+        }
+        $script = Join-Path $dos 'surveillance.ps1'
+        (@'
+# Surveillance permanente de l'Optimiseur PC (compte système). Généré automatiquement.
+$ErrorActionPreference = 'SilentlyContinue'
+$Dos = '__DOS__'; $Install = '__INSTALL__'; $Clam = '__CLAM__'; $Q = '__Q__'
+$Moteur = Join-Path $Dos 'Moteur.ps1'
+$Journal = Join-Path $Dos 'surveillance.log'
+function J($t) { Add-Content $Journal ("{0:dd/MM HH:mm:ss} {1}" -f (Get-Date), $t) -Encoding UTF8; if ((Get-Item $Journal).Length -gt 1MB) { Move-Item $Journal "$Journal.ancien" -Force } }
+Add-Type -Namespace OPC -Name Wts -MemberDefinition @"
+[DllImport("wtsapi32.dll", CharSet = CharSet.Unicode)] public static extern bool WTSSendMessage(System.IntPtr h, int id, string titre, int lt, string msg, int lm, int style, int delai, out int rep, bool wait);
+[DllImport("kernel32.dll")] public static extern int WTSGetActiveConsoleSessionId();
+"@
+function Alerte($m) { $t = 'Optimiseur PC'; $r = 0; $s = [OPC.Wts]::WTSGetActiveConsoleSessionId(); if ($s -ge 0) { [OPC.Wts]::WTSSendMessage([IntPtr]::Zero, $s, $t, $t.Length * 2, $m, $m.Length * 2, 0x30, 120, [ref]$r, $false) | Out-Null }; J "ALERTE : $m" }
+function Moteur($a, $arg = '') { & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $Moteur -Action $a -Arg $arg -Dossier $Install 2>&1 | ForEach-Object { J "  $_" } }
+$ClamdOk = $false
+if ($Clam -and (Test-Path (Join-Path $Dos 'clamd.actif'))) {
+    $cd = Join-Path (Split-Path $Clam) 'clamd.exe'
+    Get-Process clamd -ErrorAction SilentlyContinue | Stop-Process -Force
+    Start-Process $cd -ArgumentList "--config-file=`"$(Join-Path $Dos 'clamd.conf')`"" -WindowStyle Hidden
+    J 'ClamAV démarré en mémoire.'
+}
+function Analyser($chemin) {
+    # Renvoie la liste des fichiers infectés (et les met en quarantaine)
+    $trouve = @()
+    if ($script:ClamdOk) {
+        $o = & (Join-Path (Split-Path $Clam) 'clamdscan.exe') "--config-file=$(Join-Path $Dos 'clamd.conf')" --no-summary --infected $chemin 2>&1
+        foreach ($l in $o) { if ([string]$l -match '^(.*): (.+) FOUND$') { $trouve += [pscustomobject]@{ F = $Matches[1]; V = $Matches[2] } } }
+    } else {
+        Start-MpScan -ScanType CustomScan -ScanPath $chemin -ErrorAction SilentlyContinue
+        $trouve += @(Get-MpThreatDetection -ErrorAction SilentlyContinue | Where-Object { $_.InitialDetectionTime -gt (Get-Date).AddMinutes(-10) } | ForEach-Object { [pscustomobject]@{ F = ($_.Resources -join ', '); V = 'Defender' } })
+        return $trouve
+    }
+    foreach ($t in $trouve) {
+        if (Test-Path -LiteralPath $t.F) {
+            $dst = Join-Path $Q ("{0:yyyyMMdd_HHmmss}_{1}.quarantaine" -f (Get-Date), (Split-Path $t.F -Leaf))
+            Move-Item -LiteralPath $t.F -Destination $dst -Force
+            J "Quarantaine : $($t.F) ($($t.V))"
+        }
+    }
+    return $trouve
+}
+$lecteurs = @{}; $vus = @{}
+$debut = Get-Date; $dernierControle = (Get-Date).AddDays(-1); $derniereMaj = (Get-Date); $dernierFichier = Get-Date
+$disqueSauv = Join-Path $Dos 'disque_sauvegarde.txt'
+while ($true) {
+    if (-not $script:ClamdOk -and (Get-Process clamd -ErrorAction SilentlyContinue)) {
+        $p = & (Join-Path (Split-Path $Clam) 'clamdscan.exe') "--config-file=$(Join-Path $Dos 'clamd.conf')" --version 2>&1
+        if ([string]$p -match 'ClamAV') { $script:ClamdOk = $true; J 'ClamAV prêt.' }
+    }
+    # 1) Clés USB et disques externes branchés
+    $usb = @(Get-Disk -ErrorAction SilentlyContinue | Where-Object { $_.BusType -eq 'USB' } | Get-Partition -ErrorAction SilentlyContinue | Where-Object { $_.DriveLetter } )
+    $actuels = @{}
+    foreach ($p in $usb) {
+        $l = "$($p.DriveLetter):\"; $actuels[$l] = $true
+        if ($lecteurs.ContainsKey($l)) { continue }
+        $vol = Get-Volume -DriveLetter $p.DriveLetter -ErrorAction SilentlyContinue
+        if ((Get-Date) - $debut -lt [TimeSpan]::FromMinutes(2)) { continue }   # déjà branché au démarrage : on ne refait rien
+        if ($p.Size -lt 64GB) {
+            J "Clé branchée : $l ($([math]::Round($p.Size / 1GB)) Go) -> analyse"
+            $inf = @(Analyser $l)
+            if ($inf.Count -gt 0) { Alerte "Virus trouvé sur la clé $l et mis en quarantaine :`n$(($inf | Select-Object -First 5 | ForEach-Object { Split-Path $_.F -Leaf }) -join "`n")" }
+        } else {
+            $id = "$($vol.UniqueId)"
+            $enreg = if (Test-Path $disqueSauv) { (Get-Content $disqueSauv -Raw).Trim() } else { '' }
+            if (-not $enreg) { Set-Content $disqueSauv $id; $enreg = $id; J "Disque de sauvegarde enregistré : $l" }
+            if ($enreg -eq $id) { J "Disque de sauvegarde branché : $l -> sauvegarde"; Moteur 'Sauvegarde' $l }
+        }
+    }
+    foreach ($k in @($lecteurs.Keys)) { if (-not $actuels.ContainsKey($k)) { $lecteurs.Remove($k) } }
+    foreach ($k in $actuels.Keys) { $lecteurs[$k] = $true }
+    # 2) Nouveaux fichiers dans Téléchargements et sur le Bureau
+    $maintenant = Get-Date
+    $neufs = @(Get-ChildItem 'C:\Users\*\Downloads', 'C:\Users\*\Desktop', 'C:\Users\*\OneDrive*\Desktop', 'C:\Users\*\OneDrive*\Bureau' -File -Force -ErrorAction SilentlyContinue |
+        Where-Object { $_.LastWriteTime -gt $dernierFichier -and $_.LastWriteTime -lt $maintenant.AddSeconds(-8) -and $_.Length -lt 200MB -and $_.Extension -notmatch '^\.(tmp|crdownload|part|partial|lnk|ini)$' -and -not $vus.ContainsKey($_.FullName + $_.LastWriteTime.Ticks) })
+    foreach ($fi in $neufs) {
+        $vus[$fi.FullName + $fi.LastWriteTime.Ticks] = $true
+        if ($script:ClamdOk) {
+            $inf = @(Analyser $fi.FullName)
+            if ($inf.Count -gt 0) { Alerte "Fichier dangereux bloqué et mis en quarantaine :`n$($fi.Name)`n($($inf[0].V))" }
+        }
+    }
+    if ($neufs) { $dernierFichier = ($neufs | Sort-Object LastWriteTime | Select-Object -Last 1).LastWriteTime.AddSeconds(-1) }
+    if ($vus.Count -gt 5000) { $vus.Clear() }
+    # 3) VPN : si le VPN devait être actif mais s'est arrêté, on se reconnecte à un autre serveur du même pays
+    $ve = Join-Path $env:ProgramData 'OptimiseurPC\vpn.etat'
+    if ((Test-Path $ve) -and -not (Get-Process openvpn -ErrorAction SilentlyContinue)) {
+        $e = (Get-Content $ve -Raw).Trim().Split('|')
+        J "VPN tombé : reconnexion ($($e[0]))"
+        Moteur 'VpnActiver' "$($e[0]);ks;auto"
+    }
+    # 4) Toutes les 6 heures : santé des disques ; toutes les 24 h : signatures ClamAV
+    if ((Get-Date) - $dernierControle -gt [TimeSpan]::FromHours(6)) {
+        $dernierControle = Get-Date
+        $mal = @(Get-PhysicalDisk -ErrorAction SilentlyContinue | Where-Object { $_.HealthStatus -ne 'Healthy' -or $_.OperationalStatus -notmatch 'OK' })
+        $use = @(Get-PhysicalDisk -ErrorAction SilentlyContinue | Get-StorageReliabilityCounter -ErrorAction SilentlyContinue | Where-Object { $_.Wear -ge 90 -or $_.ReadErrorsUncorrected -gt 0 })
+        $marque = Join-Path $Dos 'alerte_disque.txt'
+        if (($mal -or $use) -and -not ((Test-Path $marque) -and (Get-Item $marque).LastWriteTime -gt (Get-Date).AddDays(-1))) {
+            Set-Content $marque (Get-Date)
+            Alerte "ATTENTION : un disque de ce PC montre des signes de panne.`nSauvegarde tes photos et documents dès maintenant (branche ton disque de sauvegarde : la copie se lance toute seule)."
+            foreach ($p in $usb) { if ($p.Size -ge 64GB) { Moteur 'Sauvegarde' "$($p.DriveLetter):\" } }
+        }
+    }
+    if ($Clam -and (Get-Date) - $derniereMaj -gt [TimeSpan]::FromHours(24)) {
+        $derniereMaj = Get-Date
+        Moteur 'ClamMaj'
+        if ($script:ClamdOk) { & (Join-Path (Split-Path $Clam) 'clamdscan.exe') "--config-file=$(Join-Path $Dos 'clamd.conf')" --reload 2>&1 | Out-Null }
+    }
+    Start-Sleep 15
+}
+'@).Replace('__DOS__', $dos).Replace('__INSTALL__', $Dossier).Replace('__CLAM__', [string]$clam).Replace('__Q__', $q) | Set-Content $script -Encoding UTF8
+        $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`""
+        $princ = New-ScheduledTaskPrincipal -UserId 'S-1-5-18' -LogonType ServiceAccount -RunLevel Highest
+        $param = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -RestartCount 99 -RestartInterval (New-TimeSpan -Minutes 1) -Priority 7
+        Register-ScheduledTask -TaskName $nomTache -Action $act -Trigger (New-ScheduledTaskTrigger -AtStartup) -Principal $princ -Settings $param -Description 'Optimiseur PC (Cédric Boboch) : clés USB, téléchargements, santé des disques, VPN et sauvegarde' -Force | Out-Null
+        Stop-ScheduledTask -TaskName $nomTache -ErrorAction SilentlyContinue
+        Get-Process clamd -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        Start-ScheduledTask -TaskName $nomTache
+        Log 'Surveillance permanente active : clés USB et disques externes, nouveaux fichiers, santé des disques, VPN, sauvegarde automatique.'
+        D SURV on
+    } elseif ($Arg -eq 'off') {
+        Stop-ScheduledTask -TaskName $nomTache -ErrorAction SilentlyContinue
+        Unregister-ScheduledTask -TaskName $nomTache -Confirm:$false -ErrorAction SilentlyContinue
+        Get-Process clamd -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        Log 'Surveillance permanente arrêtée.'
+        D SURV off
+    } else {
+        if (Get-ScheduledTask -TaskName $nomTache -ErrorAction SilentlyContinue) { $null = Copier-Moteur; D SURV on } else { D SURV off }
+    }
+}
+
+'ConfigAuto' {
+    # Arg = public / famille : tout est réglé d'office, sans question (installation « zéro prise de tête »)
+    $ed = if ($Arg -eq 'famille') { 'famille' } else { 'public' }
+    Log "Configuration automatique (édition $ed)..."
+    $etapes = @(
+        @('PointRestauration', ''), @('AutreAvRetirer', ''), @('ProtectionActiver', ''),
+        @('Filtre', $(if ($ed -eq 'famille') { 'famille' } else { 'pub' })),
+        @('Entretien', 'on'), @('Surveillance', 'on'), @('ClamMaj', '')
+    )
+    if ($ed -eq 'famille') { $etapes += , @('Rapport', 'on') }
+    foreach ($e in $etapes) {
+        Log ''; Log "▶ $($e[0]) $($e[1])"
+        & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script:MoteurChemin -Action $e[0] -Arg $e[1] -Dossier $Dossier 2>&1 | ForEach-Object { [Console]::Out.WriteLine([string]$_) }
+    }
+    if ($ed -eq 'famille') {
+        # Horaires par défaut sur les comptes non administrateurs (les enfants)
+        $admins = @(Get-LocalGroupMember -SID 'S-1-5-32-544' -ErrorAction SilentlyContinue | ForEach-Object { ($_.Name -split '\\')[-1] })
+        Get-LocalUser | Where-Object { $_.Enabled -and $_.Name -ne $env:USERNAME -and $admins -notcontains $_.Name -and $_.SID -notmatch '-50[0-4]$' } | ForEach-Object {
+            Log ''; Log "▶ Horaires $($_.Name)"
+            & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script:MoteurChemin -Action Horaires -Arg "$($_.Name);7;21;8;22" -Dossier $Dossier 2>&1 | ForEach-Object { [Console]::Out.WriteLine([string]$_) }
+        }
+    }
+    D CONFIGAUTO ok $ed
+    Log ''
+    Log 'Configuration automatique terminée : ce PC est protégé et s''entretient tout seul.'
+}
+
+'Rapport' {
+    # Arg = on / off / etat : envoi de l'état du PC (note de santé) au serveur du dépanneur
+    if ($Arg -eq 'on') { New-Item -ItemType Directory -Force -Path (Split-Path $FlagRapport) | Out-Null; Set-Content $FlagRapport 'on'; Log 'Ce PC enverra son état au dépanneur à chaque analyse et chaque entretien.'; D RAPPORT on }
+    elseif ($Arg -eq 'off') { Remove-Item $FlagRapport -Force -ErrorAction SilentlyContinue; Log 'Ce PC n''envoie plus son état.'; D RAPPORT off }
+    else { if (Test-Path $FlagRapport) { D RAPPORT on } else { D RAPPORT off } }
 }
 
 default { Log "Action inconnue : $Action" }

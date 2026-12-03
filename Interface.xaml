@@ -165,6 +165,7 @@
           <RadioButton x:Name="navSec" ToolTip="Chercher les logiciels publicitaires et les programmes indésirables qui changent ton navigateur ou affichent des pubs."      Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA18;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Sécurité (adware)"/></StackPanel></RadioButton>
           <RadioButton x:Name="navPrivacy" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Couper le pistage de Microsoft, les publicités de Windows et les applications inutiles qui tournent pour rien."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72E;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Confidentialité"/></StackPanel></RadioButton>
           <RadioButton x:Name="navVpn" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Faire sortir ta connexion Internet par un autre pays (serveurs gratuits VPN Gate)."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE774;" Width="30" VerticalAlignment="Center"/><TextBlock Text="VPN"/></StackPanel></RadioButton>
+          <RadioButton x:Name="navFamille" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Filtre des sites pour adultes, horaires d&#x27;utilisation des enfants et sauvegarde des documents."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE716;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Famille"/></StackPanel></RadioButton>
           <RadioButton x:Name="navRescue" ToolTip="Outils pour les virus tenaces et pour réparer un PC qui ne démarre plus." Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE777;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Secours (hors ligne)"/></StackPanel></RadioButton>
           <RadioButton x:Name="navTools" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Outils gratuits et open source fournis avec l&#x27;Optimiseur (températures, aide à distance, clé de secours...). Ils marchent même sans Internet."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE90F;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Boîte à outils"/></StackPanel></RadioButton>
           <RadioButton x:Name="navDrivers" ToolTip="Les pilotes sont les petits programmes qui font marcher ton matériel (carte graphique, Wi-Fi, son...). Ici on les met à jour."  Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE772;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Pilotes et logiciels"/></StackPanel></RadioButton>
@@ -278,6 +279,15 @@
               <TextBlock x:Name="txtPower" Text="…" Style="{StaticResource Big}"/>
             </StackPanel></Border>
           </UniformGrid>
+          <Border Style="{StaticResource CardB}" Margin="0,0,14,14">
+            <StackPanel>
+              <DockPanel>
+                <TextBlock x:Name="txtSanteNote" DockPanel.Dock="Right" Text="…" FontSize="22" FontWeight="Bold" Foreground="#9A9AB0"/>
+                <TextBlock Text="Note de santé" Style="{StaticResource H2}" ToolTip="Résumé de l'état du PC : vert = bien, orange = à surveiller, rouge = à corriger."/>
+              </DockPanel>
+              <StackPanel x:Name="spSante" Margin="0,6,0,0"/>
+            </StackPanel>
+          </Border>
           <Border Style="{StaticResource CardB}" Margin="0,0,14,14">
             <StackPanel>
               <TextBlock Text="Ce qui prend de la place" Style="{StaticResource H2}"/>
@@ -417,7 +427,7 @@
       <ScrollViewer x:Name="pageVpn" Padding="32,26,18,10" Visibility="Collapsed">
         <StackPanel>
           <TextBlock Text="VPN" Style="{StaticResource H1}"/>
-          <TextBlock Style="{StaticResource Desc}" Text="Ta connexion Internet sort par un autre pays : les sites voient l'adresse du serveur VPN au lieu de la tienne. Choisis un pays puis clique sur Activer."/>
+          <TextBlock Style="{StaticResource Desc}" Text="Ta connexion Internet sort par un autre pays : les sites voient l&#x27;adresse du serveur VPN au lieu de la tienne. Choisis un pays puis clique sur Activer. Chiffrement AES-256 uniquement ; si le VPN tombe, Internet est coupé et l&#x27;Optimiseur se reconnecte tout seul."/>
           <Border Style="{StaticResource CardB}" BorderBrush="#FFB040" BorderThickness="1">
             <StackPanel>
               <TextBlock Text="À savoir avant de l'utiliser" Style="{StaticResource H2}"/>
@@ -435,7 +445,68 @@
                 <Button x:Name="btnVpnOn" Style="{StaticResource BtnGo}" Content="Activer le VPN" IsEnabled="False" ToolTip="Se connecte au meilleur serveur du pays choisi (installe le client libre OpenVPN la première fois)."/>
                 <Button x:Name="btnVpnOff" Style="{StaticResource Btn2}" Content="Désactiver" ToolTip="Coupe le VPN : retour à ta connexion normale."/>
               </StackPanel>
+              <CheckBox x:Name="chkKillSwitch" IsChecked="True" Visibility="Collapsed" Margin="0,12,0,0" ToolTip="Si la connexion au serveur VPN se coupe, Internet est bloqué au lieu de repasser par ta connexion normale. Désactiver le VPN remet tout comme avant ; un redémarrage aussi."><StackPanel><TextBlock Text="Couper Internet si le VPN tombe"/><TextBlock Style="{StaticResource Small}" Text="Ton adresse réelle ne fuit jamais pendant que le VPN est actif."/></StackPanel></CheckBox>
               <TextBlock x:Name="txtVpnEtat" Style="{StaticResource Small}" Margin="0,12,0,0" TextWrapping="Wrap" Text="VPN désactivé."/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <ScrollViewer x:Name="pageFamille" Padding="32,26,18,10" Visibility="Collapsed">
+        <StackPanel>
+          <TextBlock Text="Famille" Style="{StaticResource H1}"/>
+          <TextBlock Style="{StaticResource Desc}" Text="Protéger les enfants sur Internet, limiter les heures d'utilisation et sauvegarder les documents de la famille. Tout est réversible."/>
+          <Border Style="{StaticResource CardB}">
+            <StackPanel>
+              <TextBlock Text="Bloqueur de publicités et filtre familial" Style="{StaticResource H2}"/>
+              <TextBlock Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,0,0,12" Text="Bloque les publicités, les traqueurs et les sites dangereux (virus, arnaques) sur tout le PC, dans tous les navigateurs et les applications, sans extension à installer (AdGuard DNS, gratuit). Le mode Famille bloque en plus les sites pour adultes. Activé automatiquement à l&#x27;installation."/>
+              <StackPanel Orientation="Horizontal">
+                <Button x:Name="btnFamilleOn" Style="{StaticResource BtnGo}" Content="Pubs + sites adultes" ToolTip="Mode Famille : publicités, traqueurs, sites dangereux et sites pour adultes bloqués."/>
+                <Button x:Name="btnPubOn" Style="{StaticResource Btn}" Margin="10,0,0,0" Content="Pubs seulement" ToolTip="Publicités, traqueurs et sites dangereux bloqués."/>
+                <Button x:Name="btnFamilleOff" Style="{StaticResource Btn2}" Margin="10,0,0,0" Content="Désactiver" ToolTip="Si un site utile ne marche plus : remet les réglages DNS d&#x27;origine."/>
+              </StackPanel>
+              <TextBlock x:Name="txtFamilleEtat" Style="{StaticResource Small}" Margin="0,12,0,0" TextWrapping="Wrap" Text="…"/>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource CardB}">
+            <StackPanel>
+              <TextBlock Text="Horaires d'utilisation" Style="{StaticResource H2}"/>
+              <TextBlock Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,0,0,12" Text="Choisis le compte Windows de l'enfant et les heures où il peut utiliser le PC. En dehors, il ne peut pas ouvrir de session, et une session ouverte se ferme toute seule (avec un message 5 minutes avant). Le compte qui utilise l'Optimiseur n'est jamais limité."/>
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                <Button x:Name="btnComptes" Style="{StaticResource Btn2}" Content="Charger les comptes" ToolTip="Liste les comptes Windows de ce PC."/>
+                <ComboBox x:Name="cbCompte" MinWidth="240" Margin="12,0,0,0" Padding="6,4" IsEnabled="False"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="En semaine, de" Width="120" VerticalAlignment="Center"/>
+                <ComboBox x:Name="cbSemDe" Width="70" Padding="6,4"/>
+                <TextBlock Text="à" Margin="10,0" VerticalAlignment="Center"/>
+                <ComboBox x:Name="cbSemA" Width="70" Padding="6,4"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <TextBlock Text="Le week-end, de" Width="120" VerticalAlignment="Center"/>
+                <ComboBox x:Name="cbWeDe" Width="70" Padding="6,4"/>
+                <TextBlock Text="à" Margin="10,0" VerticalAlignment="Center"/>
+                <ComboBox x:Name="cbWeA" Width="70" Padding="6,4"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal">
+                <Button x:Name="btnHorairesOn" Style="{StaticResource BtnGo}" Content="Appliquer les horaires" IsEnabled="False"/>
+                <Button x:Name="btnHorairesOff" Style="{StaticResource Btn2}" Margin="10,0,0,0" Content="Retirer la limite" IsEnabled="False" ToolTip="Le compte choisi peut de nouveau utiliser le PC à toute heure."/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource CardB}">
+            <StackPanel>
+              <TextBlock Text="Sauvegarde des documents" Style="{StaticResource H2}"/>
+              <TextBlock Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,0,0,12" Text="Copie les dossiers Documents, Images, Bureau, Vidéos et Musique de tous les comptes vers un disque externe, une clé USB ou un dossier réseau. Seuls les fichiers nouveaux ou modifiés sont copiés, rien n'est jamais effacé sur la sauvegarde."/>
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <TextBox x:Name="tbSauvDest" Width="340" Padding="6,5" Background="#14141F" Foreground="#E8E8F0" BorderBrush="#2A2A48" IsReadOnly="True"/>
+                <Button x:Name="btnSauvChoisir" Style="{StaticResource Btn2}" Margin="10,0,0,0" Content="Choisir..." ToolTip="Choisis le disque ou le dossier où ranger la sauvegarde."/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal">
+                <Button x:Name="btnSauvNow" Style="{StaticResource BtnGo}" Content="Sauvegarder maintenant"/>
+              </StackPanel>
+              <CheckBox x:Name="chkSauvAuto" Margin="0,12,0,0" ToolTip="Une tâche Windows refait la sauvegarde chaque soir, ou dès que le PC est allumé si l'heure est passée."><StackPanel><TextBlock Text="Sauvegarde automatique chaque jour"/><TextBlock Style="{StaticResource Small}" Text="À 19 h 30, vers le dossier choisi (si le disque est branché)."/></StackPanel></CheckBox>
+              <TextBlock x:Name="txtSauvEtat" Style="{StaticResource Small}" Margin="0,10,0,0" TextWrapping="Wrap" Text=""/>
             </StackPanel>
           </Border>
         </StackPanel>
@@ -471,6 +542,7 @@
           <Border Style="{StaticResource CardB}">
             <StackPanel>
               <TextBlock Text="Deuxième avis : ClamAV (intégré)" Style="{StaticResource H2}"/>
+              <TextBlock x:Name="txtClamEtat" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8" Text="…"/>
               <TextBlock Style="{StaticResource Small}" Margin="0,0,0,12" Text="ClamAV n&#x27;analyse pas en temps réel et détecte moins de virus que Defender : il sert à confirmer un doute. Ses signatures sont livrées avec l&#x27;Optimiseur ; mets-les à jour quand le PC est connecté."/>
               <WrapPanel>
                 <Button x:Name="btnClamScan" Style="{StaticResource Btn}" Margin="0,0,10,10" Content="Analyser un dossier / une clé" ToolTip="Choisis un dossier ou une clé USB : ClamAV l&#x27;analyse sans rien supprimer."/>
@@ -858,6 +930,8 @@
               <CheckBox x:Name="chkMajAuto" IsChecked="True" ToolTip="Au démarrage puis une fois par jour : nouvelle version de l&#x27;Optimiseur (dépôt GitHub), signatures antivirus, et chaque semaine les outils intégrés. Tout se fait sans fenêtre."><StackPanel><TextBlock Text="Assistant de mise à jour automatique"/><TextBlock x:Name="txtMaj" Style="{StaticResource Small}" Text="Garde l'Optimiseur, ses outils et ses antivirus à jour tout seul."/></StackPanel></CheckBox>
               <Button x:Name="btnMajNow" Style="{StaticResource Btn2}" HorizontalAlignment="Left" Margin="56,0,0,10" Content="Vérifier maintenant" ToolTip="Lance tout de suite la vérification des mises à jour."/>
               <CheckBox x:Name="chkAutoStart" ToolTip="Crée une tâche Windows qui lance l&#x27;Optimiseur 30 secondes après l&#x27;ouverture de session, sans demande d&#x27;autorisation. Décoche pour l&#x27;enlever."><StackPanel><TextBlock Text="Démarrer l'Optimiseur avec Windows"/><TextBlock Style="{StaticResource Small}" Text="Il se lance tout seul, réduit près de l'horloge (sans fenêtre, sans ralentir le démarrage). S'applique immédiatement."/></StackPanel></CheckBox>
+              <CheckBox x:Name="chkEntretien" ToolTip="Une tâche Windows fait l&#x27;entretien toute seule, sans rien demander : fichiers temporaires, signatures antivirus, mises à jour des logiciels, recherche des mises à jour Windows et analyse antivirus rapide."><StackPanel><TextBlock Text="Entretien automatique chaque semaine"/><TextBlock Style="{StaticResource Small}" Text="Le dimanche à 3 h, ou au prochain allumage si le PC était éteint. S&#x27;applique tout de suite."/></StackPanel></CheckBox>
+              <CheckBox x:Name="chkRapport" ToolTip="Envoie seulement : le nom du PC, le compte utilisé, la version de Windows et la note de santé (place libre, disques, batterie, mises à jour, antivirus). Aucun fichier, aucun site visité, aucun mot de passe. À cocher seulement si la personne est d&#x27;accord."><StackPanel><TextBlock Text="Envoyer l'état de ce PC au dépanneur"/><TextBlock Style="{StaticResource Small}" Text="La personne qui s'occupe de ce PC voit sa note de santé à distance. Rien de personnel n'est envoyé."/></StackPanel></CheckBox>
               <CheckBox x:Name="chkSense" ToolTip="Windows fera le ménage tout seul chaque semaine. Ton dossier Téléchargements n&#x27;est jamais touché." IsChecked="True"><StackPanel><TextBlock Text="Assistant Stockage automatique"/><TextBlock Style="{StaticResource Small}" Text="Chaque semaine : fichiers temporaires supprimés, corbeille vidée après 30 jours, Téléchargements jamais touchés"/></StackPanel></CheckBox>
               <CheckBox x:Name="chkDO" ToolTip="Windows peut garder des mises à jour pour les partager avec d&#x27;autres PC. On limite la place que ça prend." IsChecked="True"><StackPanel><TextBlock Text="Limiter le cache des mises à jour partagées à 5 Go"/><TextBlock Style="{StaticResource Small}" Text="Delivery Optimization"/></StackPanel></CheckBox>
               <CheckBox x:Name="chkWER" ToolTip="Windows garde des rapports quand un programme plante. On en limite le nombre." IsChecked="True"><StackPanel><TextBlock Text="Limiter les rapports d'erreurs Windows à 50"/></StackPanel></CheckBox>
@@ -872,6 +946,7 @@
               <TextBlock Style="{StaticResource Small}" Margin="0,0,0,12" Text="Revenir en arrière sur un réglage : choisis la sauvegarde du registre correspondante. Un point de restauration Windows est aussi créé avant les modifications."/>
               <StackPanel Orientation="Horizontal">
                 <Button x:Name="btnRestore" ToolTip="Annule un réglage fait par l&#x27;Optimiseur, en remettant la sauvegarde d&#x27;avant." Style="{StaticResource Btn2}" Content="Restaurer une sauvegarde…"/>
+                <Button x:Name="btnAnnulerModifs" ToolTip="Remet tout le PC dans l&#x27;état du dernier point de restauration (créé automatiquement avant chaque optimisation). Tes documents ne sont pas touchés." Style="{StaticResource Btn}" Background="#C0504D" Margin="0,0,10,0" Content="Annuler les dernières modifications"/>
                 <Button x:Name="btnBackups" ToolTip="Ouvre le dossier où sont rangées les sauvegardes." Style="{StaticResource Btn2}" Content="Ouvrir le dossier"/>
               </StackPanel>
             </StackPanel>

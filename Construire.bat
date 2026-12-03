@@ -12,7 +12,7 @@ if not exist "%FW%\csc.exe" (
   pause & exit /b 1
 )
 set "WPF=/r:"%FW%\WPF\PresentationFramework.dll" /r:"%FW%\WPF\PresentationCore.dll" /r:"%FW%\WPF\WindowsBase.dll" /r:"%FW%\System.Xaml.dll""
-set "VERSION=1.8"
+set "VERSION=1.9"
 set "DIST=%~dp0Distribution\OptimiseurPC_v%VERSION%"
 
 echo %time% [0/4]>> "%~dp0Journaux\etapes.txt"
@@ -60,6 +60,11 @@ if exist "%~dp0Outils\outils.json" robocopy "%~dp0Outils" "%DIST%\Outils" /MIR /
   echo.
   echo Ne separe pas l'installateur du dossier Outils : il en a besoin.
 )
+rem Edition Famille (pour les PC des enfants) : meme installateur, le nom contenant "Famille" active filtre, horaires et rapport
+set "DISTFAM=%~dp0Distribution\OptimiseurPC_v%VERSION%_Famille"
+if not exist "%DISTFAM%" mkdir "%DISTFAM%"
+robocopy "%DIST%" "%DISTFAM%" /MIR /XF Installer_OptimiseurPC_v*.exe /NJH /NJS /NP /NFL /NDL >nul
+copy /y "Installer_OptimiseurPC_v%VERSION%.exe" "%DISTFAM%\Installer_OptimiseurPC_v%VERSION%_Famille.exe" >nul
 
 echo.
 set "DISTNET=%~dp0Distribution\OptimiseurPC_v%VERSION%_Internet"

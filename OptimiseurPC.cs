@@ -23,8 +23,8 @@ using System.Windows.Input;
 
 [assembly: AssemblyTitle("Optimiseur PC")]
 [assembly: AssemblyProduct("Optimiseur PC")]
-[assembly: AssemblyVersion("1.8.0.0")]
-[assembly: AssemblyFileVersion("1.8.0.0")]
+[assembly: AssemblyVersion("1.9.0.0")]
+[assembly: AssemblyFileVersion("1.9.0.0")]
 [assembly: AssemblyCompany("Cédric Boboch")]
 [assembly: AssemblyCopyright("© 2026 Cédric Boboch")]
 [assembly: AssemblyDescription("Optimiseur PC - créé par Cédric Boboch")]
@@ -41,6 +41,7 @@ namespace OptimiseurPC
             {
                 if (a.Equals("/reduit", StringComparison.OrdinalIgnoreCase)) reduit = true;
                 if (a.Equals("/apresmaj", StringComparison.OrdinalIgnoreCase)) apresMaj = true;
+                if (a.Equals("famille", StringComparison.OrdinalIgnoreCase) || a.Equals("public", StringComparison.OrdinalIgnoreCase)) Fenetre.EditionDemandee = a.ToLowerInvariant();
             }
 
             // Une seule instance : si l'Optimiseur tourne déjà, on lui demande de se montrer
@@ -84,7 +85,7 @@ namespace OptimiseurPC
     public class Fenetre
     {
         public Window Win;
-        public const string VersionApp = "1.8";
+        public const string VersionApp = "1.9";
         string dossier, moteur, journal;
         bool occupe, pointFait, portable;
         string gpuCible = "", vendorId = "", vendorUrl = "";
@@ -103,6 +104,8 @@ namespace OptimiseurPC
 
         [DllImport("dwmapi.dll")]
         static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int val, int size);
+
+        public static string EditionDemandee;
 
         public Fenetre()
         {
@@ -137,6 +140,17 @@ namespace OptimiseurPC
                 await ListerOutils();
                 await EtatAntivirus();
                 await Executer("Démarrage automatique", false, new Etape("AutoDemarrage", "etat", "Démarrage avec Windows"));
+                await Executer("États", false, new Etape("Filtre", "etat", "Bloqueur de publicités"), new Etape("Surveillance", "etat", "Surveillance"), new Etape("ClamEtat", null, "État de ClamAV"), new Etape("Entretien", "etat", "Entretien automatique"), new Etape("Rapport", "etat", "Rapport"),
+                    new Etape("SauvegardeAuto", "etat", "Sauvegarde automatique"), new Etape("VpnEtat", null, "État du VPN"));
+                string edition = EditionDemandee ?? LireReglage("Edition", "public");
+                if (EditionDemandee != null || LireReglage("ConfigAuto", "") != VersionApp)
+                {
+                    await Executer("Configuration automatique", false, new Etape("ConfigAuto", edition, "Réglage automatique de la protection et de l'entretien"));
+                    EcrireReglage("ConfigAuto", VersionApp); EcrireReglage("Edition", edition);
+                    await Executer("États", false, new Etape("Filtre", "etat", "Bloqueur de publicités"), new Etape("Entretien", "etat", "Entretien automatique"),
+                        new Etape("Rapport", "etat", "Rapport"), new Etape("Surveillance", "etat", "Surveillance"), new Etape("ClamEtat", null, "État de ClamAV"));
+                    await Analyser();
+                }
             };
         }
 
@@ -203,8 +217,8 @@ namespace OptimiseurPC
         // ------------------------------------------------------------ navigation
         void Brancher()
         {
-            string[] navs = { "navDash", "navClean", "navStart", "navAv", "navSec", "navPrivacy", "navVpn", "navRescue", "navTools", "navDrivers", "navDisk", "navGames", "navTrouble", "navSystem", "navPerf", "navRepair", "navSettings" };
-            string[] pgs = { "pageDash", "pageClean", "pageStart", "pageAv", "pageSec", "pagePrivacy", "pageVpn", "pageRescue", "pageTools", "pageDrivers", "pageDisk", "pageGames", "pageTrouble", "pageSystem", "pagePerf", "pageRepair", "pageSettings" };
+            string[] navs = { "navDash", "navClean", "navStart", "navAv", "navSec", "navPrivacy", "navVpn", "navFamille", "navRescue", "navTools", "navDrivers", "navDisk", "navGames", "navTrouble", "navSystem", "navPerf", "navRepair", "navSettings" };
+            string[] pgs = { "pageDash", "pageClean", "pageStart", "pageAv", "pageSec", "pagePrivacy", "pageVpn", "pageFamille", "pageRescue", "pageTools", "pageDrivers", "pageDisk", "pageGames", "pageTrouble", "pageSystem", "pagePerf", "pageRepair", "pageSettings" };
             for (int i = 0; i < navs.Length; i++)
             {
                 UIElement page = C<UIElement>(pgs[i]);
@@ -341,10 +355,100 @@ namespace OptimiseurPC
             {
                 ComboBoxItem it = C<ComboBox>("cbVpnPays").SelectedItem as ComboBoxItem;
                 if (it == null) return;
-                C<TextBlock>("txtVpnEtat").Text = "Connexion en cours...";
-                await Executer("VPN", false, new Etape("VpnActiver", (string)it.Tag, "Activation du VPN (" + it.Content + ")"));
+                C<TextBlock>("txtVpnEtat").Text = T("Connexion en cours...");
+                await Executer("VPN", false, new Etape("VpnActiver", (string)it.Tag + (C<CheckBox>("chkKillSwitch").IsChecked == true ? ";ks" : ""), "Activation du VPN (" + it.Content + ")"));
             });
             Bouton("btnVpnOff", async () => await Executer("VPN", false, new Etape("VpnDesactiver", null, "Désactivation du VPN")));
+
+            // ---------------- Famille
+            Bouton("btnFamilleOn", async () => await Executer("Bloqueur", false, new Etape("Filtre", "famille", "Bloqueur de publicités et sites pour adultes")));
+            Bouton("btnPubOn", async () => await Executer("Bloqueur", false, new Etape("Filtre", "pub", "Bloqueur de publicités")));
+            Bouton("btnFamilleOff", async () => await Executer("Bloqueur", false, new Etape("Filtre", "off", "Désactivation du bloqueur")));
+            foreach (string nomCb in new string[] { "cbSemDe", "cbSemA", "cbWeDe", "cbWeA" })
+                for (int hh = (nomCb.EndsWith("De") ? 5 : 8); hh <= (nomCb.EndsWith("De") ? 20 : 23); hh++) C<ComboBox>(nomCb).Items.Add(new ComboBoxItem { Content = hh + " h", Tag = hh });
+            C<ComboBox>("cbSemDe").SelectedIndex = 2; C<ComboBox>("cbSemA").SelectedIndex = 12; C<ComboBox>("cbWeDe").SelectedIndex = 3; C<ComboBox>("cbWeA").SelectedIndex = 13;
+            Bouton("btnComptes", async () =>
+            {
+                C<ComboBox>("cbCompte").Items.Clear();
+                await Executer("Comptes", false, new Etape("ComptesListe", null, "Liste des comptes Windows"));
+                bool vide = C<ComboBox>("cbCompte").Items.Count == 0;
+                if (vide) Log("Aucun autre compte sur ce PC : crée d'abord un compte pour l'enfant (Paramètres > Comptes > Famille).");
+                C<ComboBox>("cbCompte").IsEnabled = !vide; C<Button>("btnHorairesOn").IsEnabled = !vide; C<Button>("btnHorairesOff").IsEnabled = !vide;
+                if (!vide) C<ComboBox>("cbCompte").SelectedIndex = 0;
+            });
+            Bouton("btnHorairesOn", async () =>
+            {
+                ComboBoxItem cpt = C<ComboBox>("cbCompte").SelectedItem as ComboBoxItem;
+                if (cpt == null) return;
+                int sd = (int)((ComboBoxItem)C<ComboBox>("cbSemDe").SelectedItem).Tag, sa = (int)((ComboBoxItem)C<ComboBox>("cbSemA").SelectedItem).Tag;
+                int wd = (int)((ComboBoxItem)C<ComboBox>("cbWeDe").SelectedItem).Tag, wa = (int)((ComboBoxItem)C<ComboBox>("cbWeA").SelectedItem).Tag;
+                if (sa <= sd || wa <= wd) { MessageBox.Show(Win, T("L'heure de fin doit être après l'heure de début."), "Optimiseur PC"); return; }
+                if ("admin".Equals(cpt.ToolTip as string) && !Confirmer(T("Ce compte est administrateur : il pourrait retirer la limite lui-même. Pour un enfant, mieux vaut un compte standard.") + "\n\n" + T("Appliquer quand même ?"))) return;
+                await Executer("Horaires", false, new Etape("Horaires", (string)cpt.Tag + ";" + sd + ";" + sa + ";" + wd + ";" + wa, "Horaires de " + cpt.Tag));
+                C<Button>("btnComptes").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            });
+            Bouton("btnHorairesOff", async () =>
+            {
+                ComboBoxItem cpt = C<ComboBox>("cbCompte").SelectedItem as ComboBoxItem;
+                if (cpt == null) return;
+                await Executer("Horaires", false, new Etape("Horaires", (string)cpt.Tag + ";off", "Horaires de " + cpt.Tag));
+                C<Button>("btnComptes").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            });
+            C<TextBox>("tbSauvDest").Text = LireReglage("SauvDest", "");
+            Bouton("btnSauvChoisir", async () =>
+            {
+                using (System.Windows.Forms.FolderBrowserDialog dlg = new System.Windows.Forms.FolderBrowserDialog())
+                {
+                    dlg.Description = T("Choisis le disque ou le dossier où ranger la sauvegarde.");
+                    if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
+                    if (dlg.SelectedPath.StartsWith(Environment.GetEnvironmentVariable("SystemDrive") ?? "C:", StringComparison.OrdinalIgnoreCase) &&
+                        !Confirmer(T("Ce dossier est sur le même disque que Windows : si le disque tombe en panne, la sauvegarde est perdue aussi. Un disque externe est plus sûr.") + "\n\n" + T("Utiliser ce dossier quand même ?"))) return;
+                    C<TextBox>("tbSauvDest").Text = dlg.SelectedPath;
+                    EcrireReglage("SauvDest", dlg.SelectedPath);
+                }
+                if (C<CheckBox>("chkSauvAuto").IsChecked == true)
+                    await Executer("Sauvegarde", false, new Etape("SauvegardeAuto", "on;" + C<TextBox>("tbSauvDest").Text, "Sauvegarde automatique"));
+            });
+            Bouton("btnSauvNow", async () =>
+            {
+                string destSauv = C<TextBox>("tbSauvDest").Text;
+                if (destSauv == "") { MessageBox.Show(Win, T("Choisis d'abord où ranger la sauvegarde."), "Optimiseur PC"); return; }
+                await Executer("Sauvegarde", false, new Etape("Sauvegarde", destSauv, "Sauvegarde des documents"));
+            });
+            CheckBox sauvAuto = C<CheckBox>("chkSauvAuto");
+            sauvAuto.Click += async (o, e) =>
+            {
+                if (occupe) { sauvAuto.IsChecked = !sauvAuto.IsChecked; return; }
+                string destSauv = C<TextBox>("tbSauvDest").Text;
+                if (sauvAuto.IsChecked == true && destSauv == "") { sauvAuto.IsChecked = false; MessageBox.Show(Win, T("Choisis d'abord où ranger la sauvegarde."), "Optimiseur PC"); return; }
+                await Executer("Sauvegarde", false, new Etape("SauvegardeAuto", sauvAuto.IsChecked == true ? "on;" + destSauv : "off", "Sauvegarde automatique"));
+            };
+
+            // ---------------- Entretien programmé et annulation
+            CheckBox entretien = C<CheckBox>("chkEntretien");
+            entretien.Click += async (o, e) =>
+            {
+                if (occupe) { entretien.IsChecked = !entretien.IsChecked; return; }
+                await Executer("Entretien automatique", false, new Etape("Entretien", entretien.IsChecked == true ? "on" : "off", "Entretien automatique"));
+            };
+            CheckBox rapport = C<CheckBox>("chkRapport");
+            rapport.Click += async (o, e) =>
+            {
+                if (occupe) { rapport.IsChecked = !rapport.IsChecked; return; }
+                await Executer("Rapport", false, new Etape("Rapport", rapport.IsChecked == true ? "on" : "off", "Envoi de l'état au dépanneur"));
+                if (rapport.IsChecked == true) await Analyser();
+            };
+            Bouton("btnAnnulerModifs", async () =>
+            {
+                pointInfo = null;
+                await Executer("Point de restauration", false, new Etape("DernierPoint", null, "Recherche du dernier point de restauration"));
+                if (pointInfo == null || pointInfo[1] == "0") { MessageBox.Show(Win, T("Aucun point de restauration sur ce PC."), "Optimiseur PC"); return; }
+                if (!Confirmer(T("Remettre le PC dans l'état du") + " " + pointInfo[2] + " (" + pointInfo[3] + ") ?\n\n" +
+                    T("Les réglages et programmes modifiés depuis seront annulés. Tes documents, photos et fichiers ne sont pas touchés.") + "\n" +
+                    T("Le PC va redémarrer tout de suite : enregistre ton travail. Ça peut prendre 10 à 20 minutes.")))
+                    return;
+                await Executer("Annulation", false, new Etape("AnnulerModifs", pointInfo[1], "Retour au point de restauration"));
+            });
             Bouton("btnBloatScan", async () =>
             {
                 C<StackPanel>("spBloat").Children.Clear();
@@ -820,12 +924,45 @@ namespace OptimiseurPC
                     case "LIMITES": LimitesPartition(p); break;
                     case "AIDE": ResultatAide(p); break;
                     case "VPNPAYS":
-                        C<ComboBox>("cbVpnPays").Items.Add(new ComboBoxItem { Content = p[2] + " (" + p[3] + " serveurs)", Tag = p[1] });
+                        C<ComboBox>("cbVpnPays").Items.Add(new ComboBoxItem { Content = p[2] + " (" + p[3] + " " + T("serveurs") + (p.Length > 4 && p[4] != "0" ? ", " + p[4] + " Mbit/s" : "") + ")", Tag = p[1] });
                         break;
                     case "VPN":
-                        if (p[1] == "on") C<TextBlock>("txtVpnEtat").Text = "VPN ACTIF : sortie Internet " + (p.Length > 2 ? "en " + p[3] : "") + (p.Length > 5 && p[5] != "" ? " — adresse visible : " + p[5] : "") + ".";
-                        else if (p[1] == "off") C<TextBlock>("txtVpnEtat").Text = "VPN désactivé : connexion Internet normale.";
-                        else C<TextBlock>("txtVpnEtat").Text = "Échec : " + (p.Length > 2 ? p[2] : "connexion impossible") + ".";
+                        if (p[1] == "on") C<TextBlock>("txtVpnEtat").Text = T("VPN ACTIF : sortie Internet par") + (p.Length > 3 ? " " + p[3] : "") + (p.Length > 5 && p[5] != "" ? " — " + T("adresse visible") + " : " + p[5] : "") + (p.Length > 6 && p[6] != "" ? " — " + T("chiffrement") + " " + p[6] : "") + ".";
+                        else if (p[1] == "off") C<TextBlock>("txtVpnEtat").Text = T("VPN désactivé : connexion Internet normale.");
+                        else if (p[1] == "coupe") C<TextBlock>("txtVpnEtat").Text = T("Le VPN est tombé : Internet est coupé pour protéger ton adresse. Clique sur Activer pour te reconnecter, ou sur Désactiver pour revenir à la connexion normale.");
+                        else C<TextBlock>("txtVpnEtat").Text = T("Échec") + " : " + (p.Length > 2 ? p[2] : T("connexion impossible")) + ".";
+                        break;
+                    case "FILTRE":
+                        C<TextBlock>("txtFamilleEtat").Text = p[1] == "famille" ? T("ACTIF : publicités, traqueurs, sites dangereux et sites pour adultes bloqués.")
+                            : p[1] == "pub" ? T("ACTIF : publicités, traqueurs et sites dangereux bloqués.") : T("Bloqueur désactivé.");
+                        C<TextBlock>("txtFamilleEtat").Foreground = p[1] == "off" ? Brush("#9A9AB0") : Brush("#2FB574");
+                        break;
+                    case "CLAMETAT":
+                        C<TextBlock>("txtClamEtat").Text = p[1] == "absent" ? T("ClamAV n'est pas installé sur ce PC.")
+                            : (p[1] == "ok" ? T("ClamAV : installé, signatures du") + " " + p[2] : T("ClamAV : installé, signatures à télécharger (bouton « Mettre à jour ClamAV »)."))
+                              + (p.Length > 3 && p[3] == "clamav" ? " — " + T("surveille les clés USB et les téléchargements en permanence.") : p.Length > 3 && p[3] == "defender" ? " — " + T("clés USB analysées automatiquement par Defender (ClamAV en mémoire ralentirait ce PC).") : "");
+                        C<TextBlock>("txtClamEtat").Foreground = p[1] == "ok" ? Brush("#2FB574") : Brush("#FFB040");
+                        break;
+                    case "SURV": case "CONFIGAUTO": break;
+                    case "COMPTE":
+                        C<ComboBox>("cbCompte").Items.Add(new ComboBoxItem { Content = p[1] + (p[2] == "admin" ? " (" + T("administrateur") + ")" : "") + (p.Length > 3 && p[3] != "" ? " — " + p[3] : ""), Tag = p[1], ToolTip = p[2] });
+                        break;
+                    case "SAUV":
+                        if (p[1] == "ok") C<TextBlock>("txtSauvEtat").Text = T("Dernière sauvegarde :") + " " + p[2];
+                        else C<TextBlock>("txtSauvEtat").Text = T("Sauvegarde impossible : disque ou dossier introuvable.");
+                        break;
+                    case "SAUVAUTO": C<CheckBox>("chkSauvAuto").IsChecked = p[1] == "on"; break;
+                    case "RAPPORT": C<CheckBox>("chkRapport").IsChecked = p[1] == "on"; break;
+                    case "ENTRETIEN": C<CheckBox>("chkEntretien").IsChecked = p[1] == "on"; break;
+                    case "POINT": pointInfo = p; break;
+                    case "SANTE": AjouterSante(p[1], p[2], p.Length > 3 ? p[3] : ""); break;
+                    case "SANTENOTE":
+                        {
+                            int noteS; int.TryParse(p[1], out noteS);
+                            TextBlock tn = C<TextBlock>("txtSanteNote");
+                            tn.Text = noteS + " / 100";
+                            tn.Foreground = Brush(noteS >= 80 ? "#2FB574" : noteS >= 55 ? "#FFB040" : "#FF5A5A");
+                        }
                         break;
                     case "OUTIL": AjouterOutil(p); break;
                     case "OUTILCOUNT": if (p[1] == "0") AjouterTexte(C<StackPanel>("spTools"), "Aucun outil intégré : connecte le PC à Internet et clique sur « Mettre à jour depuis GitHub »."); break;
@@ -911,6 +1048,18 @@ namespace OptimiseurPC
         }
 
         // ------------------------------------------------------ éléments visuels
+        string[] pointInfo;
+
+        void AjouterSante(string niveau, string libelle, string detail)
+        {
+            StackPanel l = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 4) };
+            l.Children.Add(new System.Windows.Shapes.Ellipse { Width = 10, Height = 10, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center,
+                Fill = Brush(niveau == "ok" ? "#2FB574" : niveau == "warn" ? "#FFB040" : "#FF5A5A") });
+            l.Children.Add(new TextBlock { Text = T(libelle), Width = 190, Foreground = Brush("#E8E8F0"), VerticalAlignment = VerticalAlignment.Center });
+            l.Children.Add(new TextBlock { Text = detail, Foreground = Brush("#9A9AB0"), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
+            C<StackPanel>("spSante").Children.Add(l);
+        }
+
         void AjouterTexte(StackPanel sp, string t)
         {
             sp.Children.Add(new TextBlock { Text = t, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 3), Foreground = Brush("#C8C8D8") });
@@ -1407,7 +1556,8 @@ namespace OptimiseurPC
 
         async Task Analyser()
         {
-            await Executer("Analyse", false, new Etape("Analyse", null, "Analyse du PC"));
+            C<StackPanel>("spSante").Children.Clear();
+            await Executer("Analyse", false, new Etape("Analyse", null, "Analyse du PC"), new Etape("Sante", null, "Note de santé"));
             heroInfo = "Dernière analyse à " + DateTime.Now.ToString("HH:mm");
             C<TextBlock>("heroSub").Text = heroInfo;
         }

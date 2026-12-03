@@ -25,14 +25,14 @@ using System.IO.Compression;
 [assembly: AssemblyCompany("Cédric Boboch")]
 [assembly: AssemblyCopyright("© 2026 Cédric Boboch")]
 [assembly: AssemblyDescription("Installation de l'Optimiseur PC - créé par Cédric Boboch")]
-[assembly: AssemblyVersion("1.8.0.0")]
-[assembly: AssemblyFileVersion("1.8.0.0")]
+[assembly: AssemblyVersion("1.9.0.0")]
+[assembly: AssemblyFileVersion("1.9.0.0")]
 
 namespace InstallationOptimiseur
 {
     public static class Programme
     {
-        public const string Version = "1.8";
+        public const string Version = "1.9";
         public const string Nom = "Optimiseur PC";
         public const string CleDesinstall = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\OptimiseurPC";
 
@@ -42,6 +42,9 @@ namespace InstallationOptimiseur
             Application app = new Application();
             bool desinstaller = args.Length > 0 && args[0].Equals("/desinstaller", StringComparison.OrdinalIgnoreCase);
             Assistant a = new Assistant(desinstaller);
+            // /auto : installation sans clic (tests, déploiement chez la famille)
+            if (!desinstaller && Array.Exists(args, x => x.Equals("/auto", StringComparison.OrdinalIgnoreCase)))
+                a.Win.Loaded += (o, e) => a.Win.Dispatcher.BeginInvoke(new Action(() => a.LancerAuto()), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             app.Run(a.Win);
         }
     }
@@ -163,6 +166,8 @@ namespace InstallationOptimiseur
   </Grid>
 </Window>";
 
+        public void LancerAuto() { btnAction.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); }
+
         public Assistant(bool desinstaller)
         {
             this.desinstaller = desinstaller;
@@ -213,9 +218,15 @@ namespace InstallationOptimiseur
                     : "Nettoyage, démarrage, pilotes, sécurité, confidentialité, surveillance en direct, boîte à outils open source… L'Optimiseur PC entretient Windows 10 et 11 de A à Z.";
                 txtDossier.Text = dossierInstalle ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Programme.Nom);
                 btnAction.Content = dossierInstalle != null ? "Mettre à jour" : "Installer";
+                // Installation « zéro prise de tête » : aucune option à choisir, tout est réglé automatiquement
+                ((UIElement)Win.FindName("zoneInstall")).Visibility = Visibility.Collapsed;
+                ((TextBlock)Win.FindName("intro")).Text += "\n\nClique sur « " + btnAction.Content + " » : tout se règle tout seul (protection antivirus, bloqueur de publicités" + (Edition == "famille" ? " et filtre familial" : "") + ", entretien automatique, sauvegarde, surveillance des clés USB). Rien d'autre à faire.";
                 btnAction.Click += async (o, e) => { if (fini) { Win.Close(); return; } await Installer(); };
             }
         }
+
+        // Édition Famille : il suffit que le nom de l'installateur contienne « Famille »
+        static string Edition { get { return Path.GetFileName(Assembly.GetExecutingAssembly().Location).IndexOf("Famille", StringComparison.OrdinalIgnoreCase) >= 0 ? "famille" : "public"; } }
 
         static RegistryKey Hklm() { return RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64); }
 
@@ -781,9 +792,9 @@ namespace InstallationOptimiseur
                 btnAction.Content = "Fermer";
                 btnAction.IsEnabled = true;
                 fini = true;
-                if (lancer)
+                if (true)
                 {
-                    try { Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = dest, UseShellExecute = true }); } catch { }
+                    try { Process.Start(new ProcessStartInfo(exe, Edition) { WorkingDirectory = dest, UseShellExecute = true }); } catch { }
                     Win.Close();
                 }
             }

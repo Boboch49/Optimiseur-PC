@@ -385,3 +385,94 @@
 385	Iniciar a análise anti-adware
 386	Análise offline de adware e programas indesejados com o ClamAV (integrado). Não apaga nada.
 387	4. Especialista anti-adware (online)
+388	Fazer sua conexão com a Internet sair por outro país (servidores gratuitos VPN Gate).
+389	Sua conexão com a Internet sai por outro país: os sites veem o endereço do servidor VPN em vez do seu. Escolha um país e clique em Ativar.
+390	Saiba antes de usar
+391	Estes servidores são gratuitos e cedidos por voluntários (projeto VPN Gate da Universidade de Tsukuba). Eles mantêm um registro das conexões por cerca de 2 semanas e quem administra o servidor pode ver o tráfego que passa. Use para contornar um bloqueio ou esconder seu endereço em um site, NÃO para seu banco, suas compras ou suas senhas.
+392	Escolher o país
+393	Carregar a lista de países
+394	Baixa a lista atualizada dos servidores gratuitos disponíveis.
+395	Ativar a VPN
+396	Conecta ao melhor servidor do país escolhido (instala o cliente livre OpenVPN na primeira vez).
+397	Desliga a VPN: volta à sua conexão normal.
+398	VPN desativada.
+399	Conectando...
+400	VPN desativada: conexão com a Internet normal.
+401	VPN ATIVA: saída para a Internet por
+402	endereço visível
+403	Falha
+404	conexão impossível
+405	Família
+406	Proteja as crianças na internet, limite os horários de uso e faça backup dos documentos da família. Tudo é reversível.
+407	Filtro familiar
+408	Bloqueia sites adultos e sites perigosos (vírus, golpes) em todo o PC, em todos os navegadores. Serviço gratuito Cloudflare for Families, sem nenhum programa para instalar.
+409	Ativar o filtro familiar
+410	Substitui os servidores DNS pelos da Cloudflare for Families (1.1.1.3). As configurações anteriores são salvas.
+411	Restaura os servidores DNS originais.
+412	Horários de uso
+413	Escolha a conta do Windows da criança e os horários em que ela pode usar o PC. Fora desses horários, ela não consegue entrar, e uma sessão aberta é encerrada sozinha (com uma mensagem 5 minutos antes). A conta que usa o Otimizador PC nunca é limitada.
+414	Carregar as contas
+415	Lista as contas do Windows deste PC.
+416	Durante a semana, das
+417	No fim de semana, das
+418	Aplicar os horários
+419	Remover o limite
+420	A conta escolhida pode voltar a usar o PC a qualquer hora.
+421	Backup dos documentos
+422	Copia as pastas Documentos, Imagens, Área de Trabalho, Vídeos e Músicas de todas as contas para um disco externo, um pen drive ou uma pasta de rede. Somente os arquivos novos ou modificados são copiados; nada é apagado do backup.
+423	Escolher...
+424	Escolha o disco ou a pasta onde guardar o backup.
+425	Fazer backup agora
+426	Uma tarefa do Windows refaz o backup toda noite, ou assim que o PC for ligado se o horário já tiver passado.
+427	Backup automático diário
+428	Às 19:30, na pasta escolhida (se o disco estiver conectado).
+429	Relatório de saúde
+430	Resumo do estado do PC: verde = bom, laranja = atenção, vermelho = corrigir.
+431	Filtro de sites adultos, horários de uso das crianças e backup dos documentos.
+432	
+433	Se a conexão com o servidor VPN cair, a internet é bloqueada em vez de voltar a usar sua conexão normal. Desativar a VPN deixa tudo como antes; reiniciar também.
+434	Cortar a internet se a VPN cair
+435	Seu endereço real nunca vaza enquanto a VPN estiver ativa.
+436	Uma tarefa do Windows faz a manutenção sozinha, sem perguntar nada: arquivos temporários, assinaturas do antivírus, atualizações dos programas, busca de atualizações do Windows e verificação rápida de antivírus.
+437	Manutenção automática semanal
+438	Aos domingos às 3:00, ou na próxima vez que o PC for ligado se ele estava desligado. Aplica-se imediatamente.
+439	Restaura todo o PC ao estado do último ponto de restauração (criado automaticamente antes de cada otimização). Seus documentos não são afetados.
+440	Desfazer as últimas alterações
+441	O horário de término deve ser depois do horário de início.
+442	Esta conta é de administrador: ela poderia remover o limite sozinha. Para uma criança, é melhor uma conta padrão.
+443	Aplicar mesmo assim?
+444	Esta pasta está no mesmo disco do Windows: se o disco falhar, o backup também será perdido. Um disco externo é mais seguro.
+445	Usar esta pasta mesmo assim?
+446	Primeiro escolha onde guardar o backup.
+447	Nenhum ponto de restauração neste PC.
+448	Restaurar o PC ao estado de
+449	As configurações e programas alterados desde então serão desfeitos. Seus documentos, fotos e arquivos não são afetados.
+450	O PC vai reiniciar agora mesmo: salve seu trabalho. Isso pode levar de 10 a 20 minutos.
+451	A VPN caiu: a internet foi cortada para proteger seu endereço. Clique em Ativar para se reconectar, ou em Desativar para voltar à conexão normal.
+452	Filtro familiar ATIVO: sites adultos e perigosos estão bloqueados.
+453	Filtro familiar desativado.
+454	administrador
+455	Último backup:
+456	Backup impossível: disco ou pasta não encontrado.
+457	Langue / Language
+458	Sua conexão com a Internet sai por outro país: os sites veem o endereço do servidor VPN em vez do seu. Escolha um país e clique em Ativar. Somente criptografia AES-256; se a VPN cair, a Internet é cortada e o Otimizador se reconecta sozinho.
+459	Bloqueador de anúncios e filtro familiar
+460	Bloqueia anúncios, rastreadores e sites perigosos (vírus, golpes) em todo o PC, em todos os navegadores e aplicativos, sem extensão para instalar (AdGuard DNS, gratuito). O modo Família também bloqueia sites adultos. Ativado automaticamente na instalação.
+461	Anúncios + sites adultos
+462	Modo Família: anúncios, rastreadores, sites perigosos e sites adultos bloqueados.
+463	Só anúncios
+464	Anúncios, rastreadores e sites perigosos bloqueados.
+465	Se um site útil parar de funcionar: restaura as configurações de DNS originais.
+466	Envia somente: o nome do PC, a conta usada, a versão do Windows e a nota de saúde (espaço livre, discos, bateria, atualizações, antivírus). Nenhum arquivo, nenhum site visitado, nenhuma senha. Marque somente se a pessoa concordar.
+467	Enviar o estado deste PC para o técnico
+468	A pessoa que cuida deste PC vê a nota de saúde dele a distância. Nada pessoal é enviado.
+469	servidores
+470	criptografia
+471	ATIVO: anúncios, rastreadores, sites perigosos e sites adultos bloqueados.
+472	ATIVO: anúncios, rastreadores e sites perigosos bloqueados.
+473	Bloqueador desativado.
+474	O ClamAV não está instalado neste PC.
+475	ClamAV: instalado, assinaturas de
+476	ClamAV: instalado, assinaturas a baixar (botão “Atualizar ClamAV”).
+477	monitora pendrives e downloads permanentemente.
+478	pendrives analisados automaticamente pelo Defender (o ClamAV na memória deixaria este PC lento).

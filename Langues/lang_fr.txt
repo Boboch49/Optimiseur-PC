@@ -385,3 +385,94 @@
 385	Lancer l'analyse anti-adware
 386	Analyse hors ligne des adwares et programmes indésirables avec ClamAV (intégré). Ne supprime rien.
 387	4. Spécialiste anti-adware (en ligne)
+388	Faire sortir ta connexion Internet par un autre pays (serveurs gratuits VPN Gate).
+389	Ta connexion Internet sort par un autre pays : les sites voient l'adresse du serveur VPN au lieu de la tienne. Choisis un pays puis clique sur Activer.
+390	À savoir avant de l'utiliser
+391	Ces serveurs sont gratuits et prêtés par des bénévoles (projet VPN Gate de l'université de Tsukuba). Ils gardent un journal des connexions pendant environ 2 semaines et la personne qui tient le serveur peut voir le trafic qui passe. À utiliser pour contourner un blocage ou cacher ton adresse sur un site, PAS pour ta banque, tes achats ou tes mots de passe.
+392	Choisir le pays
+393	Charger la liste des pays
+394	Télécharge la liste à jour des serveurs gratuits disponibles.
+395	Activer le VPN
+396	Se connecte au meilleur serveur du pays choisi (installe le client libre OpenVPN la première fois).
+397	Coupe le VPN : retour à ta connexion normale.
+398	VPN désactivé.
+399	Connexion en cours...
+400	VPN désactivé : connexion Internet normale.
+401	VPN ACTIF : sortie Internet par
+402	adresse visible
+403	Échec
+404	connexion impossible
+405	Famille
+406	Protéger les enfants sur Internet, limiter les heures d'utilisation et sauvegarder les documents de la famille. Tout est réversible.
+407	Filtre familial
+408	Bloque les sites pour adultes et les sites dangereux (virus, arnaques) sur tout le PC, dans tous les navigateurs. Service gratuit Cloudflare Familles, sans logiciel à installer.
+409	Activer le filtre familial
+410	Remplace les serveurs DNS par ceux de Cloudflare Familles (1.1.1.3). Les anciens réglages sont sauvegardés.
+411	Remet les serveurs DNS d'origine.
+412	Horaires d'utilisation
+413	Choisis le compte Windows de l'enfant et les heures où il peut utiliser le PC. En dehors, il ne peut pas ouvrir de session, et une session ouverte se ferme toute seule (avec un message 5 minutes avant). Le compte qui utilise l'Optimiseur n'est jamais limité.
+414	Charger les comptes
+415	Liste les comptes Windows de ce PC.
+416	En semaine, de
+417	Le week-end, de
+418	Appliquer les horaires
+419	Retirer la limite
+420	Le compte choisi peut de nouveau utiliser le PC à toute heure.
+421	Sauvegarde des documents
+422	Copie les dossiers Documents, Images, Bureau, Vidéos et Musique de tous les comptes vers un disque externe, une clé USB ou un dossier réseau. Seuls les fichiers nouveaux ou modifiés sont copiés, rien n'est jamais effacé sur la sauvegarde.
+423	Choisir...
+424	Choisis le disque ou le dossier où ranger la sauvegarde.
+425	Sauvegarder maintenant
+426	Une tâche Windows refait la sauvegarde chaque soir, ou dès que le PC est allumé si l'heure est passée.
+427	Sauvegarde automatique chaque jour
+428	À 19 h 30, vers le dossier choisi (si le disque est branché).
+429	Note de santé
+430	Résumé de l'état du PC : vert = bien, orange = à surveiller, rouge = à corriger.
+431	Filtre des sites pour adultes, horaires d'utilisation des enfants et sauvegarde des documents.
+432	
+433	Si la connexion au serveur VPN se coupe, Internet est bloqué au lieu de repasser par ta connexion normale. Désactiver le VPN remet tout comme avant ; un redémarrage aussi.
+434	Couper Internet si le VPN tombe
+435	Ton adresse réelle ne fuit jamais pendant que le VPN est actif.
+436	Une tâche Windows fait l'entretien toute seule, sans rien demander : fichiers temporaires, signatures antivirus, mises à jour des logiciels, recherche des mises à jour Windows et analyse antivirus rapide.
+437	Entretien automatique chaque semaine
+438	Le dimanche à 3 h, ou au prochain allumage si le PC était éteint. S'applique tout de suite.
+439	Remet tout le PC dans l'état du dernier point de restauration (créé automatiquement avant chaque optimisation). Tes documents ne sont pas touchés.
+440	Annuler les dernières modifications
+441	L'heure de fin doit être après l'heure de début.
+442	Ce compte est administrateur : il pourrait retirer la limite lui-même. Pour un enfant, mieux vaut un compte standard.
+443	Appliquer quand même ?
+444	Ce dossier est sur le même disque que Windows : si le disque tombe en panne, la sauvegarde est perdue aussi. Un disque externe est plus sûr.
+445	Utiliser ce dossier quand même ?
+446	Choisis d'abord où ranger la sauvegarde.
+447	Aucun point de restauration sur ce PC.
+448	Remettre le PC dans l'état du
+449	Les réglages et programmes modifiés depuis seront annulés. Tes documents, photos et fichiers ne sont pas touchés.
+450	Le PC va redémarrer tout de suite : enregistre ton travail. Ça peut prendre 10 à 20 minutes.
+451	Le VPN est tombé : Internet est coupé pour protéger ton adresse. Clique sur Activer pour te reconnecter, ou sur Désactiver pour revenir à la connexion normale.
+452	Filtre familial ACTIF : les sites pour adultes et dangereux sont bloqués.
+453	Filtre familial désactivé.
+454	administrateur
+455	Dernière sauvegarde :
+456	Sauvegarde impossible : disque ou dossier introuvable.
+457	Langue / Language
+458	Ta connexion Internet sort par un autre pays : les sites voient l'adresse du serveur VPN au lieu de la tienne. Choisis un pays puis clique sur Activer. Chiffrement AES-256 uniquement ; si le VPN tombe, Internet est coupé et l'Optimiseur se reconnecte tout seul.
+459	Bloqueur de publicités et filtre familial
+460	Bloque les publicités, les traqueurs et les sites dangereux (virus, arnaques) sur tout le PC, dans tous les navigateurs et les applications, sans extension à installer (AdGuard DNS, gratuit). Le mode Famille bloque en plus les sites pour adultes. Activé automatiquement à l'installation.
+461	Pubs + sites adultes
+462	Mode Famille : publicités, traqueurs, sites dangereux et sites pour adultes bloqués.
+463	Pubs seulement
+464	Publicités, traqueurs et sites dangereux bloqués.
+465	Si un site utile ne marche plus : remet les réglages DNS d'origine.
+466	Envoie seulement : le nom du PC, le compte utilisé, la version de Windows et la note de santé (place libre, disques, batterie, mises à jour, antivirus). Aucun fichier, aucun site visité, aucun mot de passe. À cocher seulement si la personne est d'accord.
+467	Envoyer l'état de ce PC au dépanneur
+468	La personne qui s'occupe de ce PC voit sa note de santé à distance. Rien de personnel n'est envoyé.
+469	serveurs
+470	chiffrement
+471	ACTIF : publicités, traqueurs, sites dangereux et sites pour adultes bloqués.
+472	ACTIF : publicités, traqueurs et sites dangereux bloqués.
+473	Bloqueur désactivé.
+474	ClamAV n'est pas installé sur ce PC.
+475	ClamAV : installé, signatures du
+476	ClamAV : installé, signatures à télécharger (bouton « Mettre à jour ClamAV »).
+477	surveille les clés USB et les téléchargements en permanence.
+478	clés USB analysées automatiquement par Defender (ClamAV en mémoire ralentirait ce PC).

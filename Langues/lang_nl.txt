@@ -385,3 +385,94 @@
 385	Anti-adwarescan starten
 386	Offline scan op adware en ongewenste programma's met ClamAV (ingebouwd). Verwijdert niets.
 387	4. Anti-adwarespecialist (online)
+388	Je internetverbinding via een ander land laten lopen (gratis VPN Gate-servers).
+389	Je internetverbinding gaat via een ander land naar buiten: websites zien het adres van de VPN-server in plaats van het jouwe. Kies een land en klik op Inschakelen.
+390	Goed om te weten voor gebruik
+391	Deze servers zijn gratis en worden door vrijwilligers beschikbaar gesteld (VPN Gate-project van de Universiteit van Tsukuba). Ze houden ongeveer 2 weken een logboek van de verbindingen bij en wie de server beheert, kan het verkeer zien dat erdoor gaat. Gebruik het om een blokkade te omzeilen of je adres op een website te verbergen, NIET voor je bank, je aankopen of je wachtwoorden.
+392	Land kiezen
+393	Landenlijst laden
+394	Downloadt de actuele lijst met beschikbare gratis servers.
+395	VPN inschakelen
+396	Maakt verbinding met de beste server in het gekozen land (installeert de eerste keer de vrije OpenVPN-client).
+397	Schakelt de VPN uit: terug naar je normale verbinding.
+398	VPN uitgeschakeld.
+399	Verbinden...
+400	VPN uitgeschakeld: normale internetverbinding.
+401	VPN ACTIEF: internetuitgang via
+402	zichtbaar adres
+403	Mislukt
+404	verbinding onmogelijk
+405	Gezin
+406	Bescherm kinderen op internet, beperk de gebruikstijden en maak een back-up van de documenten van het gezin. Alles is terug te draaien.
+407	Gezinsfilter
+408	Blokkeert websites voor volwassenen en gevaarlijke websites (virussen, oplichting) op de hele pc, in alle browsers. Gratis dienst Cloudflare for Families, zonder software te installeren.
+409	Gezinsfilter inschakelen
+410	Vervangt de DNS-servers door die van Cloudflare for Families (1.1.1.3). De oude instellingen worden bewaard.
+411	Zet de oorspronkelijke DNS-servers terug.
+412	Gebruikstijden
+413	Kies het Windows-account van het kind en de tijden waarop het de pc mag gebruiken. Daarbuiten kan het niet aanmelden, en een geopende sessie wordt vanzelf afgesloten (met een melding 5 minuten van tevoren). Het account dat de PC-Optimalisator gebruikt, wordt nooit beperkt.
+414	Accounts laden
+415	Toont de Windows-accounts op deze pc.
+416	Doordeweeks, van
+417	In het weekend, van
+418	Tijden toepassen
+419	Limiet opheffen
+420	Het gekozen account kan de pc weer op elk moment gebruiken.
+421	Back-up van documenten
+422	Kopieert de mappen Documenten, Afbeeldingen, Bureaublad, Video's en Muziek van alle accounts naar een externe schijf, een USB-stick of een netwerkmap. Alleen nieuwe of gewijzigde bestanden worden gekopieerd; er wordt nooit iets van de back-up verwijderd.
+423	Kiezen...
+424	Kies de schijf of map waar de back-up moet worden opgeslagen.
+425	Nu back-up maken
+426	Een Windows-taak maakt elke avond opnieuw een back-up, of zodra de pc wordt aangezet als het tijdstip al voorbij is.
+427	Dagelijkse automatische back-up
+428	Om 19:30 uur, naar de gekozen map (als de schijf is aangesloten).
+429	Gezondheidsrapport
+430	Samenvatting van de toestand van de pc: groen = goed, oranje = in de gaten houden, rood = moet worden verholpen.
+431	Filter voor websites voor volwassenen, gebruikstijden van de kinderen en back-up van documenten.
+432	
+433	Als de verbinding met de VPN-server wegvalt, wordt internet geblokkeerd in plaats van terug te vallen op je normale verbinding. Door de VPN uit te schakelen wordt alles weer zoals voorheen; een herstart doet dat ook.
+434	Internet afsluiten als de VPN wegvalt
+435	Je echte adres lekt nooit uit zolang de VPN actief is.
+436	Een Windows-taak doet het onderhoud vanzelf, zonder iets te vragen: tijdelijke bestanden, antivirusdefinities, software-updates, zoeken naar Windows-updates en een snelle antivirusscan.
+437	Wekelijks automatisch onderhoud
+438	Op zondag om 3:00 uur, of bij de volgende keer opstarten als de pc uit stond. Wordt direct toegepast.
+439	Zet de hele pc terug naar de toestand van het laatste herstelpunt (automatisch aangemaakt vóór elke optimalisatie). Je documenten blijven onaangeroerd.
+440	Laatste wijzigingen ongedaan maken
+441	De eindtijd moet na de begintijd liggen.
+442	Dit account is een beheerder: het zou de limiet zelf kunnen opheffen. Voor een kind is een standaardaccount beter.
+443	Toch toepassen?
+444	Deze map staat op dezelfde schijf als Windows: als de schijf defect raakt, gaat ook de back-up verloren. Een externe schijf is veiliger.
+445	Deze map toch gebruiken?
+446	Kies eerst waar de back-up moet worden opgeslagen.
+447	Geen herstelpunt op deze pc.
+448	De pc terugzetten naar de toestand van
+449	Instellingen en programma's die sindsdien zijn gewijzigd, worden ongedaan gemaakt. Je documenten, foto's en bestanden blijven onaangeroerd.
+450	De pc wordt meteen opnieuw opgestart: sla je werk op. Dit kan 10 tot 20 minuten duren.
+451	De VPN is weggevallen: internet is afgesloten om je adres te beschermen. Klik op Inschakelen om opnieuw verbinding te maken, of op Uitschakelen om terug te gaan naar de normale verbinding.
+452	Gezinsfilter ACTIEF: websites voor volwassenen en gevaarlijke websites worden geblokkeerd.
+453	Gezinsfilter uitgeschakeld.
+454	beheerder
+455	Laatste back-up:
+456	Back-up niet mogelijk: schijf of map niet gevonden.
+457	Langue / Language
+458	Je internetverbinding gaat via een ander land naar buiten: websites zien het adres van de VPN-server in plaats van het jouwe. Kies een land en klik dan op Inschakelen. Alleen AES-256-versleuteling; als de VPN wegvalt, wordt internet afgesloten en maakt de Optimizer vanzelf opnieuw verbinding.
+459	Advertentieblokkering en gezinsfilter
+460	Blokkeert advertenties, trackers en gevaarlijke sites (virussen, oplichting) op de hele pc, in alle browsers en apps, zonder te installeren extensie (AdGuard DNS, gratis). De gezinsmodus blokkeert ook sites voor volwassenen. Automatisch ingeschakeld bij de installatie.
+461	Advertenties + sites voor volwassenen
+462	Gezinsmodus: advertenties, trackers, gevaarlijke sites en sites voor volwassenen geblokkeerd.
+463	Alleen advertenties
+464	Advertenties, trackers en gevaarlijke sites geblokkeerd.
+465	Als een nuttige site niet meer werkt: zet de oorspronkelijke DNS-instellingen terug.
+466	Verstuurt alleen: de naam van de pc, het gebruikte account, de Windows-versie en de gezondheidsscore (vrije ruimte, schijven, batterij, updates, antivirus). Geen bestanden, geen bezochte sites, geen wachtwoorden. Alleen aanvinken als de persoon akkoord gaat.
+467	De status van deze pc naar de technicus sturen
+468	De persoon die voor deze pc zorgt, ziet de gezondheidsscore op afstand. Er wordt niets persoonlijks verstuurd.
+469	servers
+470	versleuteling
+471	ACTIEF: advertenties, trackers, gevaarlijke sites en sites voor volwassenen geblokkeerd.
+472	ACTIEF: advertenties, trackers en gevaarlijke sites geblokkeerd.
+473	Blokkering uitgeschakeld.
+474	ClamAV is niet geïnstalleerd op deze pc.
+475	ClamAV: geïnstalleerd, handtekeningen van
+476	ClamAV: geïnstalleerd, handtekeningen moeten nog worden gedownload (knop ‘ClamAV bijwerken’).
+477	bewaakt USB-sticks en downloads voortdurend.
+478	USB-sticks automatisch gescand door Defender (ClamAV in het geheugen zou deze pc vertragen).

@@ -385,3 +385,94 @@
 385	Start the anti-adware scan
 386	Offline scan for adware and unwanted programs with ClamAV (built in). Deletes nothing.
 387	4. Anti-adware specialist (online)
+388	Route your Internet connection through another country (free VPN Gate servers).
+389	Your Internet connection exits through another country: websites see the VPN server's address instead of yours. Choose a country, then click Enable.
+390	Good to know before using it
+391	These servers are free and lent by volunteers (VPN Gate project of the University of Tsukuba). They keep a connection log for about 2 weeks and the person running the server can see the traffic going through. Use it to get around a block or hide your address on a website, NOT for your bank, your purchases or your passwords.
+392	Choose the country
+393	Load the country list
+394	Downloads the up-to-date list of available free servers.
+395	Enable the VPN
+396	Connects to the best server in the chosen country (installs the free OpenVPN client the first time).
+397	Turns off the VPN: back to your normal connection.
+398	VPN disabled.
+399	Connecting...
+400	VPN disabled: normal Internet connection.
+401	VPN ACTIVE: Internet exit via
+402	visible address
+403	Failed
+404	connection impossible
+405	Family
+406	Protect children online, limit usage hours and back up the family's documents. Everything can be undone.
+407	Family filter
+408	Blocks adult and dangerous websites (viruses, scams) across the whole PC, in every browser. Free Cloudflare for Families service, no software to install.
+409	Enable the family filter
+410	Replaces the DNS servers with Cloudflare for Families ones (1.1.1.3). The previous settings are saved.
+411	Restores the original DNS servers.
+412	Usage hours
+413	Choose the child's Windows account and the hours when they can use the PC. Outside those hours, they can't sign in, and an open session closes on its own (with a message 5 minutes beforehand). The account using PC Optimizer is never restricted.
+414	Load accounts
+415	Lists the Windows accounts on this PC.
+416	On weekdays, from
+417	On weekends, from
+418	Apply the hours
+419	Remove the limit
+420	The selected account can use the PC at any time again.
+421	Document backup
+422	Copies the Documents, Pictures, Desktop, Videos and Music folders of all accounts to an external drive, a USB stick or a network folder. Only new or changed files are copied; nothing is ever deleted from the backup.
+423	Choose...
+424	Choose the drive or folder to store the backup in.
+425	Back up now
+426	A Windows task runs the backup again every evening, or as soon as the PC is turned on if the time has passed.
+427	Automatic daily backup
+428	At 7:30 pm, to the selected folder (if the drive is plugged in).
+429	Health report
+430	Summary of the PC's condition: green = good, orange = keep an eye on it, red = needs fixing.
+431	Adult website filter, children's usage hours and document backup.
+432	
+433	If the connection to the VPN server drops, Internet access is blocked instead of falling back to your normal connection. Turning off the VPN puts everything back as before; so does a restart.
+434	Cut Internet if the VPN drops
+435	Your real address never leaks while the VPN is active.
+436	A Windows task handles maintenance on its own, without asking anything: temporary files, antivirus signatures, software updates, checking for Windows updates and a quick antivirus scan.
+437	Automatic weekly maintenance
+438	On Sundays at 3 am, or at the next startup if the PC was off. Takes effect immediately.
+439	Restores the whole PC to the state of the last restore point (created automatically before each optimization). Your documents are not affected.
+440	Undo the latest changes
+441	The end time must be after the start time.
+442	This account is an administrator: it could remove the limit itself. For a child, a standard account is better.
+443	Apply anyway?
+444	This folder is on the same drive as Windows: if the drive fails, the backup is lost too. An external drive is safer.
+445	Use this folder anyway?
+446	First choose where to store the backup.
+447	No restore point on this PC.
+448	Restore the PC to its state of
+449	Settings and programs changed since then will be undone. Your documents, photos and files are not affected.
+450	The PC will restart right away: save your work. This can take 10 to 20 minutes.
+451	The VPN has dropped: Internet is cut off to protect your address. Click Enable to reconnect, or Disable to go back to your normal connection.
+452	Family filter ON: adult and dangerous websites are blocked.
+453	Family filter disabled.
+454	administrator
+455	Last backup:
+456	Backup failed: drive or folder not found.
+457	Langue / Language
+458	Your Internet connection goes out through another country: websites see the VPN server's address instead of yours. Choose a country, then click Enable. AES-256 encryption only; if the VPN drops, the Internet is cut off and the Optimizer reconnects on its own.
+459	Ad blocker and family filter
+460	Blocks ads, trackers and dangerous sites (viruses, scams) across the whole PC, in all browsers and apps, with no extension to install (AdGuard DNS, free). Family mode also blocks adult sites. Enabled automatically during installation.
+461	Ads + adult sites
+462	Family mode: ads, trackers, dangerous sites and adult sites blocked.
+463	Ads only
+464	Ads, trackers and dangerous sites blocked.
+465	If a useful site stops working: restores the original DNS settings.
+466	Sends only: the PC name, the account used, the Windows version and the health score (free space, disks, battery, updates, antivirus). No files, no visited sites, no passwords. Only tick this if the person agrees.
+467	Send this PC's status to the technician
+468	The person who looks after this PC can see its health score remotely. Nothing personal is sent.
+469	servers
+470	encryption
+471	ON: ads, trackers, dangerous sites and adult sites blocked.
+472	ON: ads, trackers and dangerous sites blocked.
+473	Blocker disabled.
+474	ClamAV is not installed on this PC.
+475	ClamAV: installed, signatures from
+476	ClamAV: installed, signatures need to be downloaded (“Update ClamAV” button).
+477	monitors USB drives and downloads continuously.
+478	USB drives scanned automatically by Defender (ClamAV in memory would slow this PC down).
