@@ -482,3 +482,48 @@
 482	disponibili
 483	Spazio disponibile su questo disco
 484	Spazio libero nelle partizioni, più lo spazio non allocato (non usato da nessuna partizione).
+485	File pericolosi bloccati dall'antivirus: visualizzali, eliminali o ripristinali.
+486	Quarantena
+487	Visualizza la quarantena
+488	File pericolosi bloccati e isolati.
+489	Ripara la protezione
+490	Riattiva Microsoft Defender, aggiorna le firme e riavvia il monitoraggio.
+491	Verifica della protezione…
+492	I file pericolosi trovati dal monitoraggio (ClamAV) vengono isolati qui: non possono più fare nulla. Sono elencati anche quelli bloccati da Microsoft Defender negli ultimi 30 giorni (Windows li gestisce autonomamente).
+493	File pericoloso bloccato
+494	L'antivirus ha messo in quarantena un file pericoloso. Apri l'Ottimizzatore per vederlo.
+495	Protezione disattivata
+496	L'antivirus non protegge più questo PC. Apri l'Ottimizzatore e fai clic su «Ripara la protezione».
+497	PC protetto
+498	Ricerca…
+499	Nessun file pericoloso in quarantena.
+500	elemento/i bloccato/i
+501	Proveniva da
+502	Apri Sicurezza di Windows
+503	Elimina definitivamente
+504	Eliminare definitivamente questo file pericoloso?
+505	Ripristina
+506	ATTENZIONE: questo file è stato riconosciuto come pericoloso.
+507	Ripristinalo solo se sei assolutamente sicuro che si tratti di un errore (ad esempio un programma che conosci bene).
+508	Ripristinare comunque?
+509	Protezione da aggiornare
+510	Monitoraggio interrotto
+511	Home
+512	Protezione
+513	Impostazioni
+514	Strumenti avanzati
+515	Controlla e ripara tutto
+516	Mostra dettagli
+517	Nascondi dettagli
+518	IN CORSO
+519	Attendi…
+520	Ultimo controllo alle 
+521	Salute del PC
+522	Tutto è sorvegliato automaticamente. Il pulsante grande controlla tutto il PC e propone di riparare ciò che non va.
+523	La protezione del PC non è completa.
+524	Ripararla ora?
+525	Tutto a posto: il tuo PC è protetto e in buona salute.
+526	Stato del tuo PC e un grande pulsante per controllare tutto. Inizia da qui.
+527	Strumenti tecnici per i curiosi: dischi, driver, VPN, quarantena, risoluzione problemi... Tutto funziona già automaticamente senza di essi.
+528	Controlla tutto il PC (protezione, spazio, memoria, dischi...) poi propone di riparare ciò che non va. Nulla viene modificato senza il tuo consenso.
+529	Processore, scheda grafica, temperature, memoria, dischi, cosa occupa spazio...

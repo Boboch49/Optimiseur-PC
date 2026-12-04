@@ -9,10 +9,11 @@ set "FW=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319"
 if not exist "%FW%\csc.exe" set "FW=%WINDIR%\Microsoft.NET\Framework\v4.0.30319"
 if not exist "%FW%\csc.exe" (
   echo Compilateur C# introuvable : installe .NET Framework 4.8.
-  pause & exit /b 1
+  if not defined OPC_AUTO pause
+  exit /b 1
 )
 set "WPF=/r:"%FW%\WPF\PresentationFramework.dll" /r:"%FW%\WPF\PresentationCore.dll" /r:"%FW%\WPF\WindowsBase.dll" /r:"%FW%\System.Xaml.dll""
-set "VERSION=1.9.1"
+set "VERSION=1.9.3"
 set "DIST=%~dp0Distribution\OptimiseurPC_v%VERSION%"
 
 echo %time% [0/4]>> "%~dp0Journaux\etapes.txt"
@@ -80,13 +81,13 @@ if defined AVERT (echo %time% OK AVEC AVERTISSEMENTS>> "%~dp0Journaux\etapes.txt
 echo OK : dossier d'installation pret :
 echo   %DIST%
 echo Copie ce dossier entier sur une cle USB pour installer sur d'autres PC.
-explorer "%DIST%"
-pause
+if not defined OPC_AUTO explorer "%DIST%"
+if not defined OPC_AUTO pause
 exit /b 0
 
 :echec
 echo %time% ECHEC>> "%~dp0Journaux\etapes.txt"
 echo.
 echo ECHEC de la compilation : envoie une capture de cette fenetre.
-pause
+if not defined OPC_AUTO pause
 exit /b 1

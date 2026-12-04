@@ -203,7 +203,10 @@ function Maj-DepuisServeur($dossierOutils) {
             # Un outil lancé depuis ce dossier (LibreHardwareMonitor dans la zone de notification, RustDesk...) verrouille ses fichiers
             $actifs = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($cible + '\', [StringComparison]::OrdinalIgnoreCase) })
             if ($actifs.Count -gt 0 -and $d.id -eq 'rustdesk') { Log '    RustDesk est en cours d''utilisation : mise à jour reportée.'; continue }
-            $relancer = @($actifs | ForEach-Object { $_.Path } | Select-Object -Unique)
+            # clamd (surveillance) se relance par sa tâche, pas tel quel (il lui faut sa configuration)
+            $relancerSurv = [bool]($actifs | Where-Object { $_.Name -like 'clam*' -or $_.Name -eq 'freshclam' })
+            if ($relancerSurv) { Stop-ScheduledTask -TaskName 'Optimiseur PC - Surveillance' -ErrorAction SilentlyContinue }
+            $relancer = @($actifs | Where-Object { $_.Name -notlike 'clam*' -and $_.Name -ne 'freshclam' } | ForEach-Object { $_.Path } | Select-Object -Unique)
             if ($actifs.Count -gt 0) { $actifs | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2 }
             [IO.Compression.ZipFile]::ExtractToDirectory($tmp, $neuf)
             # Renommer est tout-ou-rien : si un fichier est encore ouvert, l'ancienne version reste intacte
@@ -215,7 +218,7 @@ function Maj-DepuisServeur($dossierOutils) {
             if ($inf) { $local = @($local | Where-Object { $_.id -ne $d.id }) + $inf }
             $n++; Log '    à jour.'
         } catch { Log "    échec ($($_.Exception.Message)) : ancienne version conservée." }
-        finally { Remove-Item $tmp -Force -ErrorAction SilentlyContinue }
+        finally { Remove-Item $tmp -Force -ErrorAction SilentlyContinue; if ($relancerSurv) { Start-ScheduledTask -TaskName 'Optimiseur PC - Surveillance' -ErrorAction SilentlyContinue; $relancerSurv = $false } }
     }
     if ($n) { [IO.File]::WriteAllText($fMan, (ConvertTo-Json @($local) -Depth 4), (New-Object Text.UTF8Encoding($false))) }
     Log "Boîte à outils : $n outil(s) mis à jour depuis le serveur de mises à jour."
@@ -296,6 +299,19 @@ function KS-Activer([string[]]$serveurs) {
     $princ = New-ScheduledTaskPrincipal -UserId 'S-1-5-18' -LogonType ServiceAccount -RunLevel Highest
     Register-ScheduledTask -TaskName $KsTache -Action $act -Trigger (New-ScheduledTaskTrigger -AtStartup) -Principal $princ -Description 'Optimiseur PC : retire la coupure VPN au démarrage' -Force | Out-Null
     return $true
+}
+
+# v1.9.3 : plusieurs actions dans un seul PowerShell (démarrage beaucoup plus rapide)
+# -Action Lot -Arg "Action1;Action2:argument;..."
+if ($Action -eq 'Lot') {
+    foreach ($el in ($Arg -split ';')) {
+        if (-not $el) { continue }
+        $n = $el.Split(':', 2)
+        $x = @{ Action = $n[0]; Dossier = $Dossier }
+        if ($n.Count -gt 1 -and $n[1]) { $x.Arg = $n[1] }
+        try { & $PSCommandPath @x } catch { Log ("Erreur " + $n[0] + " : " + $_.Exception.Message) }
+    }
+    return
 }
 
 switch ($Action) {
@@ -1330,7 +1346,7 @@ switch ($Action) {
         Set-ItemProperty 'HKCU:\Software\Microsoft\GameBar' -Name AutoGameModeEnabled -Value 1 -Type DWord
         [GC]::Collect()
         Log ("Mode Jeu ACTIVÉ : performances maximales, {0} service(s) mis en pause ({1})." -f $arretes.Count, ($arretes -join ', '))
-        Log 'Pense à le désactiver après avoir joué (Windows Update est en pause pendant ce temps).'
+        Log 'Pense à le désactiver après avoir joué (Windows Update est en pause pendant ce temps). Il se coupe aussi tout seul au redémarrage du PC.'
         D JEU on
     } else {
         if (-not (Test-Path $etat)) { Log 'Le mode Jeu n''était pas actif.'; D JEU off; break }
@@ -1343,7 +1359,14 @@ switch ($Action) {
     }
 }
 
-'ModeJeuEtat' { if (Test-Path (Join-Path $Sauvegardes 'mode_jeu.json')) { D JEU on } else { D JEU off } }
+'ModeJeuEtat' {
+    # v1.9.3 : le mode Jeu se coupe tout seul au redémarrage du PC (les services en pause sont repartis avec Windows)
+    $mj = Join-Path $Sauvegardes 'mode_jeu.json'
+    if ((Test-Path $mj) -and (Get-Item $mj).LastWriteTime -lt (Get-CimInstance Win32_OperatingSystem).LastBootUpTime) {
+        & $PSCommandPath -Action ModeJeu -Arg off -Dossier $Dossier
+        Log 'Mode Jeu coupé automatiquement au redémarrage du PC.'
+    } elseif (Test-Path $mj) { D JEU on } else { D JEU off }
+}
 
 # ------------------------------------------------------- FICHE SYSTÈME
 'FicheSysteme' {
@@ -2358,6 +2381,7 @@ foreach ($e in @(Get-CimInstance Win32_Process -Filter "Name='explorer.exe'")) {
 'Filtre' {
     # Arg = pub / famille / off / etat. DNS AdGuard : pubs + traqueurs + sites dangereux (et sites adultes en mode famille).
     $f = Join-Path $Sauvegardes 'dns_avant_filtre.json'
+    $FiltreMode = Join-Path $env:ProgramData 'OptimiseurPC\filtre.mode'
     $dnsPub = @('94.140.14.14', '94.140.15.15', '2a10:50c0::ad1:ff', '2a10:50c0::ad2:ff')
     $dnsFam = @('94.140.14.15', '94.140.15.16', '2a10:50c0::bad1:ff', '2a10:50c0::bad2:ff')
     $tous = $dnsPub + $dnsFam + @('1.1.1.3', '1.0.0.3', '2606:4700:4700::1113', '2606:4700:4700::1003')
@@ -2375,11 +2399,15 @@ foreach ($e in @(Get-CimInstance Win32_Process -Filter "Name='explorer.exe'")) {
         }
         $srv = if ($Arg -eq 'famille') { $dnsFam } else { $dnsPub }
         foreach ($i in $idx) { Set-DnsClientServerAddress -InterfaceIndex $i -ServerAddresses $srv -ErrorAction SilentlyContinue }
+        # v1.9.3 : la surveillance remet ce filtre sur toute nouvelle carte réseau ou si les DNS sont changés à la main
+        New-Item -ItemType Directory -Force -Path (Split-Path $FiltreMode) | Out-Null
+        Set-Content $FiltreMode $Arg -Encoding ASCII
         Clear-DnsClientCache
         D FILTRE $Arg
         if ($Arg -eq 'famille') { Log 'Bloqueur actif : publicités, traqueurs, sites dangereux et sites pour adultes sont bloqués sur tout le PC (AdGuard DNS Famille).' }
         else { Log 'Bloqueur actif : publicités, traqueurs et sites dangereux sont bloqués sur tout le PC (AdGuard DNS).' }
     } elseif ($Arg -eq 'off') {
+        Remove-Item $FiltreMode -Force -ErrorAction SilentlyContinue
         foreach ($i in $idx) { Set-DnsClientServerAddress -InterfaceIndex $i -ResetServerAddresses -ErrorAction SilentlyContinue }
         if (Test-Path $f) {
             foreach ($a in @(Get-Content $f -Raw | ConvertFrom-Json)) {
@@ -2397,6 +2425,8 @@ foreach ($e in @(Get-CimInstance Win32_Process -Filter "Name='explorer.exe'")) {
             $s = @((Get-DnsClientServerAddress -InterfaceIndex $i -AddressFamily IPv4 -ErrorAction SilentlyContinue).ServerAddresses)
             if ($s -contains '94.140.14.15' -or $s -contains '1.1.1.3') { $m = 'famille' } elseif ($s -contains '94.140.14.14' -and $m -eq 'off') { $m = 'pub' }
         }
+        # Filtre activé par une version d'avant la 1.9.3 : on mémorise son mode pour la surveillance
+        if ($m -ne 'off' -and -not (Test-Path $FiltreMode)) { New-Item -ItemType Directory -Force -Path (Split-Path $FiltreMode) | Out-Null; Set-Content $FiltreMode $m -Encoding ASCII }
         D FILTRE $m
     }
 }
@@ -2434,7 +2464,7 @@ foreach ($e in @(Get-CimInstance Win32_Process -Filter "Name='explorer.exe'")) {
         }
         $script = Join-Path $dos 'surveillance.ps1'
         (@'
-# Surveillance permanente de l'Optimiseur PC (compte système). Généré automatiquement.
+# Surveillance permanente de l'Optimiseur PC (compte système). Généré automatiquement. version 3
 $ErrorActionPreference = 'SilentlyContinue'
 $Dos = '__DOS__'; $Install = '__INSTALL__'; $Clam = '__CLAM__'; $Q = '__Q__'
 $Moteur = Join-Path $Dos 'Moteur.ps1'
@@ -2445,7 +2475,7 @@ Add-Type -Namespace OPC -Name Wts -MemberDefinition @"
 [DllImport("kernel32.dll")] public static extern int WTSGetActiveConsoleSessionId();
 "@
 function Alerte($m) { $t = 'Optimiseur PC'; $r = 0; $s = [OPC.Wts]::WTSGetActiveConsoleSessionId(); if ($s -ge 0) { [OPC.Wts]::WTSSendMessage([IntPtr]::Zero, $s, $t, $t.Length * 2, $m, $m.Length * 2, 0x30, 120, [ref]$r, $false) | Out-Null }; J "ALERTE : $m" }
-function Moteur($a, $arg = '') { & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $Moteur -Action $a -Arg $arg -Dossier $Install 2>&1 | ForEach-Object { J "  $_" } }
+function Moteur($a, $arg = '') { $x = @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', $Moteur, '-Action', $a, '-Dossier', $Install); if ($arg) { $x += @('-Arg', $arg) }; & powershell.exe @x 2>&1 | ForEach-Object { J "  $_" } }
 $ClamdOk = $false
 if ($Clam -and (Test-Path (Join-Path $Dos 'clamd.actif'))) {
     $cd = Join-Path (Split-Path $Clam) 'clamd.exe'
@@ -2468,6 +2498,7 @@ function Analyser($chemin) {
         if (Test-Path -LiteralPath $t.F) {
             $dst = Join-Path $Q ("{0:yyyyMMdd_HHmmss}_{1}.quarantaine" -f (Get-Date), (Split-Path $t.F -Leaf))
             Move-Item -LiteralPath $t.F -Destination $dst -Force
+            Set-Content ($dst + '.origine') $t.F -Encoding UTF8; Set-Content ($dst + '.origine.virus') $t.V -Encoding UTF8
             J "Quarantaine : $($t.F) ($($t.V))"
         }
     }
@@ -2476,6 +2507,11 @@ function Analyser($chemin) {
 $lecteurs = @{}; $vus = @{}
 $debut = Get-Date; $dernierControle = (Get-Date).AddDays(-1); $derniereMaj = (Get-Date); $dernierFichier = Get-Date
 $disqueSauv = Join-Path $Dos 'disque_sauvegarde.txt'
+# Mode Jeu : il se coupe tout seul au redémarrage du PC
+$mj = Join-Path $Install 'Sauvegardes\mode_jeu.json'
+if ((Test-Path $mj) -and (Get-Item $mj).LastWriteTime -lt (Get-CimInstance Win32_OperatingSystem).LastBootUpTime) { J 'Mode Jeu coupé au redémarrage.'; Moteur 'ModeJeu' 'off' }
+$FiltreFichier = Join-Path $env:ProgramData 'OptimiseurPC\filtre.mode'; $dernierFiltre = (Get-Date).AddDays(-1)
+$CartesVpn = 'TAP-Windows|Wintun|OpenVPN|Data Channel'
 while ($true) {
     if (-not $script:ClamdOk -and (Get-Process clamd -ErrorAction SilentlyContinue)) {
         $p = & (Join-Path (Split-Path $Clam) 'clamdscan.exe') "--config-file=$(Join-Path $Dos 'clamd.conf')" --version 2>&1
@@ -2539,6 +2575,22 @@ while ($true) {
         Moteur 'ClamMaj'
         if ($script:ClamdOk) { & (Join-Path (Split-Path $Clam) 'clamdscan.exe') "--config-file=$(Join-Path $Dos 'clamd.conf')" --reload 2>&1 | Out-Null }
     }
+    # Bloqueur de publicités / filtre Famille : remis toutes les 2 minutes sur les cartes réseau qui l'ont perdu (nouvelle carte, DNS changés)
+    if ((Get-Date) - $dernierFiltre -gt [TimeSpan]::FromMinutes(2)) {
+        $dernierFiltre = Get-Date
+        if (Test-Path $FiltreFichier) {
+            $mode = (Get-Content $FiltreFichier -Raw).Trim()
+            $srv = if ($mode -eq 'famille') { @('94.140.14.15', '94.140.15.16', '2a10:50c0::bad1:ff', '2a10:50c0::bad2:ff') } else { @('94.140.14.14', '94.140.15.15', '2a10:50c0::ad1:ff', '2a10:50c0::ad2:ff') }
+            $idx = @(Get-NetAdapter -Physical | Where-Object { $_.InterfaceDescription -notmatch $CartesVpn } | ForEach-Object { $_.ifIndex })
+            $idx += @(Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -and $_.InterfaceDescription -notmatch $CartesVpn } | ForEach-Object { $_.InterfaceIndex })
+            $remis = 0
+            foreach ($i in @($idx | Sort-Object -Unique)) {
+                $s = @((Get-DnsClientServerAddress -InterfaceIndex $i -AddressFamily IPv4).ServerAddresses)
+                if ($s -notcontains $srv[0]) { Set-DnsClientServerAddress -InterfaceIndex $i -ServerAddresses $srv; $remis++ }
+            }
+            if ($remis) { Clear-DnsClientCache; J "Filtre $mode remis sur $remis carte(s) réseau." }
+        }
+    }
     Start-Sleep 15
 }
 '@).Replace('__DOS__', $dos).Replace('__INSTALL__', $Dossier).Replace('__CLAM__', [string]$clam).Replace('__Q__', $q) | Set-Content $script -Encoding UTF8
@@ -2558,23 +2610,32 @@ while ($true) {
         Log 'Surveillance permanente arrêtée.'
         D SURV off
     } else {
-        if (Get-ScheduledTask -TaskName $nomTache -ErrorAction SilentlyContinue) { $null = Copier-Moteur; D SURV on } else { D SURV off }
+        if (Get-ScheduledTask -TaskName $nomTache -ErrorAction SilentlyContinue) {
+            $null = Copier-Moteur
+            $sc = Join-Path $env:ProgramData 'OptimiseurPC\Taches\surveillance.ps1'
+            if (-not (Test-Path $sc) -or -not (Select-String -Path $sc -Pattern 'version 3' -Quiet)) {
+                & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script:MoteurChemin -Action Surveillance -Arg on -Dossier $Dossier 2>&1 | ForEach-Object { [Console]::Out.WriteLine([string]$_) }
+            } else { D SURV on }
+        } else { D SURV off }
     }
 }
 
 'ConfigAuto' {
     # Arg = public / famille : tout est réglé d'office, sans question (installation « zéro prise de tête »)
     $ed = if ($Arg -eq 'famille') { 'famille' } else { 'public' }
+    if ($Arg -eq 'correctif') { $ed = 'correctif' }
     Log "Configuration automatique (édition $ed)..."
-    $etapes = @(
+    if ($ed -eq 'correctif') { $etapes = @(@('AutreAvRetirer', ''), @('ProtectionActiver', ''), @('ClamMaj', '')) } else { $etapes = @(
         @('PointRestauration', ''), @('AutreAvRetirer', ''), @('ProtectionActiver', ''),
         @('Filtre', $(if ($ed -eq 'famille') { 'famille' } else { 'pub' })),
         @('Entretien', 'on'), @('Surveillance', 'on'), @('ClamMaj', '')
-    )
+    ) }
     if ($ed -eq 'famille') { $etapes += , @('Rapport', 'on') }
     foreach ($e in $etapes) {
         Log ''; Log "▶ $($e[0]) $($e[1])"
-        & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script:MoteurChemin -Action $e[0] -Arg $e[1] -Dossier $Dossier 2>&1 | ForEach-Object { [Console]::Out.WriteLine([string]$_) }
+        # Un argument vide serait perdu par powershell.exe (« Missing an argument for parameter 'Arg' ») : -Arg seulement s'il y en a un
+        $x = @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', $script:MoteurChemin, '-Action', $e[0], '-Dossier', $Dossier); if ($e[1]) { $x += @('-Arg', $e[1]) }
+        & powershell.exe @x 2>&1 | ForEach-Object { [Console]::Out.WriteLine([string]$_) }
     }
     if ($ed -eq 'famille') {
         # Horaires par défaut sur les comptes non administrateurs (les enfants)
@@ -2587,6 +2648,81 @@ while ($true) {
     D CONFIGAUTO ok $ed
     Log ''
     Log 'Configuration automatique terminée : ce PC est protégé et s''entretient tout seul.'
+}
+
+'Protection' {
+    # État de la protection : ##PROTECTION|ok/warn/bad|titre|détail  et  ##QUARCOUNT|n
+    $niv = 'ok'; $titre = 'PC protégé'; $det = @()
+    try {
+        $mp = Get-MpComputerStatus -ErrorAction Stop
+        $mode = [string]$mp.AMRunningMode
+        if ($mode -ne 'Normal' -and $mode -ne '') {
+            $autre = @(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct -ErrorAction SilentlyContinue | Where-Object { $_.displayName -notmatch 'Defender' } | ForEach-Object { $_.displayName })
+            if ($autre) { $niv = 'warn'; $titre = "Protégé par $($autre[0])"; $det += 'Defender est en retrait : un autre antivirus est installé' }
+            else { $niv = 'bad'; $titre = 'Protection coupée'; $det += "Microsoft Defender est arrêté ($mode)" }
+        } elseif (-not $mp.RealTimeProtectionEnabled) { $niv = 'bad'; $titre = 'Protection coupée'; $det += 'la protection en temps réel est désactivée' }
+        else {
+            $age = [int]$mp.AntivirusSignatureAge
+            if ($age -gt 3) { $niv = 'warn'; $titre = 'Protection à mettre à jour'; $det += "signatures antivirus de $age jours" }
+            else { $det += 'Defender actif, signatures à jour' }
+        }
+    } catch { $niv = 'bad'; $titre = 'Protection coupée'; $det += 'Microsoft Defender ne répond pas' }
+    $t = Get-ScheduledTask -TaskName 'Optimiseur PC - Surveillance' -ErrorAction SilentlyContinue
+    if (-not $t) { if ($niv -eq 'ok') { $niv = 'warn'; $titre = 'Surveillance arrêtée' }; $det += 'surveillance des clés USB et téléchargements arrêtée' }
+    elseif ($t.State -ne 'Running') { if ($niv -eq 'ok') { $niv = 'warn'; $titre = 'Surveillance arrêtée' }; $det += 'surveillance en pause' }
+    else { $det += 'clés USB et téléchargements surveillés' }
+    $q = Join-Path $env:ProgramData 'OptimiseurPC\Quarantaine'
+    $nq = @(Get-ChildItem $q -Filter *.quarantaine -ErrorAction SilentlyContinue).Count
+    $nd = @(Get-MpThreatDetection -ErrorAction SilentlyContinue | Where-Object { $_.InitialDetectionTime -gt (Get-Date).AddDays(-30) }).Count
+    D PROTECTION $niv (Net $titre) (Net ($det -join ' • '))
+    D QUARCOUNT ($nq + $nd)
+}
+
+'ProtectionReparer' {
+    Log 'Réparation de la protection...'
+    # Mêmes réglages que « Protection maximale » (action déjà existante)
+    & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script:MoteurChemin -Action ProtectionActiver -Dossier $Dossier 2>&1 | ForEach-Object { [Console]::Out.WriteLine([string]$_) }
+    $t = Get-ScheduledTask -TaskName 'Optimiseur PC - Surveillance' -ErrorAction SilentlyContinue
+    if (-not $t) { & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script:MoteurChemin -Action Surveillance -Arg on -Dossier $Dossier 2>&1 | ForEach-Object { [Console]::Out.WriteLine([string]$_) } }
+    elseif ($t.State -ne 'Running') { Start-ScheduledTask -TaskName 'Optimiseur PC - Surveillance'; Log '  ✔ surveillance relancée' }
+    & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script:MoteurChemin -Action Protection -Dossier $Dossier 2>&1 | ForEach-Object { [Console]::Out.WriteLine([string]$_) }
+}
+
+'QuarantaineListe' {
+    # ##QUAR|id|nom|date|origine|taille|source
+    $q = Join-Path $env:ProgramData 'OptimiseurPC\Quarantaine'
+    foreach ($f in @(Get-ChildItem $q -Filter *.quarantaine -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)) {
+        $o = Join-Path $q ($f.Name + '.origine')
+        $orig = if (Test-Path $o) { (Get-Content $o -Raw -ErrorAction SilentlyContinue).Trim() } else { '' }
+        $virus = if (Test-Path ($o + '.virus')) { (Get-Content ($o + '.virus') -Raw).Trim() } else { '' }
+        $nom = $f.Name -replace '^\d{8}_\d{6}_', '' -replace '\.quarantaine$', ''
+        D QUAR (Net $f.Name) (Net $nom) ($f.LastWriteTime.ToString('dd/MM/yyyy HH:mm')) (Net $orig) ([string]$f.Length) (Net ("ClamAV" + $(if ($virus) { " : $virus" } else { '' })))
+    }
+    foreach ($d in @(Get-MpThreatDetection -ErrorAction SilentlyContinue | Where-Object { $_.InitialDetectionTime -gt (Get-Date).AddDays(-30) } | Sort-Object InitialDetectionTime -Descending)) {
+        $nomMenace = (Get-MpThreat -ThreatID $d.ThreatID -ErrorAction SilentlyContinue).ThreatName
+        $res = (@($d.Resources) -join ', ') -replace '^file:_', ''
+        D QUAR ("defender:" + $d.ThreatID) (Net $(if ($res) { Split-Path $res -Leaf } else { $nomMenace })) ($d.InitialDetectionTime.ToString('dd/MM/yyyy HH:mm')) (Net $res) '0' (Net "Microsoft Defender : $nomMenace")
+    }
+}
+
+'QuarantaineSuppr' {
+    $q = Join-Path $env:ProgramData 'OptimiseurPC\Quarantaine'
+    $f = Join-Path $q ([IO.Path]::GetFileName([string]$Arg))
+    if ($Arg -like 'defender:*') { Log 'Les menaces bloquées par Defender sont gérées par Windows : Sécurité Windows > Protection contre les virus > Historique de protection.'; break }
+    if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f, ($f + '.origine'), ($f + '.origine.virus') -Force -ErrorAction SilentlyContinue; Log "Supprimé définitivement : $Arg" } else { Log "Introuvable : $Arg" }
+}
+
+'QuarantaineRestaurer' {
+    $q = Join-Path $env:ProgramData 'OptimiseurPC\Quarantaine'
+    $f = Join-Path $q ([IO.Path]::GetFileName([string]$Arg))
+    if (-not (Test-Path -LiteralPath $f)) { Log "Introuvable : $Arg"; break }
+    $o = $f + '.origine'
+    $dest = if (Test-Path $o) { (Get-Content $o -Raw).Trim() } else { '' }
+    if (-not $dest -or -not (Test-Path (Split-Path $dest -Parent))) { $dest = Join-Path ([Environment]::GetFolderPath('Desktop')) (([IO.Path]::GetFileName($f)) -replace '^\d{8}_\d{6}_', '' -replace '\.quarantaine$', '') }
+    if (Test-Path -LiteralPath $dest) { $dest = $dest + '.restaure' }
+    Move-Item -LiteralPath $f -Destination $dest -Force
+    Remove-Item ($o), ($o + '.virus') -Force -ErrorAction SilentlyContinue
+    Log "Restauré : $dest"
 }
 
 'Rapport' {

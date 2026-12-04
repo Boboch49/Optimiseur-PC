@@ -482,3 +482,48 @@
 482	beschikbaar
 483	Beschikbare ruimte op deze schijf
 484	Vrije ruimte in de partities, plus niet-toegewezen ruimte (door geen partitie gebruikt).
+485	Gevaarlijke bestanden geblokkeerd door de antivirus: bekijken, verwijderen of herstellen.
+486	Quarantaine
+487	Quarantaine bekijken
+488	Gevaarlijke bestanden geblokkeerd en apart gezet.
+489	Bescherming herstellen
+490	Schakelt Microsoft Defender weer in, werkt de handtekeningen bij en start de bewaking opnieuw.
+491	Bescherming controleren…
+492	Gevaarlijke bestanden die door de bewaking (ClamAV) zijn gevonden, worden hier apart gezet: ze kunnen niets meer doen. Bestanden die Microsoft Defender de afgelopen 30 dagen heeft geblokkeerd, worden ook weergegeven (Windows beheert ze zelf).
+493	Gevaarlijk bestand geblokkeerd
+494	De antivirus heeft een gevaarlijk bestand in quarantaine geplaatst. Open de Optimizer om het te bekijken.
+495	Bescherming uitgeschakeld
+496	De antivirus beschermt deze pc niet meer. Open de Optimizer en klik op ‘Bescherming herstellen’.
+497	Pc beschermd
+498	Zoeken…
+499	Geen gevaarlijke bestanden in quarantaine.
+500	item(s) geblokkeerd
+501	Kwam uit
+502	Windows-beveiliging openen
+503	Definitief verwijderen
+504	Dit gevaarlijke bestand definitief verwijderen?
+505	Herstellen
+506	LET OP: dit bestand is herkend als gevaarlijk.
+507	Herstel het alleen als je er absoluut zeker van bent dat het om een vergissing gaat (bijvoorbeeld software die je goed kent).
+508	Toch herstellen?
+509	Bescherming moet worden bijgewerkt
+510	Bewaking gestopt
+511	Start
+512	Beveiliging
+513	Instellingen
+514	Geavanceerde hulpmiddelen
+515	Alles controleren en herstellen
+516	Details tonen
+517	Details verbergen
+518	BEZIG
+519	Even geduld…
+520	Laatste controle om 
+521	Gezondheid van de pc
+522	Alles wordt automatisch bewaakt. De grote knop controleert de hele pc en stelt voor om problemen te herstellen.
+523	De beveiliging van de pc is niet volledig.
+524	Nu herstellen?
+525	Alles in orde: je pc is beveiligd en gezond.
+526	Status van je pc en een grote knop om alles te controleren. Begin hier.
+527	Technische hulpmiddelen voor nieuwsgierigen: schijven, stuurprogramma's, VPN, quarantaine, probleemoplossing... Alles werkt al automatisch zonder deze.
+528	Controleert de hele pc (beveiliging, ruimte, geheugen, schijven...) en stelt daarna voor om problemen te herstellen. Er wordt niets gewijzigd zonder je toestemming.
+529	Processor, videokaart, temperaturen, geheugen, schijven, wat ruimte inneemt...

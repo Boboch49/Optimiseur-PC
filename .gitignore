@@ -16,6 +16,7 @@ _anciennes_versions/
 # Outils et configuration du serveur de mises à jour (privés)
 serveur/
 Publier_*
+Atelier_*
 Mettre_a_jour_Serveur.*
 serveur.txt
 

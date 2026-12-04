@@ -42,7 +42,7 @@ Après en avoir testé plusieurs, j'ai décidé de développer le mien, avec des
 
 | | Module | Ce qu'il fait |
 |:-:|---|---|
-| 📊 | **Tableau de bord** | Processeur, carte graphique, températures, disque et mémoire en direct. « Tout optimiser » en un clic. |
+| 📊 | **Accueil** | Bouclier de protection, note de santé sur 100 et un gros bouton « Analyser » qui vérifie tout le PC puis propose les réparations. Processeur, carte graphique, températures, disque et mémoire en direct dans « Afficher les détails ». Menu court, outils techniques regroupés dans « Outils avancés ». |
 | 🧹 | **Nettoyage et démarrage** | Fichiers inutiles, cache Windows Update, programmes lancés au démarrage. |
 | 🛡️ | **Antivirus** | Microsoft Defender réglé en protection maximale, retrait des antivirus d'essai, analyse anti-adware avec ClamAV. |
 | 👁️ | **Surveillance permanente** | Clés USB analysées dès leur branchement, nouveaux téléchargements vérifiés, alerte si un disque commence à lâcher. |

@@ -25,14 +25,14 @@ using System.IO.Compression;
 [assembly: AssemblyCompany("Cédric Boboch")]
 [assembly: AssemblyCopyright("© 2026 Cédric Boboch")]
 [assembly: AssemblyDescription("Installation de l'Optimiseur PC - créé par Cédric Boboch")]
-[assembly: AssemblyVersion("1.9.1.0")]
-[assembly: AssemblyFileVersion("1.9.1.0")]
+[assembly: AssemblyVersion("1.9.3.0")]
+[assembly: AssemblyFileVersion("1.9.3.0")]
 
 namespace InstallationOptimiseur
 {
     public static class Programme
     {
-        public const string Version = "1.9.1";
+        public const string Version = "1.9.3";
         public const string Nom = "Optimiseur PC";
         public const string CleDesinstall = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\OptimiseurPC";
 
@@ -252,7 +252,18 @@ namespace InstallationOptimiseur
             {
                 try { p.CloseMainWindow(); if (!p.WaitForExit(3000)) { p.Kill(); p.WaitForExit(5000); } } catch { }
             }
-            System.Threading.Thread.Sleep(800);
+            // La surveillance garde ClamAV ouvert (clamd.exe) : on l'arrête le temps de la mise à jour, sinon ses fichiers sont verrouillés
+            Cacher("schtasks.exe", "/End /TN \"Optimiseur PC - Surveillance\"");
+            foreach (string n in new string[] { "clamd", "clamdscan", "clamscan", "freshclam" })
+                foreach (Process p in Process.GetProcessesByName(n)) { try { p.Kill(); p.WaitForExit(5000); } catch { } }
+            System.Threading.Thread.Sleep(1500);
+        }
+
+        static void RelancerSurveillance() { Cacher("schtasks.exe", "/Run /TN \"Optimiseur PC - Surveillance\""); }
+
+        static void Cacher(string exe, string args)
+        {
+            try { using (Process p = Process.Start(new ProcessStartInfo(exe, args) { CreateNoWindow = true, UseShellExecute = false })) { p.WaitForExit(15000); } } catch { }
         }
 
         static void Raccourci(string lnk, string cible, string dossierTravail, string description)
@@ -784,6 +795,7 @@ namespace InstallationOptimiseur
                     k.SetValue("NoRepair", 1, RegistryValueKind.DWord);
                 }
 
+                await Task.Run(() => RelancerSurveillance());
                 Etat("Installation terminée.", 100);
                 int etatFinal = EtatSac();
                 if (etatFinal == 1 || etatFinal == 2)

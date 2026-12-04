@@ -482,3 +482,48 @@
 482	disponibles
 483	Espacio disponible en este disco
 484	Espacio libre dentro de las particiones, más el espacio no asignado (no usado por ninguna partición).
+485	Archivos peligrosos bloqueados por el antivirus: verlos, eliminarlos o restaurarlos.
+486	Cuarentena
+487	Ver la cuarentena
+488	Archivos peligrosos bloqueados y aislados.
+489	Reparar la protección
+490	Reactiva Microsoft Defender, actualiza las firmas y reinicia la vigilancia.
+491	Comprobando la protección…
+492	Los archivos peligrosos encontrados por la vigilancia (ClamAV) se aíslan aquí: ya no pueden hacer nada. Los bloqueados por Microsoft Defender en los últimos 30 días también aparecen en la lista (Windows los gestiona por sí mismo).
+493	Archivo peligroso bloqueado
+494	El antivirus ha puesto un archivo peligroso en cuarentena. Abre el Optimizador para verlo.
+495	Protección desactivada
+496	El antivirus ya no protege este PC. Abre el Optimizador y haz clic en «Reparar la protección».
+497	PC protegido
+498	Buscando…
+499	No hay archivos peligrosos en cuarentena.
+500	elemento(s) bloqueado(s)
+501	Venía de
+502	Abrir Seguridad de Windows
+503	Eliminar definitivamente
+504	¿Eliminar definitivamente este archivo peligroso?
+505	Restaurar
+506	ATENCIÓN: este archivo ha sido identificado como peligroso.
+507	Restáuralo solo si estás absolutamente seguro de que se trata de un error (por ejemplo, un programa que conoces bien).
+508	¿Restaurar de todos modos?
+509	Protección por actualizar
+510	Vigilancia detenida
+511	Inicio
+512	Protección
+513	Ajustes
+514	Herramientas avanzadas
+515	Comprobar y reparar todo
+516	Mostrar detalles
+517	Ocultar detalles
+518	EN CURSO
+519	Espera…
+520	Última comprobación a las 
+521	Salud del PC
+522	Todo se vigila automáticamente. El botón grande comprueba todo el PC y propone reparar lo que falla.
+523	La protección del PC no está completa.
+524	¿Repararla ahora?
+525	Todo va bien: tu PC está protegido y en buen estado.
+526	Estado de tu PC y un botón grande para comprobarlo todo. Empieza aquí.
+527	Herramientas técnicas para curiosos: discos, controladores, VPN, cuarentena, solución de problemas... Todo funciona ya automáticamente sin ellas.
+528	Comprueba todo el PC (protección, espacio, memoria, discos...) y luego propone reparar lo que falla. No se cambia nada sin tu permiso.
+529	Procesador, tarjeta gráfica, temperaturas, memoria, discos, lo que ocupa espacio...

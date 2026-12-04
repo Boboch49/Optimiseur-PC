@@ -10,6 +10,25 @@
     <SolidColorBrush x:Key="Card" Color="#22222F"/>
     <SolidColorBrush x:Key="Sub" Color="#9A9AB0"/>
 
+    <Style x:Key="NavGroupe" TargetType="CheckBox">
+      <Setter Property="Foreground" Value="#A8A8BC"/>
+      <Setter Property="FontSize" Value="14.5"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Margin" Value="10,2"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Border x:Name="b" CornerRadius="8" Background="Transparent" Padding="14,10">
+              <ContentPresenter VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#23233A"/></Trigger>
+              <Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="White"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style x:Key="Nav" TargetType="RadioButton">
       <Setter Property="Foreground" Value="#C8C8D8"/>
       <Setter Property="FontSize" Value="14.5"/>
@@ -158,24 +177,29 @@
         <TextBlock x:Name="txtMachine" DockPanel.Dock="Bottom" Margin="24,0,20,20" Style="{StaticResource Small}" Text=""/>
         <ScrollViewer VerticalScrollBarVisibility="Hidden">
         <StackPanel>
-          <RadioButton x:Name="navDash" ToolTip="Vue d&#x27;ensemble de ton PC : place libre, mémoire, santé des disques. Commence par ici."     Style="{StaticResource Nav}" GroupName="nav" IsChecked="True"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Tableau de bord"/></StackPanel></RadioButton>
+          <RadioButton x:Name="navDash" ToolTip="État de ton PC et gros bouton pour tout vérifier. Commence par ici."     Style="{StaticResource Nav}" GroupName="nav" IsChecked="True"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Accueil"/></StackPanel></RadioButton>
+          <RadioButton x:Name="navAv" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Analyser le PC avec Microsoft Defender, et demander un deuxième avis à ClamAV (antivirus libre intégré)."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE83D;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Protection"/></StackPanel></RadioButton>
           <RadioButton x:Name="navClean" ToolTip="Supprimer les fichiers inutiles qui prennent de la place sur le disque. Tes documents ne sont jamais touchés."    Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE74D;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Nettoyage"/></StackPanel></RadioButton>
-          <RadioButton x:Name="navStart" ToolTip="Choisir quels programmes se lancent tout seuls quand tu allumes le PC. Moins il y en a, plus le PC démarre vite."    Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE768;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Démarrage"/></StackPanel></RadioButton>
-          <RadioButton x:Name="navAv" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Analyser le PC avec Microsoft Defender, et demander un deuxième avis à ClamAV (antivirus libre intégré)."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE83D;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Antivirus"/></StackPanel></RadioButton>
-          <RadioButton x:Name="navSec" ToolTip="Chercher les logiciels publicitaires et les programmes indésirables qui changent ton navigateur ou affichent des pubs."      Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA18;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Sécurité (adware)"/></StackPanel></RadioButton>
-          <RadioButton x:Name="navPrivacy" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Couper le pistage de Microsoft, les publicités de Windows et les applications inutiles qui tournent pour rien."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72E;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Confidentialité"/></StackPanel></RadioButton>
-          <RadioButton x:Name="navVpn" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Faire sortir ta connexion Internet par un autre pays (serveurs gratuits VPN Gate)."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE774;" Width="30" VerticalAlignment="Center"/><TextBlock Text="VPN"/></StackPanel></RadioButton>
-          <RadioButton x:Name="navFamille" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Filtre des sites pour adultes, horaires d&#x27;utilisation des enfants et sauvegarde des documents."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE716;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Famille"/></StackPanel></RadioButton>
-          <RadioButton x:Name="navRescue" ToolTip="Outils pour les virus tenaces et pour réparer un PC qui ne démarre plus." Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE777;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Secours (hors ligne)"/></StackPanel></RadioButton>
-          <RadioButton x:Name="navTools" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Outils gratuits et open source fournis avec l&#x27;Optimiseur (températures, aide à distance, clé de secours...). Ils marchent même sans Internet."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE90F;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Boîte à outils"/></StackPanel></RadioButton>
-          <RadioButton x:Name="navDrivers" ToolTip="Les pilotes sont les petits programmes qui font marcher ton matériel (carte graphique, Wi-Fi, son...). Ici on les met à jour."  Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE772;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Pilotes et logiciels"/></StackPanel></RadioButton>
-          <RadioButton x:Name="navDisk" ToolTip="Voir tes disques, agrandir ou réduire les partitions avec un curseur, et changer de disque (clonage)." Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEDA2;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Disques et partitions"/></StackPanel></RadioButton>
           <RadioButton x:Name="navGames" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Mode Jeu (toute la puissance pour tes jeux) et composants nécessaires aux jeux (Visual C++, DirectX...)."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7FC;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Jeux"/></StackPanel></RadioButton>
-          <RadioButton x:Name="navPerf" ToolTip="Réglages pour que le PC soit plus rapide."     Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEC4A;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Performances"/></StackPanel></RadioButton>
-          <RadioButton x:Name="navTrouble" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Réparer les pannes courantes : pas de son, pas d&#x27;Internet, périphérique qui ne marche pas, mauvaise résolution."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7BA;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Dépannage"/></StackPanel></RadioButton>
-          <RadioButton x:Name="navRepair" ToolTip="Vérifie que les fichiers de Windows ne sont pas abîmés et les répare. Utile si le PC plante ou bugge."   Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE90F;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Réparation"/></StackPanel></RadioButton>
-          <RadioButton x:Name="navSystem" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Tout sur ton PC : processeur, mémoire, carte mère, BIOS, carte graphique, disques, réseau."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7F4;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Fiche système"/></StackPanel></RadioButton>
-          <RadioButton x:Name="navSettings" ToolTip="Réglages qui restent en place pour que le disque ne se remplisse plus. Tu peux tout annuler ici aussi." Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE718;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Réglages durables"/></StackPanel></RadioButton>
+          <RadioButton x:Name="navFamille" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Filtre des sites pour adultes, horaires d&#x27;utilisation des enfants et sauvegarde des documents."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE716;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Famille"/></StackPanel></RadioButton>
+          <RadioButton x:Name="navSettings" ToolTip="Réglages qui restent en place pour que le disque ne se remplisse plus. Tu peux tout annuler ici aussi." Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE718;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Réglages"/></StackPanel></RadioButton>
+          <Border Height="1" Background="#2A2A3C" Margin="22,10,22,6"/>
+          <CheckBox x:Name="chkAvances" Style="{StaticResource NavGroupe}" ToolTip="Outils techniques pour les curieux : disques, pilotes, VPN, quarantaine, dépannage... Tout fonctionne déjà automatiquement sans eux."><DockPanel><TextBlock x:Name="chevAvances" DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" Text="&#xE76C;" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0"/><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE90F;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Outils avancés"/></StackPanel></DockPanel></CheckBox>
+          <StackPanel x:Name="spAvances" Visibility="Collapsed" Margin="12,0,0,0">
+            <RadioButton x:Name="navQuar" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Fichiers dangereux bloqués par l&#x27;antivirus : les voir, les supprimer ou les restaurer."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72E;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Quarantaine"/></StackPanel></RadioButton>
+            <RadioButton x:Name="navSec" ToolTip="Chercher les logiciels publicitaires et les programmes indésirables qui changent ton navigateur ou affichent des pubs."      Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA18;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Sécurité (adware)"/></StackPanel></RadioButton>
+            <RadioButton x:Name="navPrivacy" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Couper le pistage de Microsoft, les publicités de Windows et les applications inutiles qui tournent pour rien."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72E;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Confidentialité"/></StackPanel></RadioButton>
+            <RadioButton x:Name="navVpn" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Faire sortir ta connexion Internet par un autre pays (serveurs gratuits VPN Gate)."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE774;" Width="30" VerticalAlignment="Center"/><TextBlock Text="VPN"/></StackPanel></RadioButton>
+            <RadioButton x:Name="navStart" ToolTip="Choisir quels programmes se lancent tout seuls quand tu allumes le PC. Moins il y en a, plus le PC démarre vite."    Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE768;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Démarrage"/></StackPanel></RadioButton>
+            <RadioButton x:Name="navDrivers" ToolTip="Les pilotes sont les petits programmes qui font marcher ton matériel (carte graphique, Wi-Fi, son...). Ici on les met à jour."  Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE772;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Pilotes et logiciels"/></StackPanel></RadioButton>
+            <RadioButton x:Name="navDisk" ToolTip="Voir tes disques, agrandir ou réduire les partitions avec un curseur, et changer de disque (clonage)." Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEDA2;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Disques et partitions"/></StackPanel></RadioButton>
+            <RadioButton x:Name="navPerf" ToolTip="Réglages pour que le PC soit plus rapide."     Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEC4A;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Performances"/></StackPanel></RadioButton>
+            <RadioButton x:Name="navTrouble" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Réparer les pannes courantes : pas de son, pas d&#x27;Internet, périphérique qui ne marche pas, mauvaise résolution."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7BA;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Dépannage"/></StackPanel></RadioButton>
+            <RadioButton x:Name="navRepair" ToolTip="Vérifie que les fichiers de Windows ne sont pas abîmés et les répare. Utile si le PC plante ou bugge."   Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE90F;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Réparation"/></StackPanel></RadioButton>
+            <RadioButton x:Name="navRescue" ToolTip="Outils pour les virus tenaces et pour réparer un PC qui ne démarre plus." Style="{StaticResource Nav}" GroupName="nav"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE777;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Secours (hors ligne)"/></StackPanel></RadioButton>
+            <RadioButton x:Name="navTools" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Outils gratuits et open source fournis avec l&#x27;Optimiseur (températures, aide à distance, clé de secours...). Ils marchent même sans Internet."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE90F;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Boîte à outils"/></StackPanel></RadioButton>
+            <RadioButton x:Name="navSystem" Style="{StaticResource Nav}" GroupName="nav" ToolTip="Tout sur ton PC : processeur, mémoire, carte mère, BIOS, carte graphique, disques, réseau."><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7F4;" Width="30" VerticalAlignment="Center"/><TextBlock Text="Fiche système"/></StackPanel></RadioButton>
+          </StackPanel>
         </StackPanel>
         </ScrollViewer>
       </DockPanel>
@@ -192,36 +216,63 @@
       <!-- TABLEAU DE BORD -->
       <ScrollViewer x:Name="pageDash" Padding="32,26,18,10">
         <StackPanel>
-          <Grid Margin="0,0,0,22">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-            <Grid x:Name="hero" Width="200" Height="200" Cursor="Hand" Background="Transparent" RenderTransformOrigin="0.5,0.5"
-                  ToolTip="Analyse l'état du PC : place sur le disque, mémoire, santé des disques, programmes au démarrage... Ne modifie rien.">
-              <Ellipse x:Name="heroGlowEl" Width="176" Height="176" Fill="#1E1E33"/>
-              <Ellipse Width="170" Height="170" Stroke="#2A2A48" StrokeThickness="8"/>
-              <Grid x:Name="heroArcHost" Width="170" Height="170" RenderTransformOrigin="0.5,0.5">
-                <Path x:Name="heroArc" Stroke="#4F8CFF" StrokeThickness="8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M 85,4 A 81,81 0 0 1 166,85"/>
-                <Path x:Name="heroArc2" Stroke="#8A6FD8" StrokeThickness="8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0.7" Data="M 85,166 A 81,81 0 0 1 22,130"/>
+          <TextBlock Text="Accueil" Style="{StaticResource H1}"/>
+          <TextBlock Style="{StaticResource Desc}" Text="Tout est surveillé automatiquement. Le gros bouton vérifie tout le PC et propose de réparer ce qui ne va pas."/>
+          <Grid Margin="0,0,0,8">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel>
+              <Border x:Name="bdProtection" CornerRadius="12" Padding="18,14" Margin="0,0,0,14" Background="#1B2B22" BorderBrush="#2FB574" BorderThickness="1">
+                <DockPanel>
+                  <TextBlock x:Name="icoProtection" DockPanel.Dock="Left" FontFamily="Segoe MDL2 Assets" Text="&#xEA18;" FontSize="34" Foreground="#2FB574" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="btnProtQuar" Style="{StaticResource Btn2}" Margin="10,0,0,0" Content="Voir la quarantaine" Visibility="Collapsed" ToolTip="Fichiers dangereux bloqués et mis à l&#x27;écart."/>
+                    <Button x:Name="btnProtReparer" Style="{StaticResource BtnGo}" Margin="10,0,0,0" Content="Réparer la protection" Visibility="Collapsed" ToolTip="Réactive Microsoft Defender, met à jour les signatures et relance la surveillance."/>
+                  </StackPanel>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="txtProtTitre" Text="Vérification de la protection…" FontSize="18" FontWeight="SemiBold" Foreground="White"/>
+                    <TextBlock x:Name="txtProtDetail" Text="" Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <Border Style="{StaticResource CardB}" Margin="0">
+                <StackPanel>
+                  <DockPanel>
+                    <TextBlock x:Name="txtSanteNote" DockPanel.Dock="Right" Text="…" FontSize="30" FontWeight="Bold" Foreground="#9A9AB0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Santé du PC" FontSize="18" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" ToolTip="Résumé de l'état du PC : vert = bien, orange = à surveiller, rouge = à corriger."/>
+                  </DockPanel>
+                  <StackPanel x:Name="spSante" Margin="0,6,0,0"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+              <Grid x:Name="hero" Grid.Column="1" Width="280" Height="280" Margin="24,0,14,0" VerticalAlignment="Top" Cursor="Hand" Background="Transparent" RenderTransformOrigin="0.5,0.5"
+                    ToolTip="Vérifie tout le PC (protection, place, mémoire, disques...) puis propose de réparer ce qui ne va pas. Rien n'est modifié sans ton accord.">
+                <Ellipse x:Name="heroGlowEl" Width="214" Height="214" Fill="#2F6FEB"/>
+                <Grid x:Name="heroDashHost" Width="276" Height="276" RenderTransformOrigin="0.5,0.5">
+                  <Ellipse Stroke="#4F8CFF" StrokeThickness="2" StrokeDashArray="1.5 4.5" Opacity="0.75"/>
+                </Grid>
+                <Ellipse Width="250" Height="250" Stroke="#26263C" StrokeThickness="8"/>
+                <Grid x:Name="heroArcHost" Width="250" Height="250" RenderTransformOrigin="0.5,0.5">
+                  <Path x:Name="heroArc" StrokeThickness="8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M 125,4 A 121,121 0 1 1 4,125"/>
+                </Grid>
+                <Ellipse Width="214" Height="214" Stroke="#A9C8FF" StrokeThickness="3">
+                  <Ellipse.Fill>
+                    <RadialGradientBrush GradientOrigin="0.5,0.25" Center="0.5,0.35" RadiusX="0.75" RadiusY="0.75"><GradientStop Color="#4F8CFF" Offset="0"/><GradientStop Color="#2F6FEB" Offset="0.55"/><GradientStop Color="#1A47B8" Offset="1"/></RadialGradientBrush>
+                  </Ellipse.Fill>
+                </Ellipse>
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="30" Foreground="White" HorizontalAlignment="Center"/>
+                  <TextBlock x:Name="heroText" Text="ANALYSER" FontSize="27" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                  <TextBlock x:Name="heroSub" Text="Tout vérifier et réparer" FontSize="12.5" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,4,0,0" MaxWidth="170" TextWrapping="Wrap"/>
+                </StackPanel>
               </Grid>
-              <Ellipse Width="138" Height="138">
-                <Ellipse.Fill>
-                  <RadialGradientBrush><GradientStop Color="#30305A" Offset="0"/><GradientStop Color="#1A1A2C" Offset="1"/></RadialGradientBrush>
-                </Ellipse.Fill>
-              </Ellipse>
-              <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                <TextBlock x:Name="heroText" Text="ANALYSER" FontSize="21" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
-                <TextBlock x:Name="heroSub" Text="Clique pour vérifier" FontSize="11.5" Foreground="#9A9AB0" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,4,0,0" MaxWidth="118" TextWrapping="Wrap"/>
-              </StackPanel>
-            </Grid>
-            <StackPanel Grid.Column="1" Margin="28,0,0,0" VerticalAlignment="Center">
-              <TextBlock Text="Tableau de bord" Style="{StaticResource H1}"/>
-              <TextBlock Style="{StaticResource Desc}" Text="État de ton PC en un coup d'œil. « Tout optimiser » enchaîne les actions recommandées, avec un point de restauration avant."/>
-              <WrapPanel>
+          </Grid>
+          <WrapPanel>
                 <Button x:Name="btnAll" Style="{StaticResource BtnGo}" Margin="0,0,10,10" Content="Tout optimiser de A à Z" ToolTip="Fait toutes les optimisations recommandées d'un coup. Une sauvegarde (point de restauration) est créée avant, et une fenêtre te demande confirmation."/>
                 <Button x:Name="btnHelpMe" Style="{StaticResource Btn}" Margin="0,0,10,10" Background="#8A6FD8" Content="Me faire aider à distance" ToolTip="Prépare tout seul un identifiant et un mot de passe à lire par téléphone à la personne de confiance qui t&#x27;aide. Tu vois tout ce qu&#x27;elle fait et tu peux couper quand tu veux."/>
                 <Button x:Name="btnBig" Style="{StaticResource Btn2}" Margin="0,0,10,10" Content="Trouver les plus gros dossiers" ToolTip="Liste les dossiers qui prennent le plus de place, pour savoir quoi trier. Ne supprime rien."/>
               </WrapPanel>
-            </StackPanel>
-          </Grid>
+          <Button x:Name="btnDetails" Style="{StaticResource Btn2}" HorizontalAlignment="Left" Margin="0,4,0,16" Content="Afficher les détails" ToolTip="Processeur, carte graphique, températures, mémoire, disques, ce qui prend de la place..."/>
+          <StackPanel x:Name="spDetails" Visibility="Collapsed">
           <TextBlock Text="En direct" Style="{StaticResource H2}" Margin="0,0,0,10"/>
           <UniformGrid Columns="3">
             <Border Style="{StaticResource Tile}" ToolTip="Le processeur est le « cerveau » du PC. La charge indique à quel point il travaille en ce moment : en dessous de 50 % au repos, c'est normal.">
@@ -281,19 +332,11 @@
           </UniformGrid>
           <Border Style="{StaticResource CardB}" Margin="0,0,14,14">
             <StackPanel>
-              <DockPanel>
-                <TextBlock x:Name="txtSanteNote" DockPanel.Dock="Right" Text="…" FontSize="22" FontWeight="Bold" Foreground="#9A9AB0"/>
-                <TextBlock Text="Note de santé" Style="{StaticResource H2}" ToolTip="Résumé de l'état du PC : vert = bien, orange = à surveiller, rouge = à corriger."/>
-              </DockPanel>
-              <StackPanel x:Name="spSante" Margin="0,6,0,0"/>
-            </StackPanel>
-          </Border>
-          <Border Style="{StaticResource CardB}" Margin="0,0,14,14">
-            <StackPanel>
               <TextBlock Text="Ce qui prend de la place" Style="{StaticResource H2}"/>
               <StackPanel x:Name="spSpace"/>
             </StackPanel>
           </Border>
+          </StackPanel>
           <Border x:Name="cardBig" Style="{StaticResource CardB}" Margin="0,0,14,14" Visibility="Collapsed">
             <StackPanel>
               <TextBlock Text="Les plus gros dossiers" Style="{StaticResource H2}"/>
@@ -507,6 +550,22 @@
               </StackPanel>
               <CheckBox x:Name="chkSauvAuto" Margin="0,12,0,0" ToolTip="Une tâche Windows refait la sauvegarde chaque soir, ou dès que le PC est allumé si l'heure est passée."><StackPanel><TextBlock Text="Sauvegarde automatique chaque jour"/><TextBlock Style="{StaticResource Small}" Text="À 19 h 30, vers le dossier choisi (si le disque est branché)."/></StackPanel></CheckBox>
               <TextBlock x:Name="txtSauvEtat" Style="{StaticResource Small}" Margin="0,10,0,0" TextWrapping="Wrap" Text=""/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <ScrollViewer x:Name="pageQuar" Padding="32,26,18,10" Visibility="Collapsed">
+        <StackPanel>
+          <TextBlock Text="Quarantaine" Style="{StaticResource H1}"/>
+          <TextBlock Style="{StaticResource Desc}" Text="Les fichiers dangereux trouvés par la surveillance (ClamAV) sont mis à l'écart ici : ils ne peuvent plus rien faire. Ceux bloqués par Microsoft Defender ces 30 derniers jours sont aussi listés (Windows les gère lui-même)."/>
+          <Border Style="{StaticResource CardB}">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,10">
+                <Button x:Name="btnQuarMaj" DockPanel.Dock="Right" Style="{StaticResource Btn2}" Content="Actualiser"/>
+                <TextBlock x:Name="txtQuarEtat" Text="…" Style="{StaticResource H2}" VerticalAlignment="Center"/>
+              </DockPanel>
+              <StackPanel x:Name="spQuar"/>
             </StackPanel>
           </Border>
         </StackPanel>

@@ -482,3 +482,48 @@
 482	verfügbar
 483	Verfügbarer Speicher auf diesem Laufwerk
 484	Freier Platz in den Partitionen plus nicht zugewiesener Speicher (von keiner Partition genutzt).
+485	Vom Virenschutz blockierte gefährliche Dateien: anzeigen, löschen oder wiederherstellen.
+486	Quarantäne
+487	Quarantäne anzeigen
+488	Gefährliche Dateien blockiert und isoliert.
+489	Schutz reparieren
+490	Aktiviert Microsoft Defender wieder, aktualisiert die Signaturen und startet die Überwachung neu.
+491	Schutz wird überprüft…
+492	Von der Überwachung (ClamAV) gefundene gefährliche Dateien werden hier isoliert: Sie können nichts mehr anrichten. Die in den letzten 30 Tagen von Microsoft Defender blockierten Dateien werden ebenfalls aufgeführt (Windows verwaltet sie selbst).
+493	Gefährliche Datei blockiert
+494	Der Virenschutz hat eine gefährliche Datei in Quarantäne verschoben. Öffne den Optimierer, um sie anzusehen.
+495	Schutz ausgeschaltet
+496	Der Virenschutz schützt diesen PC nicht mehr. Öffne den Optimierer und klicke auf „Schutz reparieren“.
+497	PC geschützt
+498	Suche…
+499	Keine gefährlichen Dateien in Quarantäne.
+500	Element(e) blockiert
+501	Stammte aus
+502	Windows-Sicherheit öffnen
+503	Endgültig löschen
+504	Diese gefährliche Datei endgültig löschen?
+505	Wiederherstellen
+506	ACHTUNG: Diese Datei wurde als gefährlich erkannt.
+507	Stelle sie nur wieder her, wenn du absolut sicher bist, dass es sich um einen Fehler handelt (zum Beispiel eine Software, die du gut kennst).
+508	Trotzdem wiederherstellen?
+509	Schutz muss aktualisiert werden
+510	Überwachung gestoppt
+511	Startseite
+512	Schutz
+513	Einstellungen
+514	Erweiterte Werkzeuge
+515	Alles prüfen und reparieren
+516	Details anzeigen
+517	Details ausblenden
+518	LÄUFT
+519	Bitte warten…
+520	Letzte Prüfung um 
+521	PC-Zustand
+522	Alles wird automatisch überwacht. Die große Schaltfläche prüft den ganzen PC und bietet an, Probleme zu beheben.
+523	Der Schutz des PCs ist nicht vollständig.
+524	Jetzt reparieren?
+525	Alles in Ordnung: Dein PC ist geschützt und gesund.
+526	Zustand deines PCs und eine große Schaltfläche, um alles zu prüfen. Fang hier an.
+527	Technische Werkzeuge für Neugierige: Laufwerke, Treiber, VPN, Quarantäne, Fehlerbehebung... Alles funktioniert auch ohne sie automatisch.
+528	Prüft den ganzen PC (Schutz, Speicherplatz, Arbeitsspeicher, Laufwerke...) und bietet dann an, Probleme zu beheben. Nichts wird ohne deine Zustimmung geändert.
+529	Prozessor, Grafikkarte, Temperaturen, Arbeitsspeicher, Laufwerke, was Platz belegt...

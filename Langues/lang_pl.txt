@@ -482,3 +482,48 @@
 482	dostępne
 483	Dostępne miejsce na tym dysku
 484	Wolne miejsce na partycjach plus nieprzydzielone miejsce (nieużywane przez żadną partycję).
+485	Niebezpieczne pliki zablokowane przez antywirus: przeglądaj, usuwaj lub przywracaj.
+486	Kwarantanna
+487	Pokaż kwarantannę
+488	Niebezpieczne pliki zablokowane i odizolowane.
+489	Napraw ochronę
+490	Ponownie włącza Microsoft Defender, aktualizuje sygnatury i wznawia monitorowanie.
+491	Sprawdzanie ochrony…
+492	Niebezpieczne pliki wykryte przez monitorowanie (ClamAV) są tu izolowane: nie mogą już nic zrobić. Wyświetlane są też pliki zablokowane przez Microsoft Defender w ciągu ostatnich 30 dni (Windows zarządza nimi sam).
+493	Zablokowano niebezpieczny plik
+494	Antywirus przeniósł niebezpieczny plik do kwarantanny. Otwórz Optymalizator, aby go zobaczyć.
+495	Ochrona wyłączona
+496	Antywirus nie chroni już tego komputera. Otwórz Optymalizator i kliknij „Napraw ochronę”.
+497	Komputer chroniony
+498	Wyszukiwanie…
+499	Brak niebezpiecznych plików w kwarantannie.
+500	zablokowane elementy
+501	Pochodził z
+502	Otwórz Zabezpieczenia Windows
+503	Usuń trwale
+504	Trwale usunąć ten niebezpieczny plik?
+505	Przywróć
+506	UWAGA: ten plik został rozpoznany jako niebezpieczny.
+507	Przywróć go tylko wtedy, gdy masz absolutną pewność, że to pomyłka (na przykład program, który dobrze znasz).
+508	Mimo to przywrócić?
+509	Ochrona wymaga aktualizacji
+510	Monitorowanie zatrzymane
+511	Start
+512	Ochrona
+513	Ustawienia
+514	Narzędzia zaawansowane
+515	Sprawdź i napraw wszystko
+516	Pokaż szczegóły
+517	Ukryj szczegóły
+518	W TOKU
+519	Proszę czekać…
+520	Ostatnie sprawdzenie o 
+521	Stan komputera
+522	Wszystko jest monitorowane automatycznie. Duży przycisk sprawdza cały komputer i proponuje naprawę tego, co nie działa.
+523	Ochrona komputera nie jest pełna.
+524	Naprawić teraz?
+525	Wszystko w porządku: komputer jest chroniony i w dobrym stanie.
+526	Stan komputera i duży przycisk, aby wszystko sprawdzić. Zacznij tutaj.
+527	Narzędzia techniczne dla ciekawskich: dyski, sterowniki, VPN, kwarantanna, rozwiązywanie problemów... Wszystko działa już automatycznie bez nich.
+528	Sprawdza cały komputer (ochrona, miejsce, pamięć, dyski...), a potem proponuje naprawę tego, co nie działa. Nic nie jest zmieniane bez Twojej zgody.
+529	Procesor, karta graficzna, temperatury, pamięć, dyski, co zajmuje miejsce...

@@ -23,8 +23,8 @@ using System.Windows.Input;
 
 [assembly: AssemblyTitle("Optimiseur PC")]
 [assembly: AssemblyProduct("Optimiseur PC")]
-[assembly: AssemblyVersion("1.9.1.0")]
-[assembly: AssemblyFileVersion("1.9.1.0")]
+[assembly: AssemblyVersion("1.9.3.0")]
+[assembly: AssemblyFileVersion("1.9.3.0")]
 [assembly: AssemblyCompany("Cédric Boboch")]
 [assembly: AssemblyCopyright("© 2026 Cédric Boboch")]
 [assembly: AssemblyDescription("Optimiseur PC - créé par Cédric Boboch")]
@@ -62,7 +62,15 @@ namespace OptimiseurPC
                 MessageBox.Show("Erreur inattendue :\n" + e.Exception.Message, "Optimiseur PC", MessageBoxButton.OK, MessageBoxImage.Error);
                 e.Handled = true;
             };
-            Fenetre f = new Fenetre();
+            Fenetre f;
+            try { f = new Fenetre(); }
+            catch (Exception ex)
+            {
+                // v1.9.3 : une erreur au démarrage est écrite dans un fichier au lieu de fermer l'Optimiseur sans rien dire
+                try { File.WriteAllText(Path.Combine(Path.GetTempPath(), "OptimiseurPC_erreur_demarrage.txt"), ex.ToString()); } catch { }
+                MessageBox.Show("L'Optimiseur n'a pas pu démarrer :\n" + ex.Message, "Optimiseur PC", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
             System.Threading.Thread veille = new System.Threading.Thread(() =>
             {
                 while (true) { signal.WaitOne(); f.Win.Dispatcher.BeginInvoke(new Action(() => f.Montrer())); }
@@ -85,7 +93,7 @@ namespace OptimiseurPC
     public class Fenetre
     {
         public Window Win;
-        public const string VersionApp = "1.9.1";
+        public const string VersionApp = "1.9.3";
         string dossier, moteur, journal;
         bool occupe, pointFait, portable;
         string gpuCible = "", vendorId = "", vendorUrl = "";
@@ -133,24 +141,27 @@ namespace OptimiseurPC
             Win.Loaded += async (o, e) =>
             {
                 Log("Optimiseur PC v" + VersionApp + " — créé par Cédric Boboch. Dossier : " + dossier);
+                // v1.9.3 : toutes les vérifications rapides dans UN SEUL PowerShell (au lieu d'une douzaine)
+                avAutre = ""; outils.Clear(); C<StackPanel>("spTools").Children.Clear();
+                await Executer("Démarrage", false, new Etape("Lot", "Protection;Filtre:etat;Surveillance:etat;ClamEtat;Entretien:etat;Rapport:etat;SauvegardeAuto:etat;VpnEtat;AutoDemarrage:etat;ModeJeuEtat;DefenderEtat;OutilsListe", "Lecture de l'état du PC"));
+                DemarrerSurveillanceProtection();
                 await Analyser();
-                await RemplirDemarrage();
-                await LireDisques();
-                await Executer("Mode Jeu", false, new Etape("ModeJeuEtat", null, "État du mode Jeu"));
-                await ListerOutils();
-                await EtatAntivirus();
-                await Executer("Démarrage automatique", false, new Etape("AutoDemarrage", "etat", "Démarrage avec Windows"));
-                await Executer("États", false, new Etape("Filtre", "etat", "Bloqueur de publicités"), new Etape("Surveillance", "etat", "Surveillance"), new Etape("ClamEtat", null, "État de ClamAV"), new Etape("Entretien", "etat", "Entretien automatique"), new Etape("Rapport", "etat", "Rapport"),
-                    new Etape("SauvegardeAuto", "etat", "Sauvegarde automatique"), new Etape("VpnEtat", null, "État du VPN"));
+                // Les listes des programmes au démarrage et des disques se chargent quand on ouvre leur page
                 string edition = EditionDemandee ?? LireReglage("Edition", "public");
                 if (EditionDemandee != null || LireReglage("ConfigAuto", "") != "1.9")
                 {
                     await Executer("Configuration automatique", false, new Etape("ConfigAuto", edition, "Réglage automatique de la protection et de l'entretien"));
                     EcrireReglage("ConfigAuto", "1.9"); EcrireReglage("Edition", edition);
-                    await Executer("États", false, new Etape("Filtre", "etat", "Bloqueur de publicités"), new Etape("Entretien", "etat", "Entretien automatique"),
-                        new Etape("Rapport", "etat", "Rapport"), new Etape("Surveillance", "etat", "Surveillance"), new Etape("ClamEtat", null, "État de ClamAV"));
+                    await Executer("États", false, new Etape("Lot", "Filtre:etat;Entretien:etat;Rapport:etat;Surveillance:etat;ClamEtat;Protection", "Lecture de l'état du PC"));
                     await Analyser();
                 }
+                else if (LireReglage("ConfigCorrectif", "") != "1")
+                {
+                    // La 1.9 et la 1.9.1 sautaient le retrait des antivirus d'essai et la protection maximale : on les refait une fois
+                    await Executer("Configuration automatique", false, new Etape("ConfigAuto", "correctif", "Protection maximale et retrait des antivirus d'essai"));
+                    await Lancer("Protection", null);
+                }
+                EcrireReglage("ConfigCorrectif", "1");
             };
         }
 
@@ -215,19 +226,44 @@ namespace OptimiseurPC
         }
 
         // ------------------------------------------------------------ navigation
+        HashSet<string> dejaCharge = new HashSet<string>();
+        static readonly string[] navsPrincipaux = { "navDash", "navAv", "navClean", "navGames", "navFamille", "navSettings" };
+
         void Brancher()
         {
-            string[] navs = { "navDash", "navClean", "navStart", "navAv", "navSec", "navPrivacy", "navVpn", "navFamille", "navRescue", "navTools", "navDrivers", "navDisk", "navGames", "navTrouble", "navSystem", "navPerf", "navRepair", "navSettings" };
-            string[] pgs = { "pageDash", "pageClean", "pageStart", "pageAv", "pageSec", "pagePrivacy", "pageVpn", "pageFamille", "pageRescue", "pageTools", "pageDrivers", "pageDisk", "pageGames", "pageTrouble", "pageSystem", "pagePerf", "pageRepair", "pageSettings" };
+            string[] navs = { "navDash", "navClean", "navStart", "navAv", "navQuar", "navSec", "navPrivacy", "navVpn", "navFamille", "navRescue", "navTools", "navDrivers", "navDisk", "navGames", "navTrouble", "navSystem", "navPerf", "navRepair", "navSettings" };
+            string[] pgs = { "pageDash", "pageClean", "pageStart", "pageAv", "pageQuar", "pageSec", "pagePrivacy", "pageVpn", "pageFamille", "pageRescue", "pageTools", "pageDrivers", "pageDisk", "pageGames", "pageTrouble", "pageSystem", "pagePerf", "pageRepair", "pageSettings" };
             for (int i = 0; i < navs.Length; i++)
             {
                 UIElement page = C<UIElement>(pgs[i]);
                 pages.Add(page);
                 RadioButton rb = C<RadioButton>(navs[i]);
                 rb.Checked += (o, e) => { foreach (UIElement p in pages) p.Visibility = Visibility.Collapsed; page.Visibility = Visibility.Visible; AnimerEntree(page, 0); };
+                if (Array.IndexOf(navsPrincipaux, navs[i]) < 0) rb.Checked += (o, e) => { C<CheckBox>("chkAvances").IsChecked = true; };
             }
+            // v1.9.3 : pages lourdes chargées seulement à la première ouverture
+            C<RadioButton>("navStart").Checked += async (o, e) => { if (dejaCharge.Add("start")) await RemplirDemarrage(); };
+            C<RadioButton>("navDisk").Checked += async (o, e) => { if (dejaCharge.Add("disk")) await LireDisques(); };
+            // v1.9.3 : menu court + « Outils avancés » repliable
+            CheckBox chkAv = C<CheckBox>("chkAvances");
+            chkAv.Checked += (o, e) => { C<StackPanel>("spAvances").Visibility = Visibility.Visible; C<TextBlock>("chevAvances").Text = "\uE70D"; };
+            chkAv.Unchecked += (o, e) => { C<StackPanel>("spAvances").Visibility = Visibility.Collapsed; C<TextBlock>("chevAvances").Text = "\uE76C"; };
+            Button btnDet = C<Button>("btnDetails");
+            btnDet.Click += (o, e) =>
+            {
+                StackPanel det = C<StackPanel>("spDetails");
+                bool ouvrir = det.Visibility != Visibility.Visible;
+                det.Visibility = ouvrir ? Visibility.Visible : Visibility.Collapsed;
+                btnDet.Content = T(ouvrir ? "Masquer les détails" : "Afficher les détails");
+                if (ouvrir) AnimerEntree(det, 0);
+            };
 
             PreparerHero();
+            // ---------------- Protection et quarantaine
+            Bouton("btnProtReparer", async () => await Executer("Protection", false, new Etape("ProtectionReparer", null, "Réparation de la protection")));
+            Bouton("btnProtQuar", async () => { C<RadioButton>("navQuar").IsChecked = true; await Task.FromResult(0); });
+            Bouton("btnQuarMaj", async () => await ListerQuarantaine());
+            C<RadioButton>("navQuar").Checked += async (o, e) => await ListerQuarantaine();
             Bouton("btnBig", async () =>
             {
                 C<StackPanel>("spBig").Children.Clear();
@@ -731,6 +767,8 @@ namespace OptimiseurPC
         // ------------------------------------------------------------ exécution
         async Task Executer(string titre, bool modifie, params Etape[] etapes)
         {
+            // Une tâche est déjà en cours (démarrage, vérification automatique…) : on attend son tour au lieu de l'ignorer
+            for (int attente = 0; occupe && attente < 2400; attente++) await Task.Delay(250);
             if (occupe) return;
             Occupe(true, titre + "...");
             try
@@ -958,12 +996,23 @@ namespace OptimiseurPC
                     case "SANTE": AjouterSante(p[1], p[2], p.Length > 3 ? p[3] : ""); break;
                     case "SANTENOTE":
                         {
-                            int noteS; int.TryParse(p[1], out noteS);
+                            int noteS; int.TryParse(p[1], out noteS); derniereNote = noteS;
                             TextBlock tn = C<TextBlock>("txtSanteNote");
                             tn.Text = noteS + " / 100";
                             tn.Foreground = Brush(noteS >= 80 ? "#2FB574" : noteS >= 55 ? "#FFB040" : "#FF5A5A");
                         }
                         break;
+                    case "PROTECTION": EtatProtection(p[1], p[2], p.Length > 3 ? p[3] : ""); break;
+                    case "QUARCOUNT":
+                        {
+                            int nq; int.TryParse(p[1], out nq);
+                            if (nq > quarConnue && quarConnue >= 0) Bulle(T("Fichier dangereux bloqué"), T("L'antivirus a mis un fichier dangereux en quarantaine. Ouvre l'Optimiseur pour le voir."));
+                            quarConnue = nq;
+                            C<Button>("btnProtQuar").Visibility = nq > 0 ? Visibility.Visible : Visibility.Collapsed;
+                            C<Button>("btnProtQuar").Content = T("Voir la quarantaine") + " (" + nq + ")";
+                        }
+                        break;
+                    case "QUAR": AjouterQuarantaine(p); break;
                     case "OUTIL": AjouterOutil(p); break;
                     case "OUTILCOUNT": if (p[1] == "0") AjouterTexte(C<StackPanel>("spTools"), "Aucun outil intégré : connecte le PC à Internet et clique sur « Mettre à jour depuis GitHub »."); break;
                     case "DEV": AjouterPeripherique(p); break;
@@ -1049,6 +1098,108 @@ namespace OptimiseurPC
 
         // ------------------------------------------------------ éléments visuels
         string[] pointInfo;
+        int quarConnue = -1;
+        string protNiveau = "";
+        DispatcherTimer protTimer;
+
+        void EtatProtection(string niv, string titre, string detail)
+        {
+            string coul = niv == "ok" ? "#2FB574" : niv == "warn" ? "#FFB040" : "#FF5A5A";
+            C<TextBlock>("txtProtTitre").Text = T(titre);
+            C<TextBlock>("txtProtDetail").Text = detail;
+            C<TextBlock>("icoProtection").Foreground = Brush(coul);
+            C<Border>("bdProtection").BorderBrush = Brush(coul);
+            C<Border>("bdProtection").Background = Brush(niv == "ok" ? "#1B2B22" : niv == "warn" ? "#2E2618" : "#331B1B");
+            C<Button>("btnProtReparer").Visibility = niv == "ok" ? Visibility.Collapsed : Visibility.Visible;
+            if (niv == "bad" && protNiveau != "bad") Bulle(T("Protection coupée"), T("L'antivirus ne protège plus ce PC. Ouvre l'Optimiseur et clique sur « Réparer la protection »."));
+            protNiveau = niv;
+            IconeEtat(coul, niv == "ok" ? T("PC protégé") : T(titre));
+        }
+
+        // Petite pastille de couleur sur l'icône près de l'horloge (vert / orange / rouge)
+        void IconeEtat(string hex, string texte)
+        {
+            try
+            {
+                System.Drawing.Icon baseIco = System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
+                using (System.Drawing.Bitmap bmp = new System.Drawing.Bitmap(32, 32))
+                {
+                    using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(bmp))
+                    {
+                        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                        g.DrawIcon(new System.Drawing.Icon(baseIco, 32, 32), new System.Drawing.Rectangle(0, 0, 32, 32));
+                        System.Drawing.Color c = System.Drawing.ColorTranslator.FromHtml(hex);
+                        g.FillEllipse(new System.Drawing.SolidBrush(System.Drawing.Color.FromArgb(30, 30, 40)), 15, 15, 17, 17);
+                        g.FillEllipse(new System.Drawing.SolidBrush(c), 17, 17, 13, 13);
+                    }
+                    System.Drawing.Icon ancien = icone.Icon;
+                    icone.Icon = System.Drawing.Icon.FromHandle(bmp.GetHicon());
+                }
+                string t = "Optimiseur PC — " + texte;
+                icone.Text = t.Length > 63 ? t.Substring(0, 63) : t;
+            }
+            catch { }
+        }
+
+        void DemarrerSurveillanceProtection()
+        {
+            protTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(15) };
+            protTimer.Tick += async (o, e) => { if (!occupe) { try { await Lancer("Protection", null); } catch { } } };
+            protTimer.Start();
+        }
+
+        async Task ListerQuarantaine()
+        {
+            C<StackPanel>("spQuar").Children.Clear();
+            C<TextBlock>("txtQuarEtat").Text = T("Recherche…");
+            await Executer("Quarantaine", false, new Etape("QuarantaineListe", null, "Liste de la quarantaine"));
+            int n = C<StackPanel>("spQuar").Children.Count;
+            C<TextBlock>("txtQuarEtat").Text = n == 0 ? T("Aucun fichier dangereux en quarantaine.") : n + " " + T("élément(s) bloqué(s)");
+        }
+
+        void AjouterQuarantaine(string[] p)
+        {
+            // QUAR | id | nom | date | origine | taille | source
+            string id = p[1];
+            bool defender = id.StartsWith("defender:");
+            Border carte = new Border { Background = Brush("#22222F"), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 0, 0, 8) };
+            DockPanel dp = new DockPanel();
+            StackPanel boutons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            DockPanel.SetDock(boutons, Dock.Right);
+            dp.Children.Add(boutons);
+            StackPanel info = new StackPanel();
+            info.Children.Add(new TextBlock { Text = p[2], FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap });
+            info.Children.Add(new TextBlock { Text = p[6] + "  •  " + p[3] + (p[4] != "" ? "\n" + T("Venait de") + " : " + p[4] : ""), FontSize = 12, Foreground = Brush("#9A9AB0"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) });
+            dp.Children.Add(info);
+            if (defender)
+            {
+                Button b = new Button { Content = T("Ouvrir Sécurité Windows"), Style = (Style)Win.FindResource("Btn2"), Margin = new Thickness(8, 0, 0, 0) };
+                b.Click += (o, e) => Ouvrir("windowsdefender://threathistory");
+                boutons.Children.Add(b);
+            }
+            else
+            {
+                Button sup = new Button { Content = T("Supprimer définitivement"), Style = (Style)Win.FindResource("Btn"), Margin = new Thickness(8, 0, 0, 0), Background = Brush("#C0504D") };
+                sup.Click += async (o, e) =>
+                {
+                    if (occupe || !Confirmer(T("Supprimer définitivement ce fichier dangereux ?") + "\n\n" + p[2])) return;
+                    await Executer("Quarantaine", false, new Etape("QuarantaineSuppr", id, "Suppression du fichier en quarantaine"));
+                    await ListerQuarantaine(); await Lancer("Protection", null);
+                };
+                Button res = new Button { Content = T("Restaurer"), Style = (Style)Win.FindResource("Btn2"), Margin = new Thickness(8, 0, 0, 0) };
+                res.Click += async (o, e) =>
+                {
+                    if (occupe) return;
+                    if (MessageBox.Show(Win, T("ATTENTION : ce fichier a été reconnu comme dangereux.") + "\n\n" + T("Ne le restaure que si tu es absolument sûr qu'il s'agit d'une erreur (par exemple un logiciel que tu connais bien).") + "\n\n" + T("Restaurer quand même ?"),
+                        "Optimiseur PC", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                    await Executer("Quarantaine", false, new Etape("QuarantaineRestaurer", id, "Restauration du fichier"));
+                    await ListerQuarantaine(); await Lancer("Protection", null);
+                };
+                boutons.Children.Add(res); boutons.Children.Add(sup);
+            }
+            carte.Child = dp;
+            C<StackPanel>("spQuar").Children.Add(carte);
+        }
 
         void AjouterSante(string niveau, string libelle, string detail)
         {
@@ -1539,7 +1690,9 @@ namespace OptimiseurPC
         RotateTransform heroRot;
         ScaleTransform heroScale;
         DropShadowEffect heroLueur;
-        string heroInfo = "Clique pour vérifier";
+        RotateTransform heroRotLent;
+        string heroInfo = "Tout vérifier et réparer";
+        int derniereNote = -1;
 
         void PreparerHero()
         {
@@ -1548,12 +1701,15 @@ namespace OptimiseurPC
             hero.RenderTransform = heroScale;
             heroRot = new RotateTransform(0);
             C<Grid>("heroArcHost").RenderTransform = heroRot;
+            heroRotLent = new RotateTransform(0);
+            C<Grid>("heroDashHost").RenderTransform = heroRotLent;
+            heroRotLent.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(360, 0, TimeSpan.FromSeconds(16)) { RepeatBehavior = RepeatBehavior.Forever });
             heroLueur = new DropShadowEffect { Color = Color.FromRgb(0x4F, 0x8C, 0xFF), BlurRadius = 30, ShadowDepth = 0, Opacity = 0.55 };
             C<System.Windows.Shapes.Ellipse>("heroGlowEl").Effect = heroLueur;
             hero.MouseEnter += (o, e) => Zoom(1.05);
             hero.MouseLeave += (o, e) => Zoom(1.0);
             hero.MouseLeftButtonDown += (o, e) => { if (!occupe) Zoom(0.97); };
-            hero.MouseLeftButtonUp += async (o, e) => { if (occupe) return; Zoom(1.05); await Analyser(); };
+            hero.MouseLeftButtonUp += async (o, e) => { if (occupe) return; Zoom(1.05); await VerifierEtReparer(); };
             HeroOccupe(false);
         }
 
@@ -1572,18 +1728,44 @@ namespace OptimiseurPC
             heroRot.BeginAnimation(RotateTransform.AngleProperty, tour);
             DoubleAnimation lueur = new DoubleAnimation(oui ? 22 : 18, oui ? 55 : 38, TimeSpan.FromSeconds(oui ? 0.6 : 1.8)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase() };
             heroLueur.BeginAnimation(DropShadowEffect.BlurRadiusProperty, lueur);
-            C<System.Windows.Shapes.Path>("heroArc").Stroke = Brush(oui ? "#2FB574" : "#4F8CFF");
-            C<TextBlock>("heroText").Text = oui ? "EN COURS" : "ANALYSER";
+            Color c1 = oui ? Color.FromRgb(0x7D, 0xE0, 0xA8) : Color.FromRgb(0x8F, 0xB4, 0xFF);
+            Color c2 = oui ? Color.FromArgb(0x00, 0x2F, 0xB5, 0x74) : Color.FromArgb(0x00, 0x2F, 0x6F, 0xEB);
+            C<System.Windows.Shapes.Path>("heroArc").Stroke = new LinearGradientBrush(c1, c2, new Point(0, 0), new Point(1, 1));
+            C<TextBlock>("heroText").Text = T(oui ? "EN COURS" : "ANALYSER");
             C<Grid>("hero").Cursor = oui ? Cursors.Wait : Cursors.Hand;
-            C<TextBlock>("heroSub").Text = oui ? "Patiente…" : heroInfo;
+            C<TextBlock>("heroSub").Text = oui ? T("Patiente…") : T(heroInfo);
         }
 
         async Task Analyser()
         {
             C<StackPanel>("spSante").Children.Clear();
-            await Executer("Analyse", false, new Etape("Analyse", null, "Analyse du PC"), new Etape("Sante", null, "Note de santé"));
-            heroInfo = "Dernière analyse à " + DateTime.Now.ToString("HH:mm");
+            await Executer("Analyse", false, new Etape("Lot", "Analyse;Sante", "Analyse du PC et note de santé"));
+            heroInfo = T("Dernière analyse à ") + DateTime.Now.ToString("HH:mm");
             C<TextBlock>("heroSub").Text = heroInfo;
+        }
+
+        // v1.9.3 : le gros bouton vérifie tout, puis propose les réparations utiles
+        async Task VerifierEtReparer()
+        {
+            C<StackPanel>("spSante").Children.Clear();
+            derniereNote = -1;
+            await Executer("Vérification complète", false, new Etape("Lot", "Analyse;Sante;Protection", "Analyse du PC, note de santé et protection"));
+            heroInfo = T("Dernière analyse à ") + DateTime.Now.ToString("HH:mm");
+            C<TextBlock>("heroSub").Text = heroInfo;
+            bool aReparer = false;
+            if (protNiveau == "warn" || protNiveau == "bad")
+            {
+                aReparer = true;
+                if (Confirmer(T("La protection du PC n'est pas complète.") + "\n\n" + T("La réparer maintenant ?")))
+                    await Executer("Protection", false, new Etape("ProtectionReparer", null, "Réparation de la protection"));
+            }
+            if (derniereNote >= 0 && derniereNote < 80)
+            {
+                aReparer = true;
+                await ToutOptimiser();
+            }
+            if (!aReparer)
+                MessageBox.Show(Win, T("Tout va bien : ton PC est protégé et en bonne santé."), "Optimiseur PC", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         void AnimerEntree(UIElement el, int delaiMs)

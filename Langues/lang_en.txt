@@ -482,3 +482,48 @@
 482	available
 483	Available space on this disk
 484	Free space inside the partitions, plus unallocated space (not used by any partition).
+485	Dangerous files blocked by the antivirus: view, delete or restore them.
+486	Quarantine
+487	View quarantine
+488	Dangerous files blocked and set aside.
+489	Repair protection
+490	Re-enables Microsoft Defender, updates the signatures and restarts monitoring.
+491	Checking protection…
+492	Dangerous files found by monitoring (ClamAV) are set aside here: they can no longer do anything. Those blocked by Microsoft Defender in the last 30 days are also listed (Windows manages them itself).
+493	Dangerous file blocked
+494	The antivirus has quarantined a dangerous file. Open the Optimizer to see it.
+495	Protection turned off
+496	The antivirus is no longer protecting this PC. Open the Optimizer and click “Repair protection”.
+497	PC protected
+498	Searching…
+499	No dangerous files in quarantine.
+500	item(s) blocked
+501	Came from
+502	Open Windows Security
+503	Delete permanently
+504	Permanently delete this dangerous file?
+505	Restore
+506	WARNING: this file has been identified as dangerous.
+507	Only restore it if you are absolutely sure it is a mistake (for example, software you know well).
+508	Restore anyway?
+509	Protection needs updating
+510	Monitoring stopped
+511	Home
+512	Protection
+513	Settings
+514	Advanced tools
+515	Check and fix everything
+516	Show details
+517	Hide details
+518	RUNNING
+519	Please wait…
+520	Last check at 
+521	PC health
+522	Everything is monitored automatically. The big button checks the whole PC and offers to fix what is wrong.
+523	The PC protection is not complete.
+524	Fix it now?
+525	All good: your PC is protected and healthy.
+526	Your PC status and a big button to check everything. Start here.
+527	Technical tools for the curious: disks, drivers, VPN, quarantine, troubleshooting... Everything already works automatically without them.
+528	Checks the whole PC (protection, space, memory, disks...) then offers to fix what is wrong. Nothing is changed without your consent.
+529	Processor, graphics card, temperatures, memory, disks, what takes up space...
