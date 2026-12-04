@@ -476,3 +476,9 @@
 476	ClamAV: installiert, Signaturen müssen heruntergeladen werden (Schaltfläche „ClamAV aktualisieren“).
 477	überwacht USB-Sticks und Downloads ständig.
 478	USB-Sticks werden automatisch von Defender geprüft (ClamAV im Arbeitsspeicher würde diesen PC verlangsamen).
+479	Belegt
+480	Verfügbar
+481	frei
+482	verfügbar
+483	Verfügbarer Speicher auf diesem Laufwerk
+484	Freier Platz in den Partitionen plus nicht zugewiesener Speicher (von keiner Partition genutzt).

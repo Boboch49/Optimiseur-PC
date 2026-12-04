@@ -476,3 +476,9 @@
 476	ClamAV: instalado, firmas pendientes de descargar (botón «Actualizar ClamAV»).
 477	vigila las memorias USB y las descargas de forma permanente.
 478	memorias USB analizadas automáticamente por Defender (ClamAV en memoria ralentizaría este PC).
+479	Usado
+480	Disponible
+481	libres
+482	disponibles
+483	Espacio disponible en este disco
+484	Espacio libre dentro de las particiones, más el espacio no asignado (no usado por ninguna partición).

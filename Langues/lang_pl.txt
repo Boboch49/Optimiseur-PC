@@ -476,3 +476,9 @@
 476	ClamAV: zainstalowany, sygnatury do pobrania (przycisk „Zaktualizuj ClamAV”).
 477	stale monitoruje pendrive'y i pobierane pliki.
 478	pendrive'y skanowane automatycznie przez Defender (ClamAV w pamięci spowolniłby ten komputer).
+479	Zajęte
+480	Dostępne
+481	wolne
+482	dostępne
+483	Dostępne miejsce na tym dysku
+484	Wolne miejsce na partycjach plus nieprzydzielone miejsce (nieużywane przez żadną partycję).

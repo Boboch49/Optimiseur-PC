@@ -849,12 +849,12 @@ switch ($Action) {
             $lettre = ''; if ($p.DriveLetter) { $lettre = [string]$p.DriveLetter + ':' }
             $nom = switch -Regex ([string]$p.Type) { 'System' { 'Démarrage (EFI)' } 'Reserved' { 'Réservée' } 'Recovery' { 'Récupération' } default { 'Données' } }
             if ($p.IsHidden -and $nom -eq 'Données') { $nom = 'Cachée' }
-            $label = ''
-            if ($p.DriveLetter) { $v = Get-Volume -DriveLetter $p.DriveLetter -ErrorAction SilentlyContinue; if ($v) { $label = [string]$v.FileSystemLabel; $nom = 'Données' } }
+            $label = ''; $dispo = ''
+            if ($p.DriveLetter) { $v = Get-Volume -DriveLetter $p.DriveLetter -ErrorAction SilentlyContinue; if ($v) { $label = [string]$v.FileSystemLabel; $nom = 'Données'; if ($v.Size -gt 0) { $dispo = [string][double]$v.SizeRemaining } } }
             if ($lettre -eq 'C:') { $nom = 'Windows' }
             $gap = [double]$p.Offset - $fin
             if ($fin -gt 0 -and $gap -gt 104857600) { D PART $d.Number '' 'Non alloué' '' ([string]$gap) '' ([string]$fin) }
-            D PART $d.Number $lettre $nom (Net $label) ([string][double]$p.Size) $p.PartitionNumber ([string][double]$p.Offset)
+            D PART $d.Number $lettre $nom (Net $label) ([string][double]$p.Size) $p.PartitionNumber ([string][double]$p.Offset) $dispo
             $fin = [double]$p.Offset + [double]$p.Size
         }
         $reste = [double]$d.Size - $fin

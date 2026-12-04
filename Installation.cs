@@ -25,14 +25,14 @@ using System.IO.Compression;
 [assembly: AssemblyCompany("Cédric Boboch")]
 [assembly: AssemblyCopyright("© 2026 Cédric Boboch")]
 [assembly: AssemblyDescription("Installation de l'Optimiseur PC - créé par Cédric Boboch")]
-[assembly: AssemblyVersion("1.9.0.0")]
-[assembly: AssemblyFileVersion("1.9.0.0")]
+[assembly: AssemblyVersion("1.9.1.0")]
+[assembly: AssemblyFileVersion("1.9.1.0")]
 
 namespace InstallationOptimiseur
 {
     public static class Programme
     {
-        public const string Version = "1.9";
+        public const string Version = "1.9.1";
         public const string Nom = "Optimiseur PC";
         public const string CleDesinstall = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\OptimiseurPC";
 

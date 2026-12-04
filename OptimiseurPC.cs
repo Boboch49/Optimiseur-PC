@@ -23,8 +23,8 @@ using System.Windows.Input;
 
 [assembly: AssemblyTitle("Optimiseur PC")]
 [assembly: AssemblyProduct("Optimiseur PC")]
-[assembly: AssemblyVersion("1.9.0.0")]
-[assembly: AssemblyFileVersion("1.9.0.0")]
+[assembly: AssemblyVersion("1.9.1.0")]
+[assembly: AssemblyFileVersion("1.9.1.0")]
 [assembly: AssemblyCompany("Cédric Boboch")]
 [assembly: AssemblyCopyright("© 2026 Cédric Boboch")]
 [assembly: AssemblyDescription("Optimiseur PC - créé par Cédric Boboch")]
@@ -85,7 +85,7 @@ namespace OptimiseurPC
     public class Fenetre
     {
         public Window Win;
-        public const string VersionApp = "1.9";
+        public const string VersionApp = "1.9.1";
         string dossier, moteur, journal;
         bool occupe, pointFait, portable;
         string gpuCible = "", vendorId = "", vendorUrl = "";
@@ -143,10 +143,10 @@ namespace OptimiseurPC
                 await Executer("États", false, new Etape("Filtre", "etat", "Bloqueur de publicités"), new Etape("Surveillance", "etat", "Surveillance"), new Etape("ClamEtat", null, "État de ClamAV"), new Etape("Entretien", "etat", "Entretien automatique"), new Etape("Rapport", "etat", "Rapport"),
                     new Etape("SauvegardeAuto", "etat", "Sauvegarde automatique"), new Etape("VpnEtat", null, "État du VPN"));
                 string edition = EditionDemandee ?? LireReglage("Edition", "public");
-                if (EditionDemandee != null || LireReglage("ConfigAuto", "") != VersionApp)
+                if (EditionDemandee != null || LireReglage("ConfigAuto", "") != "1.9")
                 {
                     await Executer("Configuration automatique", false, new Etape("ConfigAuto", edition, "Réglage automatique de la protection et de l'entretien"));
-                    EcrireReglage("ConfigAuto", VersionApp); EcrireReglage("Edition", edition);
+                    EcrireReglage("ConfigAuto", "1.9"); EcrireReglage("Edition", edition);
                     await Executer("États", false, new Etape("Filtre", "etat", "Bloqueur de publicités"), new Etape("Entretien", "etat", "Entretien automatique"),
                         new Etape("Rapport", "etat", "Rapport"), new Etape("Surveillance", "etat", "Surveillance"), new Etape("ClamEtat", null, "État de ClamAV"));
                     await Analyser();
@@ -1159,7 +1159,7 @@ namespace OptimiseurPC
         class Seg
         {
             public string Disque, Num, Lettre, Type, Nom;
-            public double Taille, Offset;
+            public double Taille, Offset, Dispo = -1;   // Dispo : espace libre à l'intérieur de la partition (-1 = inconnu)
             public bool Libre { get { return Type == "Non alloué"; } }
             public bool Protegee { get { return Type == "Démarrage (EFI)" || Type == "Réservée" || Type == "Récupération" || Type == "Cachée"; } }
             public string Titre { get { return (Lettre != "" ? Lettre + " " : "") + (Libre ? "Espace libre" : Type) + (Nom != "" ? " « " + Nom + " »" : ""); } }
@@ -1205,7 +1205,7 @@ namespace OptimiseurPC
             // PART | disque | lettre | type | nom | taille | numéro | offset
             string num = p[1];
             if (!segsDisques.ContainsKey(num)) return;
-            Seg s = new Seg { Disque = num, Lettre = p[2], Type = p[3], Nom = p[4], Taille = Nb(p[5]), Num = p.Length > 6 ? p[6] : "", Offset = p.Length > 7 ? Nb(p[7]) : 0 };
+            Seg s = new Seg { Disque = num, Lettre = p[2], Type = p[3], Nom = p[4], Taille = Nb(p[5]), Num = p.Length > 6 ? p[6] : "", Offset = p.Length > 7 ? Nb(p[7]) : 0, Dispo = p.Length > 8 && p[8] != "" ? Nb(p[8]) : -1 };
             segsDisques[num].Add(s);
             DessinerBarre(num, null);
             DessinerLegende(num);
@@ -1236,10 +1236,26 @@ namespace OptimiseurPC
                 if (s.Taille <= 0) continue;
                 barre.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(s.Taille, 1), GridUnitType.Star), MinWidth = 6 });
                 bool choisi = segChoisi != null && (apercu == null ? s == segChoisi : (s.Type == "Nouvelle" || (!s.Libre && s.Num == segChoisi.Num && s.Offset == segChoisi.Offset)));
+                bool avecDispo = apercu == null && s.Dispo >= 0 && s.Dispo <= s.Taille;
                 Border b = new Border { Background = Brush(CouleurSeg(s)), BorderBrush = choisi ? Brushes.White : Brush("#1B1B28"), BorderThickness = choisi ? new Thickness(2) : new Thickness(0, 0, 2, 0),
-                                        ToolTip = s.Titre + " — " + Taille(s.Taille) + "\n" + AideSeg(s) };
+                                        ToolTip = s.Titre + " — " + Taille(s.Taille) + (avecDispo ? "\n" + T("Utilisé") + " : " + Taille(s.Taille - s.Dispo) + "  •  " + T("Disponible") + " : " + Taille(s.Dispo) : "") + "\n" + AideSeg(s) };
+                Grid interieur = new Grid();
+                if (avecDispo)
+                {
+                    // partie occupée (couleur pleine) puis partie libre (même couleur, très claire)
+                    interieur.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(s.Taille - s.Dispo, 0.0001), GridUnitType.Star) });
+                    interieur.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(s.Dispo, 0.0001), GridUnitType.Star) });
+                    Border libre = new Border { Background = Brushes.White, Opacity = 0.22 };
+                    Grid.SetColumn(libre, 1);
+                    interieur.Children.Add(libre);
+                }
                 if (s.Taille > taillesDisques[num] * 0.12)
-                    b.Child = new TextBlock { Text = s.Titre + "  " + Taille(s.Taille), Foreground = Brushes.White, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 4, 0), TextTrimming = TextTrimming.CharacterEllipsis };
+                {
+                    TextBlock tx = new TextBlock { Text = s.Titre + "  " + Taille(s.Taille) + (avecDispo ? "  (" + Taille(s.Dispo) + " " + T("libres") + ")" : ""), Foreground = Brushes.White, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 4, 0), TextTrimming = TextTrimming.CharacterEllipsis };
+                    Grid.SetColumnSpan(tx, 2);
+                    interieur.Children.Add(tx);
+                }
+                b.Child = interieur;
                 Seg cible = s;
                 if (apercu == null) b.MouseLeftButtonUp += (o, e) => ChoisirPartition(cible);
                 Grid.SetColumn(b, barre.ColumnDefinitions.Count - 1);
@@ -1255,10 +1271,17 @@ namespace OptimiseurPC
             {
                 StackPanel l = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 16, 2), ToolTip = AideSeg(s), Cursor = Cursors.Hand };
                 l.Children.Add(new Border { Width = 10, Height = 10, CornerRadius = new CornerRadius(2), Background = Brush(CouleurSeg(s)), Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center });
-                l.Children.Add(new TextBlock { Text = s.Titre + " : " + Taille(s.Taille), FontSize = 12, Foreground = Brush("#C8C8D8") });
+                l.Children.Add(new TextBlock { Text = s.Titre + " : " + Taille(s.Taille) + (s.Dispo >= 0 ? " — " + Taille(s.Dispo) + " " + T("disponibles") : ""), FontSize = 12, Foreground = Brush("#C8C8D8") });
                 Seg cible = s;
                 l.MouseLeftButtonUp += (o, e) => ChoisirPartition(cible);
                 lg.Children.Add(l);
+            }
+            double dispoTotal = 0; bool connu = false;
+            foreach (Seg s in segsDisques[num]) { if (s.Dispo >= 0) { dispoTotal += s.Dispo; connu = true; } else if (s.Libre) { dispoTotal += s.Taille; connu = true; } }
+            if (connu)
+            {
+                lg.Children.Add(new TextBlock { Text = T("Espace disponible sur ce disque") + " : " + Taille(dispoTotal), FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = Brush("#2FB574"), Margin = new Thickness(0, 2, 16, 2),
+                    ToolTip = T("Place libre dans les partitions, plus l'espace non alloué (non utilisé par une partition).") });
             }
         }
 
@@ -1289,6 +1312,7 @@ namespace OptimiseurPC
             Border panneau = panneauxDisques[s.Disque];
             StackPanel sp = new StackPanel();
             sp.Children.Add(new TextBlock { Text = s.Titre + " — " + Taille(s.Taille), FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White });
+            if (s.Dispo >= 0) sp.Children.Add(new TextBlock { Text = T("Utilisé") + " : " + Taille(s.Taille - s.Dispo) + "   •   " + T("Disponible") + " : " + Taille(s.Dispo), Foreground = Brush("#2FB574"), Margin = new Thickness(0, 4, 0, 0) });
             panneau.Child = sp;
             panneau.Visibility = Visibility.Visible;
 

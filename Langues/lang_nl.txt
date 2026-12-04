@@ -476,3 +476,9 @@
 476	ClamAV: geïnstalleerd, handtekeningen moeten nog worden gedownload (knop ‘ClamAV bijwerken’).
 477	bewaakt USB-sticks en downloads voortdurend.
 478	USB-sticks automatisch gescand door Defender (ClamAV in het geheugen zou deze pc vertragen).
+479	Gebruikt
+480	Beschikbaar
+481	vrij
+482	beschikbaar
+483	Beschikbare ruimte op deze schijf
+484	Vrije ruimte in de partities, plus niet-toegewezen ruimte (door geen partitie gebruikt).

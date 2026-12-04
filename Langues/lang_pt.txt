@@ -476,3 +476,9 @@
 476	ClamAV: instalado, assinaturas a baixar (botão “Atualizar ClamAV”).
 477	monitora pendrives e downloads permanentemente.
 478	pendrives analisados automaticamente pelo Defender (o ClamAV na memória deixaria este PC lento).
+479	Usado
+480	Disponível
+481	livres
+482	disponíveis
+483	Espaço disponível neste disco
+484	Espaço livre dentro das partições, mais o espaço não alocado (não usado por nenhuma partição).

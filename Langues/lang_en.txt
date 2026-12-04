@@ -476,3 +476,9 @@
 476	ClamAV: installed, signatures need to be downloaded (“Update ClamAV” button).
 477	monitors USB drives and downloads continuously.
 478	USB drives scanned automatically by Defender (ClamAV in memory would slow this PC down).
+479	Used
+480	Available
+481	free
+482	available
+483	Available space on this disk
+484	Free space inside the partitions, plus unallocated space (not used by any partition).

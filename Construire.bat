@@ -12,7 +12,7 @@ if not exist "%FW%\csc.exe" (
   pause & exit /b 1
 )
 set "WPF=/r:"%FW%\WPF\PresentationFramework.dll" /r:"%FW%\WPF\PresentationCore.dll" /r:"%FW%\WPF\WindowsBase.dll" /r:"%FW%\System.Xaml.dll""
-set "VERSION=1.9"
+set "VERSION=1.9.1"
 set "DIST=%~dp0Distribution\OptimiseurPC_v%VERSION%"
 
 echo %time% [0/4]>> "%~dp0Journaux\etapes.txt"

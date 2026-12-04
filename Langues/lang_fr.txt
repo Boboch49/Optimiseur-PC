@@ -476,3 +476,9 @@
 476	ClamAV : installé, signatures à télécharger (bouton « Mettre à jour ClamAV »).
 477	surveille les clés USB et les téléchargements en permanence.
 478	clés USB analysées automatiquement par Defender (ClamAV en mémoire ralentirait ce PC).
+479	Utilisé
+480	Disponible
+481	libres
+482	disponibles
+483	Espace disponible sur ce disque
+484	Place libre dans les partitions, plus l'espace non alloué (non utilisé par une partition).

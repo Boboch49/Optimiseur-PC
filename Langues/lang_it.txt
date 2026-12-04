@@ -476,3 +476,9 @@
 476	ClamAV: installato, firme da scaricare (pulsante «Aggiorna ClamAV»).
 477	sorveglia le chiavette USB e i download in modo continuo.
 478	chiavette USB analizzate automaticamente da Defender (ClamAV in memoria rallenterebbe questo PC).
+479	Usato
+480	Disponibile
+481	liberi
+482	disponibili
+483	Spazio disponibile su questo disco
+484	Spazio libero nelle partizioni, più lo spazio non allocato (non usato da nessuna partizione).
