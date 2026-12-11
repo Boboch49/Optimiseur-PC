@@ -57,7 +57,7 @@
     </Style>
 
     <Style x:Key="Btn" TargetType="Button">
-      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="Foreground" Value="#FFFFFE"/>
       <Setter Property="Background" Value="#4F8CFF"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Padding" Value="18,9"/>
@@ -72,13 +72,14 @@
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.85"/></Trigger>
               <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.7"/></Trigger>
-              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.35"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Background" Value="#2A2A3C"/><Setter Property="Foreground" Value="#7A7A92"/><Setter Property="Cursor" Value="Arrow"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
     <Style x:Key="Btn2" TargetType="Button" BasedOn="{StaticResource Btn}">
+      <Setter Property="Foreground" Value="White"/>
       <Setter Property="Background" Value="#33334A"/>
     </Style>
     <Style x:Key="BtnGo" TargetType="Button" BasedOn="{StaticResource Btn}">
@@ -95,7 +96,7 @@
             <Grid Background="Transparent">
               <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
               <Border x:Name="track" Width="42" Height="22" CornerRadius="11" Background="#44445A" VerticalAlignment="Top" Margin="0,2,0,0">
-                <Ellipse x:Name="knob" Width="16" Height="16" Fill="White" HorizontalAlignment="Left" Margin="3,0"/>
+                <Ellipse x:Name="knob" Width="16" Height="16" Fill="#FFFFFE" HorizontalAlignment="Left" Margin="3,0"/>
               </Border>
               <ContentPresenter Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center"/>
             </Grid>
@@ -161,7 +162,7 @@
         <StackPanel DockPanel.Dock="Top" Margin="24,26,20,24">
           <StackPanel Orientation="Horizontal">
             <Border Width="34" Height="34" CornerRadius="9" Background="#4F8CFF">
-              <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="#FFFFFE" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
               <TextBlock Text="Optimiseur PC" FontSize="17" FontWeight="Bold" Foreground="White"/>
@@ -210,7 +211,7 @@
       <Grid.RowDefinitions>
         <RowDefinition Height="*"/>
         <RowDefinition Height="Auto"/>
-        <RowDefinition Height="170"/>
+        <RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
 
       <!-- TABLEAU DE BORD -->
@@ -260,9 +261,9 @@
                   </Ellipse.Fill>
                 </Ellipse>
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                  <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="30" Foreground="White" HorizontalAlignment="Center"/>
-                  <TextBlock x:Name="heroText" Text="ANALYSER" FontSize="27" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" Margin="0,8,0,0"/>
-                  <TextBlock x:Name="heroSub" Text="Tout vérifier et réparer" FontSize="12.5" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,4,0,0" MaxWidth="170" TextWrapping="Wrap"/>
+                  <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="30" Foreground="#FFFFFE" HorizontalAlignment="Center"/>
+                  <TextBlock x:Name="heroText" Text="ANALYSER" FontSize="27" FontWeight="Bold" Foreground="#FFFFFE" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                  <TextBlock x:Name="heroSub" Text="Tout vérifier et réparer" FontSize="12.5" FontWeight="SemiBold" Foreground="#FFFFFE" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,4,0,0" MaxWidth="170" TextWrapping="Wrap"/>
                 </StackPanel>
               </Grid>
           </Grid>
@@ -773,6 +774,14 @@
         <StackPanel>
           <TextBlock Text="Disques et partitions" Style="{StaticResource H1}"/>
           <TextBlock Style="{StaticResource Desc}" Text="Passer à un disque plus rapide ou plus grand sans réinstaller Windows : on copie tout l'ancien disque sur le nouveau (clonage), puis on agrandit C: pour utiliser toute la place."/>
+          <TextBlock Style="{StaticResource Desc}" Margin="0,-8,0,16" Foreground="#C8C8D8" Text="Astuce : clic droit sur un disque ou une partition pour l'ouvrir, vérifier son état, la réparer, la formater ou voir la santé du disque."/>
+          <Border x:Name="bdTachesDisque" Visibility="Collapsed" Background="#1E2433" CornerRadius="10" Padding="16,12" Margin="0,0,0,14" BorderBrush="#4F8CFF" BorderThickness="1">
+            <StackPanel>
+              <TextBlock Text="Opérations en cours" FontSize="15" FontWeight="SemiBold" Foreground="White"/>
+              <TextBlock Text="Tu peux continuer à utiliser l'Optimiseur et le PC. Ne débranche pas le disque concerné." FontSize="12" Foreground="#C8C8D8" Margin="0,2,0,6" TextWrapping="Wrap"/>
+              <StackPanel x:Name="spTachesDisque"/>
+            </StackPanel>
+          </Border>
           <Border Background="#3A1F24" CornerRadius="10" Padding="16,12" Margin="0,0,0,14" BorderBrush="#FF5A5A" BorderThickness="4,0,0,0">
             <StackPanel Orientation="Horizontal">
               <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7BA;" FontSize="26" Foreground="#FF7A7A" VerticalAlignment="Top" Margin="0,2,14,0"/>
@@ -927,6 +936,7 @@
                   <Button x:Name="btnGameOn" Style="{StaticResource BtnGo}" Margin="0,0,10,10" Content="Activer le mode Jeu" ToolTip="Plan d&#x27;alimentation au maximum, services de fond en pause, Mode Jeu de Windows activé."/>
                   <Button x:Name="btnGameOff" Style="{StaticResource Btn2}" Margin="0,0,10,10" Content="Désactiver" ToolTip="Remet les services et le plan d&#x27;alimentation exactement comme avant."/>
                 </WrapPanel>
+                <CheckBox x:Name="chkJeuAuto" IsChecked="True" Margin="0,2,0,0" Content="Activer tout seul quand un jeu se lance (Steam, Epic, GOG, EA, Ubisoft, Riot, Battle.net, Xbox), et couper quand il se ferme" ToolTip="L'Optimiseur regarde toutes les 20 secondes si un jeu tourne. Rien n'est envoyé sur Internet."/>
               </StackPanel>
             </Grid>
           </Border>
@@ -982,7 +992,17 @@
       <!-- RÉGLAGES -->
       <ScrollViewer x:Name="pageSettings" Padding="32,26,18,10" Visibility="Collapsed">
         <StackPanel>
-          <TextBlock Text="Réglages durables" Style="{StaticResource H1}"/>
+          <TextBlock Text="Réglages" Style="{StaticResource H1}"/>
+          <Border Style="{StaticResource CardB}" Margin="0,8,0,14">
+            <StackPanel>
+              <TextBlock Text="Apparence" Style="{StaticResource H2}"/>
+              <WrapPanel Margin="0,8,0,0">
+                <RadioButton x:Name="rbThemeSombre" GroupName="theme" Content="Sombre" Margin="0,0,24,0" Foreground="#C8C8D8"/>
+                <RadioButton x:Name="rbThemeClair" GroupName="theme" Content="Clair" Margin="0,0,24,0" Foreground="#C8C8D8"/>
+                <RadioButton x:Name="rbThemeAuto" GroupName="theme" Content="Comme Windows" Foreground="#C8C8D8"/>
+              </WrapPanel>
+            </StackPanel>
+          </Border>
           <TextBlock Style="{StaticResource Desc}" Text="Réglages du registre qui empêchent le disque de se remplir à nouveau. Chaque clé est sauvegardée avant d'être modifiée."/>
           <Border Style="{StaticResource CardB}">
             <StackPanel>
@@ -1016,13 +1036,14 @@
       <!-- BARRE D'ÉTAT -->
       <Border Grid.Row="1" Background="#1B1B27" Padding="20,10">
         <DockPanel>
+          <Button x:Name="btnJournal" DockPanel.Dock="Right" Style="{StaticResource Btn2}" Padding="10,4" FontSize="12" Margin="12,0,0,0" Content="Détails techniques" ToolTip="Afficher ou masquer le journal détaillé de ce que fait l'Optimiseur."/>
           <ProgressBar x:Name="pbBusy" DockPanel.Dock="Right" Width="220" VerticalAlignment="Center"/>
           <TextBlock x:Name="txtStatus" Text="Prêt." VerticalAlignment="Center" Foreground="#C8C8D8"/>
         </DockPanel>
       </Border>
 
       <!-- JOURNAL -->
-      <TextBox x:Name="txtLog" Grid.Row="2" IsReadOnly="True" Background="#0E0E15" Foreground="#A8D8B0" BorderThickness="0"
+      <TextBox x:Name="txtLog" Grid.Row="2" Height="170" Visibility="Collapsed" IsReadOnly="True" Background="#0E0E15" Foreground="#A8D8B0" BorderThickness="0"
                FontFamily="Consolas" FontSize="12.5" Padding="16,10" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
     </Grid>
   </Grid>

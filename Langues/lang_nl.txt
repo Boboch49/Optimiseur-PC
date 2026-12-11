@@ -527,3 +527,74 @@
 527	Technische hulpmiddelen voor nieuwsgierigen: schijven, stuurprogramma's, VPN, quarantaine, probleemoplossing... Alles werkt al automatisch zonder deze.
 528	Controleert de hele pc (beveiliging, ruimte, geheugen, schijven...) en stelt daarna voor om problemen te herstellen. Er wordt niets gewijzigd zonder je toestemming.
 529	Processor, videokaart, temperaturen, geheugen, schijven, wat ruimte inneemt...
+530	Schijfgezondheid
+531	Hier een partitie maken…
+532	Openen in Verkenner
+533	Vergroten of verkleinen…
+534	Status controleren (wijzigt niets)
+535	Fouten herstellen
+536	Formatteren
+537	NTFS (Windows, interne schijven)
+538	exFAT (usb-sticks, Mac, consoles)
+539	FAT32 (oude apparaten, max. 32 GB)
+540	Partitie verwijderen
+541	Even geduld, er loopt al een bewerking.
+542	Tip: klik met de rechtermuisknop op een schijf of partitie om die te openen, te controleren, te herstellen, te formatteren of de schijfgezondheid te bekijken.
+543	Toegankelijk maken (stationsletter geven)
+544	Hele schijf wissen en voorbereiden
+545	Oppervlaktetest (alleen lezen, wijzigt niets)
+546	Slechte sectoren herstellen (bestanden blijven bewaard)
+547	GPT + NTFS (recente pc's, aanbevolen)
+548	GPT + exFAT (usb-sticks, Mac, consoles)
+549	MBR + NTFS (oudere pc's)
+550	MBR + exFAT (tv's, decoders, autoradio's, consoles)
+551	MBR + FAT32 (zeer oude apparaten, max. 32 GB)
+552	Volledig met nullen overschrijven (defecte schijf redden)
+553	Volledig met nullen overschrijven (zinloos op een SSD)
+554	Converteren naar GPT
+555	Converteren naar MBR
+556	Converteren naar GPT (schijf moet leeg zijn)
+557	Converteren naar MBR (schijf moet leeg zijn)
+558	Windows-schijf
+559	Bewerkingen bezig
+560	Je kunt de Optimizer en de pc blijven gebruiken. Koppel de betreffende schijf niet los.
+561	Er loopt een schijfbewerking. De Optimizer afsluiten stopt deze (de schijf kan half gewist of hersteld blijven).
+562	Toch afsluiten?
+563	Starten…
+564	Deze bewerking stoppen?
+565	Een halverwege gestopte wisbewerking laat de schijf half gewist: je moet hem opnieuw starten.
+566	Bewerking voltooid
+567	Duur
+568	gestopt.
+569	Oppervlaktetest van schijf
+570	Herstel van slechte sectoren van schijf
+571	Herstel van slechte sectoren van
+572	Volledig nullen van schijf
+573	Er loopt al een bewerking op deze schijf: wacht tot die klaar is.
+574	Technische details
+575	Technische details verbergen
+576	Weergave
+577	Donker
+578	Licht
+579	Zoals Windows
+580	De Optimizer moet opnieuw starten om de weergave te wijzigen. Nu opnieuw starten?
+581	Wat is er nieuw?
+582	De Optimizer is zojuist bijgewerkt naar versie
+583	Aan de slag!
+584	Spel gedetecteerd
+585	Spelmodus aan
+586	alle kracht van de pc voor je spel.
+587	Spelmodus uit
+588	Het spel is gesloten: alles is weer normaal.
+589	Automatisch inschakelen wanneer een spel start (Steam, Epic, GOG, EA, Ubisoft, Riot, Battle.net, Xbox) en uitschakelen wanneer het sluit
+590	Optimiseur PC bijgewerkt
+591	Hij start vanzelf opnieuw.
+592	Onderhoud van de week
+593	vrijgemaakt
+594	pc al schoon
+595	geen bedreiging
+596	bedreiging(en) geblokkeerd
+597	schijven in goede staat
+598	een schijf in de gaten houden!
+599	software en antivirus up-to-date
+600	Instellingen

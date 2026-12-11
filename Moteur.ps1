@@ -17,7 +17,7 @@ $H = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'
 # La sortie est lue par l'interface dans la page de codes OEM (850) : —, ✔, ✖, ▸, œ, … y deviendraient « ? »
 function Oem([string]$t) {
     if (-not $t) { return $t }
-    return $t.Replace([string][char]0x2014, '-').Replace([string][char]0x2013, '-').Replace([string][char]0x2714, 'OK').Replace([string][char]0x2716, 'X').Replace([string][char]0x25B8, '>').Replace([string][char]0x0153, 'oe').Replace([string][char]0x2026, '...')
+    return $t.Replace([string][char]0x2014, '-').Replace([string][char]0x2013, '-').Replace([string][char]0x2714, 'OK').Replace([string][char]0x2716, 'X').Replace([string][char]0x25B8, '>').Replace([string][char]0x0153, 'oe').Replace([string][char]0x2026, '...').Replace([string][char]0x2022, [string][char]0x00B7)
 }
 function Log([string]$t) { [Console]::Out.WriteLine((Oem $t)) }
 function D { [Console]::Out.WriteLine((Oem ('##' + ($args -join '|')))) }
@@ -204,21 +204,29 @@ function Maj-DepuisServeur($dossierOutils) {
             $actifs = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($cible + '\', [StringComparison]::OrdinalIgnoreCase) })
             if ($actifs.Count -gt 0 -and $d.id -eq 'rustdesk') { Log '    RustDesk est en cours d''utilisation : mise à jour reportée.'; continue }
             # clamd (surveillance) se relance par sa tâche, pas tel quel (il lui faut sa configuration)
-            $relancerSurv = [bool]($actifs | Where-Object { $_.Name -like 'clam*' -or $_.Name -eq 'freshclam' })
-            if ($relancerSurv) { Stop-ScheduledTask -TaskName 'Optimiseur PC - Surveillance' -ErrorAction SilentlyContinue }
+            # (le chemin d'un processus SYSTÈME n'est pas toujours lisible : pour ClamAV on se fie aussi au nom)
+            $relancerSurv = [bool]($actifs | Where-Object { $_.Name -like 'clam*' -or $_.Name -eq 'freshclam' }) -or ($d.id -eq 'clamav' -and [bool](Get-Process clamd, clamdscan, freshclam -ErrorAction SilentlyContinue))
+            if ($relancerSurv) { Arreter-Clam }
             $relancer = @($actifs | Where-Object { $_.Name -notlike 'clam*' -and $_.Name -ne 'freshclam' } | ForEach-Object { $_.Path } | Select-Object -Unique)
-            if ($actifs.Count -gt 0) { $actifs | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2 }
+            # taskkill /F : Stop-Process est refusé sur un processus lancé sous le compte SYSTÈME
+            if ($actifs.Count -gt 0) { foreach ($x in $actifs) { & taskkill.exe /F /T /PID $x.Id 2>&1 | Out-Null }; Start-Sleep 2 }
             [IO.Compression.ZipFile]::ExtractToDirectory($tmp, $neuf)
             # Renommer est tout-ou-rien : si un fichier est encore ouvert, l'ancienne version reste intacte
             try { Rename-Item $cible (Split-Path $ancien -Leaf) -ErrorAction Stop } catch { Remove-Item $neuf -Recurse -Force -ErrorAction SilentlyContinue; throw }
             try { Rename-Item $neuf (Split-Path $cible -Leaf) -ErrorAction Stop } catch { Rename-Item $ancien (Split-Path $cible -Leaf) -ErrorAction SilentlyContinue; throw }
+            # Signatures ClamAV (« database », ~300 Mo) : reprises de l'ancienne version au lieu d'être retéléchargées
+            foreach ($db in @(Get-ChildItem $ancien -Recurse -Directory -Filter 'database' -ErrorAction SilentlyContinue)) {
+                $rel = $db.FullName.Substring($ancien.Length).TrimStart('\')
+                $dst = Join-Path $cible $rel
+                if (-not (Test-Path $dst) -and (Test-Path (Split-Path $dst))) { Move-Item $db.FullName $dst -ErrorAction SilentlyContinue }
+            }
             Remove-Item $ancien -Recurse -Force -ErrorAction SilentlyContinue
             foreach ($r in $relancer) { if (Test-Path $r) { Start-Process -FilePath $r -WindowStyle Minimized -ErrorAction SilentlyContinue } }
             $inf = $infos | Where-Object { $_.id -eq $d.id } | Select-Object -First 1
             if ($inf) { $local = @($local | Where-Object { $_.id -ne $d.id }) + $inf }
             $n++; Log '    à jour.'
         } catch { Log "    échec ($($_.Exception.Message)) : ancienne version conservée." }
-        finally { Remove-Item $tmp -Force -ErrorAction SilentlyContinue; if ($relancerSurv) { Start-ScheduledTask -TaskName 'Optimiseur PC - Surveillance' -ErrorAction SilentlyContinue; $relancerSurv = $false } }
+        finally { Remove-Item $tmp -Force -ErrorAction SilentlyContinue; if ($relancerSurv) { Relancer-Surveillance; $relancerSurv = $false } }
     }
     if ($n) { [IO.File]::WriteAllText($fMan, (ConvertTo-Json @($local) -Depth 4), (New-Object Text.UTF8Encoding($false))) }
     Log "Boîte à outils : $n outil(s) mis à jour depuis le serveur de mises à jour."
@@ -301,6 +309,39 @@ function KS-Activer([string[]]$serveurs) {
     return $true
 }
 
+# ClamAV tourne sous le compte SYSTÈME (tâche Surveillance) : pour libérer ses fichiers, on met la tâche en pause puis taskkill /F
+function Arreter-Clam {
+    Disable-ScheduledTask -TaskName 'Optimiseur PC - Surveillance' -ErrorAction SilentlyContinue | Out-Null
+    Stop-ScheduledTask -TaskName 'Optimiseur PC - Surveillance' -ErrorAction SilentlyContinue
+    for ($i = 0; $i -lt 15; $i++) {
+        $p = @(Get-Process clamd, clamdscan, clamscan, freshclam -ErrorAction SilentlyContinue)
+        if (-not $p) { return }
+        foreach ($x in $p) { & taskkill.exe /F /T /PID $x.Id 2>&1 | Out-Null }
+        Start-Sleep 1
+    }
+}
+function Relancer-Surveillance {
+    Enable-ScheduledTask -TaskName 'Optimiseur PC - Surveillance' -ErrorAction SilentlyContinue | Out-Null
+    Start-ScheduledTask -TaskName 'Optimiseur PC - Surveillance' -ErrorAction SilentlyContinue
+}
+
+# Garde-fou commun : jamais le disque de Windows pour les opérations qui effacent
+function Disque-Windows([int]$n) {
+    $sd = (Get-Partition -DriveLetter ($env:SystemDrive.TrimEnd(':')) -ErrorAction SilentlyContinue).DiskNumber
+    $d = Get-Disk -Number $n -ErrorAction SilentlyContinue
+    return (-not $d) -or $d.IsBoot -or $d.IsSystem -or $n -eq $sd
+}
+function Disque-Inquietant([int]$n) {
+    $d = Get-Disk -Number $n -ErrorAction SilentlyContinue
+    $pd = Get-PhysicalDisk -ErrorAction SilentlyContinue | Where-Object { $_.DeviceId -eq [string]$n } | Select-Object -First 1
+    $rc = $null; if ($pd) { $rc = $pd | Get-StorageReliabilityCounter -ErrorAction SilentlyContinue }
+    return ($d -and [string]$d.HealthStatus -ne 'Healthy') -or ($rc -and ($rc.ReadErrorsUncorrected -gt 0 -or $rc.Wear -ge 90))
+}
+function Fenetre-Longue([string]$titre, [string]$code) {
+    # Opération longue : exécutée ici, sa progression est affichée dans la page Disques de l'Optimiseur (##DISKPROG)
+    & ([scriptblock]::Create($code))
+}
+
 # v1.9.3 : plusieurs actions dans un seul PowerShell (démarrage beaucoup plus rapide)
 # -Action Lot -Arg "Action1;Action2:argument;..."
 if ($Action -eq 'Lot') {
@@ -343,7 +384,11 @@ switch ($Action) {
     D STAT startup $n
 
     $cs = Get-CimInstance Win32_ComputerSystem
-    D STAT machine (Net "$($cs.Manufacturer) $($cs.Model)")
+    # « HP HP Z2… » : la marque n'est pas répétée si le modèle la contient déjà
+    $marque = ([string]$cs.Manufacturer).Trim(); $modele = ([string]$cs.Model).Trim()
+    if ($marque -match 'To Be Filled|System manufacturer|Default') { $marque = '' }
+    $nomPc = if ($marque -and $modele -notmatch ('^' + [regex]::Escape($marque.Split(' ')[0]))) { "$marque $modele" } else { $modele }
+    D STAT machine (Net $nomPc)
     if (Est-Portable) { D STAT portable 1 } else { D STAT portable 0 }
 
     $amd = Get-CimInstance Win32_VideoController | Where-Object { $_.Name -match 'AMD|Radeon' } | Select-Object -First 1
@@ -765,7 +810,7 @@ switch ($Action) {
             if ($data -match '^\s*"?([^"]+?\.exe)"?\s*(.*)$') {
                 if ($Matches[2]) { Start-Process -FilePath $Matches[1] -ArgumentList $Matches[2] -Wait } else { Start-Process -FilePath $Matches[1] -Wait }
             }
-            else { Start-Process cmd.exe -ArgumentList "/c $data" -Wait }
+            else { Start-Process cmd.exe -ArgumentList "/c $data" -WindowStyle Hidden -Wait }
             Log 'Désinstalleur terminé.'
         }
         'proxy' {
@@ -948,6 +993,317 @@ switch ($Action) {
     $l = if ($p.DriveLetter) { "$($p.DriveLetter):" } else { "partition $pn" }
     try { Remove-Partition -DiskNumber $dn -PartitionNumber $pn -Confirm:$false -ErrorAction Stop; Log "$l supprimée : sa place est maintenant libre (non allouée)." }
     catch { Log "Échec : $($_.Exception.Message)" }
+}
+
+# ------------------------------------------------- MENU CLIC DROIT : vérifier, réparer, formater, santé (v1.9.3)
+'PartVerifier' {
+    $a = ([string]$Arg).Split('|'); $dn = [int]$a[0]; $pn = [int]$a[1]
+    $p = Get-Partition -DiskNumber $dn -PartitionNumber $pn -ErrorAction SilentlyContinue
+    if (-not $p) { D DISKMSG bad 'Vérification' 'Partition introuvable.'; break }
+    $l = if ($p.DriveLetter) { "$($p.DriveLetter):" } else { "partition $pn" }
+    $v = $p | Get-Volume -ErrorAction SilentlyContinue
+    if (-not $v -or -not $v.FileSystem) { D DISKMSG warn "Vérification de $l" 'Cette partition n''est pas formatée : il n''y a rien à vérifier.'; break }
+    Log "Vérification de $l en lecture seule (rien n'est modifié)..."
+    $res = ''
+    try { $res = [string](Repair-Volume -ObjectId $v.ObjectId -Scan -ErrorAction Stop) }
+    catch {
+        if ($p.DriveLetter) { & chkdsk.exe "$($p.DriveLetter):" 2>&1 | Out-Null; $res = if ($LASTEXITCODE -eq 0) { 'NoErrorsFound' } else { 'ErreursChkdsk' } }
+        else { $res = 'Impossible' }
+    }
+    $disque = Get-Disk -Number $dn -ErrorAction SilentlyContinue
+    $sante = if ($disque -and [string]$disque.HealthStatus -ne 'Healthy') { "\n\nAttention : le disque lui-même signale un problème ($($disque.HealthStatus)). Sauvegarde tes fichiers rapidement." } else { '' }
+    switch ($res) {
+        'NoErrorsFound' { D DISKMSG $(if ($sante) { 'warn' } else { 'ok' }) "Vérification de $l" ("Aucune erreur trouvée : le système de fichiers ($($v.FileSystem)) est en bon état." + $sante) }
+        'Impossible' { D DISKMSG warn "Vérification de $l" 'Windows ne sait pas vérifier cette partition (pas de lettre de lecteur).' }
+        default { D DISKMSG warn "Vérification de $l" ("Des erreurs ont été trouvées sur $l.\n\nClic droit sur la partition > « Réparer les erreurs » pour les corriger." + $sante) }
+    }
+    Log "Vérification de $l terminée ($res)."
+}
+
+'PartReparer' {
+    $a = ([string]$Arg).Split('|'); $dn = [int]$a[0]; $pn = [int]$a[1]
+    $p = Get-Partition -DiskNumber $dn -PartitionNumber $pn -ErrorAction SilentlyContinue
+    if (-not $p) { D DISKMSG bad 'Réparation' 'Partition introuvable.'; break }
+    $l = if ($p.DriveLetter) { "$($p.DriveLetter):" } else { "partition $pn" }
+    $v = $p | Get-Volume -ErrorAction SilentlyContinue
+    if (-not $v -or -not $v.FileSystem) { D DISKMSG warn "Réparation de $l" 'Cette partition n''est pas formatée : il n''y a rien à réparer.'; break }
+    if ($p.DriveLetter -and ("$($p.DriveLetter):" -eq $env:SystemDrive)) {
+        # Partition de Windows : la réparation ne peut se faire qu'au redémarrage
+        & fsutil.exe dirty set $env:SystemDrive 2>&1 | Out-Null
+        Log "Réparation de $l programmée au prochain redémarrage."
+        D DISKMSG ok "Réparation de $l" "La réparation de $l se fera au prochain redémarrage du PC.\n\nPendant quelques minutes, un écran noir affichera un pourcentage : ne pas éteindre le PC."
+        break
+    }
+    Log "Réparation de $l (la partition est indisponible quelques instants)..."
+    $res = ''
+    try {
+        $res = [string](Repair-Volume -ObjectId $v.ObjectId -Scan -ErrorAction Stop)
+        if ($res -ne 'NoErrorsFound') { $res = [string](Repair-Volume -ObjectId $v.ObjectId -OfflineScanAndFix -ErrorAction Stop); if (-not $res) { $res = 'Repare' } }
+    } catch {
+        if ($p.DriveLetter) { & chkdsk.exe "$($p.DriveLetter):" /f /x 2>&1 | ForEach-Object { } ; $res = if ($LASTEXITCODE -le 1) { 'Repare' } else { 'Echec' } }
+        else { $res = 'Echec' }
+    }
+    switch ($res) {
+        'NoErrorsFound' { D DISKMSG ok "Réparation de $l" 'Aucune erreur : rien à réparer.' }
+        'Echec' { D DISKMSG bad "Réparation de $l" "La réparation de $l n'a pas pu se faire. Si des fichiers y sont ouverts, ferme-les puis réessaie." }
+        default { D DISKMSG ok "Réparation de $l" "Réparation de $l terminée." }
+    }
+    Log "Réparation de $l terminée ($res)."
+}
+
+'PartFormater' {
+    $a = ([string]$Arg).Split('|'); $dn = [int]$a[0]; $pn = [int]$a[1]; $fs = $a[2]; $nom = $a[3]
+    if ($fs -notin 'NTFS', 'exFAT', 'FAT32') { $fs = 'NTFS' }
+    if (-not $nom) { $nom = 'Données' }
+    $p = Get-Partition -DiskNumber $dn -PartitionNumber $pn -ErrorAction SilentlyContinue
+    if (-not $p) { D DISKMSG bad 'Formatage' 'Partition introuvable.'; break }
+    if (($p.DriveLetter -and "$($p.DriveLetter):" -eq $env:SystemDrive) -or $p.IsBoot -or $p.IsSystem -or [string]$p.Type -match 'System|Reserved|Recovery') {
+        D DISKMSG bad 'Formatage refusé' 'Sécurité : on ne formate jamais Windows ni ses partitions cachées.'; break
+    }
+    if ($fs -eq 'FAT32' -and [double]$p.Size -gt 32GB) { D DISKMSG warn 'Formatage' 'Windows ne sait pas formater en FAT32 une partition de plus de 32 Go. Choisis exFAT (compatible clés USB, Mac, consoles récentes).'; break }
+    $l = if ($p.DriveLetter) { "$($p.DriveLetter):" } else { "partition $pn" }
+    Log "Formatage de $l en $fs (« $nom »)..."
+    try {
+        # Partition cachée ou d'un autre système (Linux, enregistreur TV...) : on la rend visible et on corrige son type MBR
+        if ($p.IsHidden) { Set-Partition -DiskNumber $dn -PartitionNumber $pn -IsHidden $false -ErrorAction SilentlyContinue }
+        if ((Get-Disk -Number $dn).PartitionStyle -eq 'MBR') { Set-Partition -DiskNumber $dn -PartitionNumber $pn -MbrType $(if ($fs -eq 'FAT32') { 12 } else { 7 }) -ErrorAction SilentlyContinue }
+        $p = Get-Partition -DiskNumber $dn -PartitionNumber $pn
+        Format-Volume -Partition $p -FileSystem $fs -NewFileSystemLabel $nom -Confirm:$false -Force -ErrorAction Stop | Out-Null
+        $p = Get-Partition -DiskNumber $dn -PartitionNumber $pn
+        if (-not $p.DriveLetter) { Add-PartitionAccessPath -DiskNumber $dn -PartitionNumber $pn -AssignDriveLetter -ErrorAction SilentlyContinue; $p = Get-Partition -DiskNumber $dn -PartitionNumber $pn }
+        $l2 = if ($p.DriveLetter) { "$($p.DriveLetter):" } else { $l }
+        Log "Terminé : $l2 « $nom » est formatée en $fs et vide."
+        D DISKMSG ok 'Formatage terminé' "$l2 « $nom » est formatée en $fs et prête à l'emploi."
+    } catch { Log "Échec : $($_.Exception.Message)"; D DISKMSG bad 'Formatage' ("Le formatage a échoué : " + (Net $_.Exception.Message)) }
+}
+
+'PartAcces' {
+    # Rendre accessible une partition cachée ou sans lettre (disque externe, ancien PC...)
+    $a = ([string]$Arg).Split('|'); $dn = [int]$a[0]; $pn = [int]$a[1]
+    $p = Get-Partition -DiskNumber $dn -PartitionNumber $pn -ErrorAction SilentlyContinue
+    if (-not $p) { D DISKMSG bad 'Rendre accessible' 'Partition introuvable.'; break }
+    if ($p.IsBoot -or $p.IsSystem -or [string]$p.Type -match 'System|Reserved|Recovery') { D DISKMSG bad 'Rendre accessible' 'Sécurité : les partitions cachées de Windows restent cachées.'; break }
+    $d = Get-Disk -Number $dn
+    if ($d.IsOffline) { Set-Disk -Number $dn -IsOffline $false -ErrorAction SilentlyContinue }
+    if ($d.IsReadOnly) { Set-Disk -Number $dn -IsReadOnly $false -ErrorAction SilentlyContinue }
+    if ($p.IsHidden) { try { Set-Partition -DiskNumber $dn -PartitionNumber $pn -IsHidden $false -ErrorAction Stop } catch { Log "Impossible d'enlever l'attribut « caché » : $($_.Exception.Message)" } }
+    try { Set-Partition -DiskNumber $dn -PartitionNumber $pn -NoDefaultDriveLetter $false -ErrorAction SilentlyContinue } catch { }
+    $p = Get-Partition -DiskNumber $dn -PartitionNumber $pn
+    if (-not $p.DriveLetter) {
+        try { Add-PartitionAccessPath -DiskNumber $dn -PartitionNumber $pn -AssignDriveLetter -ErrorAction Stop } catch { Log "Attribution d'une lettre impossible : $($_.Exception.Message)" }
+        Start-Sleep 2; $p = Get-Partition -DiskNumber $dn -PartitionNumber $pn
+    }
+    $v = $p | Get-Volume -ErrorAction SilentlyContinue
+    $fs = if ($v) { [string]$v.FileSystem } else { '' }
+    $typeMbr = if ($p.MbrType) { ' (type ' + ('0x{0:X2}' -f [int]$p.MbrType) + ')' } else { '' }
+    if ($p.DriveLetter -and $fs -in 'NTFS', 'exFAT', 'FAT32', 'FAT', 'ReFS') {
+        Log "Partition accessible en $($p.DriveLetter): ($fs)."
+        D DISKMSG ok 'Partition accessible' "La partition est maintenant visible en $($p.DriveLetter): dans l'Explorateur ($fs)."
+    } elseif ($p.DriveLetter) {
+        Log "Lettre $($p.DriveLetter): donnée mais format non reconnu par Windows$typeMbr."
+        D DISKMSG warn 'Format non reconnu' "La partition a reçu la lettre $($p.DriveLetter):, mais Windows ne reconnaît pas son format$typeMbr.\n\nElle vient sûrement d'un autre appareil : Linux, Mac, enregistreur TV, décodeur, console, caméra...\n\nPour l'utiliser sous Windows : clic droit > Formater (cela EFFACE son contenu). Si tu veux garder les fichiers, branche d'abord le disque sur l'appareil d'origine pour les récupérer."
+    } else {
+        D DISKMSG warn 'Rendre accessible' "Windows n'a pas pu donner de lettre à cette partition$typeMbr : son format n'est pas reconnu.\n\nPour l'utiliser sous Windows : clic droit > Formater, ou clic droit sur le titre du disque > Effacer tout le disque (cela EFFACE son contenu)."
+    }
+}
+
+'DisqueEffacer' {
+    # Efface tout un disque (jamais celui de Windows) et crée une seule partition prête à l'emploi
+    $a = ([string]$Arg).Split('|'); $dn = [int]$a[0]; $fs = $a[1]; $nom = $a[2]; $style = if ($a.Count -gt 3 -and $a[3] -eq 'MBR') { 'MBR' } else { 'GPT' }
+    if ($fs -notin 'NTFS', 'exFAT', 'FAT32') { $fs = 'NTFS' }
+    if (-not $nom) { $nom = 'Données' }
+    $d = Get-Disk -Number $dn -ErrorAction SilentlyContinue
+    if (-not $d) { D DISKMSG bad 'Effacer le disque' 'Disque introuvable.'; break }
+    if ($fs -eq 'FAT32' -and [double]$d.Size -gt 32GB) { D DISKMSG warn 'Effacer le disque' 'Windows ne sait pas formater en FAT32 au-delà de 32 Go. Choisis exFAT.'; break }
+    if ($style -eq 'MBR' -and [double]$d.Size -gt 2TB) { D DISKMSG warn 'Effacer le disque' 'Le mode MBR ne gère que 2 To : sur ce disque, choisis GPT.'; break }
+    $sysDisk = (Get-Partition -DriveLetter ($env:SystemDrive.TrimEnd(':')) -ErrorAction SilentlyContinue).DiskNumber
+    if ($d.IsBoot -or $d.IsSystem -or $dn -eq $sysDisk) { D DISKMSG bad 'Effacement refusé' 'Sécurité : on n''efface jamais le disque de Windows.'; break }
+    Log "Effacement complet du disque $dn ($(Net $d.FriendlyName))..."
+    try {
+        if ($d.IsOffline) { Set-Disk -Number $dn -IsOffline $false -ErrorAction Stop }
+        if ($d.IsReadOnly) { Set-Disk -Number $dn -IsReadOnly $false -ErrorAction Stop }
+        if ($d.PartitionStyle -ne 'RAW') { Clear-Disk -Number $dn -RemoveData -RemoveOEM -Confirm:$false -ErrorAction Stop }
+        Start-Sleep 2
+        Initialize-Disk -Number $dn -PartitionStyle $style -ErrorAction Stop
+        Start-Sleep 2
+        if ($style -eq 'MBR') { $np = New-Partition -DiskNumber $dn -UseMaximumSize -AssignDriveLetter -MbrType $(if ($fs -eq 'FAT32') { 'FAT32' } else { 'IFS' }) -ErrorAction Stop }
+        else { $np = New-Partition -DiskNumber $dn -UseMaximumSize -AssignDriveLetter -ErrorAction Stop }
+        Start-Sleep 2
+        Format-Volume -Partition $np -FileSystem $fs -NewFileSystemLabel $nom -Confirm:$false -Force -ErrorAction Stop | Out-Null
+        $np = Get-Partition -DiskNumber $dn -PartitionNumber $np.PartitionNumber
+        Log "Terminé : le disque $dn est vide ($style), une seule partition $($np.DriveLetter): « $nom » en $fs."
+        D DISKMSG ok 'Disque prêt' "Le disque $dn est effacé et prêt ($style) : une seule partition $($np.DriveLetter): « $nom » ($fs), visible dans l'Explorateur."
+    } catch { Log "Échec : $($_.Exception.Message)"; D DISKMSG bad 'Effacer le disque' ("L'effacement a échoué : " + (Net $_.Exception.Message)) }
+}
+
+'DisqueSurface' {
+    # Test de surface en LECTURE SEULE : lit tout le disque bloc par bloc (comme MiniTool / Hard Disk Sentinel)
+    $dn = [int]$Arg
+    $d = Get-Disk -Number $dn -ErrorAction SilentlyContinue
+    if (-not $d) { D DISKMSG bad 'Test de surface' 'Disque introuvable.'; break }
+    $rapport = Join-Path $env:ProgramData "OptimiseurPC\surface_disque$dn.txt"
+    $code = @'
+Add-Type -TypeDefinition @"
+using System; using System.Runtime.InteropServices; using Microsoft.Win32.SafeHandles;
+public static class OpcBrut {
+  [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+  public static extern SafeFileHandle CreateFile(string n, uint a, uint s, IntPtr sa, uint c, uint f, IntPtr t);
+}
+"@
+$taille = [double]__TAILLE__
+Write-Host "Test de surface du disque __DN__ : __NOM__" -ForegroundColor Cyan
+Write-Host ("Taille : {0:N0} Go. Lecture seule : aucun fichier n'est modifié." -f ($taille / 1GB))
+Write-Host "Tu peux continuer à utiliser le PC. Ne débranche pas le disque pendant le test." -ForegroundColor Yellow
+Write-Host ''
+$h = [OpcBrut]::CreateFile('\\.\PhysicalDrive__DN__', 0x80000000, 3, [IntPtr]::Zero, 3, 0, [IntPtr]::Zero)
+if ($h.IsInvalid) { Write-Host 'Impossible d''ouvrir le disque.' -ForegroundColor Red; return }
+$fs = New-Object IO.FileStream($h, [IO.FileAccess]::Read, 1, $false)
+$bloc = 1MB; $buf = New-Object byte[] $bloc; $sect = New-Object byte[] 4096
+$pos = [double]0; $mauvais = 0; $lents = 0; $debut = Get-Date; $dernier = -1; $liste = New-Object Collections.Generic.List[string]
+$sw = New-Object Diagnostics.Stopwatch
+while ($pos -lt $taille) {
+    $n = [int][math]::Min($bloc, $taille - $pos)
+    $n = $n - ($n % 4096); if ($n -le 0) { break }
+    $sw.Restart()
+    try { $fs.Position = $pos; [void]$fs.Read($buf, 0, $n) }
+    catch {
+        # bloc illisible : on le relit secteur par secteur pour compter les secteurs abîmés
+        for ($o = 0; $o -lt $n; $o += 4096) {
+            try { $fs.Position = $pos + $o; [void]$fs.Read($sect, 0, 4096) } catch { $mauvais++; if ($liste.Count -lt 200) { $liste.Add(('{0:N0} Mo' -f (($pos + $o) / 1MB))) } }
+        }
+    }
+    if ($sw.ElapsedMilliseconds -gt 1500) { $lents++ }
+    $pos += $n
+    $pc = [int](100 * $pos / $taille)
+    if ($pc -ne $dernier) {
+        $dernier = $pc
+        $ecoule = ((Get-Date) - $debut).TotalSeconds
+        $vit = if ($ecoule -gt 0) { $pos / 1MB / $ecoule } else { 0 }
+        $reste = if ($vit -gt 0) { [TimeSpan]::FromSeconds(($taille - $pos) / 1MB / $vit) } else { [TimeSpan]::Zero }
+        D DISKPROG __DN__ $pc ("{0:N0} Mo/s  -  secteurs illisibles : {1}  -  zones lentes : {2}  -  reste environ {3:hh\:mm}" -f $vit, $mauvais, $lents, $reste)
+    }
+}
+$fs.Close()
+$duree = (Get-Date) - $debut
+$vitM = $taille / 1MB / [math]::Max(1, $duree.TotalSeconds)
+Write-Host ''; Write-Host ''
+$res = @("Test de surface du disque __DN__ (__NOM__) le $(Get-Date -Format 'dd/MM/yyyy HH:mm')", ("Durée : {0:hh\:mm\:ss}   Vitesse moyenne : {1:N0} Mo/s" -f $duree, $vitM), "Secteurs illisibles : $mauvais", "Zones lentes (plus de 1,5 s pour 1 Mo) : $lents")
+if ($mauvais -gt 0) { $res += 'Emplacements (premiers) : ' + ($liste -join ', ') }
+$res | Set-Content '__RAPPORT__' -Encoding UTF8
+if ($mauvais -eq 0 -and $lents -eq 0) { Write-Host 'RÉSULTAT : surface en parfait état.' -ForegroundColor Green }
+elseif ($mauvais -eq 0) { Write-Host "RÉSULTAT : aucun secteur illisible, mais $lents zone(s) lente(s) : le disque fatigue. Surveille sa santé." -ForegroundColor Yellow }
+else {
+    Write-Host "RÉSULTAT : $mauvais secteur(s) illisible(s)." -ForegroundColor Red
+    Write-Host '1) Copie TOUT DE SUITE tes fichiers importants ailleurs.' -ForegroundColor Red
+    Write-Host '2) Ensuite : clic droit sur le disque > « Réparer les secteurs défectueux », ou « Remise à zéro complète » s''il ne contient plus rien d''utile.'
+    Write-Host '3) Si le nombre augmente d''un test à l''autre, le disque est en fin de vie : remplace-le.'
+}
+$conseil = if ($mauvais -gt 0) { "\n\n1) Copie TOUT DE SUITE tes fichiers importants ailleurs.\n2) Ensuite : clic droit sur le disque > « Réparer les secteurs défectueux », ou « Remise à zéro complète » s'il ne contient plus rien d'utile.\n3) Si le nombre augmente d'un test à l'autre, le disque est en fin de vie : remplace-le." } elseif ($lents -gt 0) { "\n\nAucun secteur illisible, mais des zones lentes : le disque fatigue, surveille sa santé." } else { "\n\nSurface en parfait état." }
+D DISKMSG $(if ($mauvais -gt 0) { 'bad' } elseif ($lents -gt 0) { 'warn' } else { 'ok' }) 'Test de surface terminé' (($res -join '\n') + $conseil)
+'@
+    $code = $code.Replace('__DN__', [string]$dn).Replace('__TAILLE__', [string][double]$d.Size).Replace('__NOM__', (Net $d.FriendlyName).Replace("'", ' ')).Replace('__RAPPORT__', $rapport)
+    D DISKPROG $dn 0 'Démarrage du test de surface...'
+    Fenetre-Longue "Test de surface" $code
+}
+
+'DisqueSecteurs' {
+    # Répare les secteurs défectueux en gardant les fichiers (chkdsk /r sur chaque partition du disque)
+    $a = ([string]$Arg).Split('|'); $dn = [int]$a[0]; $seule = if ($a.Count -gt 1) { $a[1] } else { '' }
+    $parts = @(Get-Partition -DiskNumber $dn -ErrorAction SilentlyContinue | Where-Object { $_.DriveLetter -and (-not $seule -or [string]$_.PartitionNumber -eq $seule) })
+    $sys = $env:SystemDrive.TrimEnd(':')
+    $lettres = @($parts | Where-Object { [string]$_.DriveLetter -ne $sys } | ForEach-Object { [string]$_.DriveLetter })
+    $avecC = @($parts | Where-Object { [string]$_.DriveLetter -eq $sys }).Count -gt 0
+    if ($avecC) { & fsutil.exe dirty set $env:SystemDrive 2>&1 | Out-Null; Log "Réparation de $env:SystemDrive programmée au prochain redémarrage." }
+    if (-not $lettres) {
+        if ($avecC) { D DISKMSG ok 'Réparation' "La partition de Windows ($env:SystemDrive) sera vérifiée et réparée au prochain redémarrage du PC (écran noir avec pourcentage, ne pas éteindre)." }
+        else { D DISKMSG warn 'Réparation' 'Aucune partition avec une lettre sur ce disque : rends-la d''abord accessible (clic droit sur la partition).' }
+        break
+    }
+    if (Disque-Inquietant $dn) { Log 'ATTENTION : la santé de ce disque est mauvaise ; la réparation le fait travailler et peut accélérer sa panne.' }
+    $bilan = @(); $i = 0
+    foreach ($l in $lettres) {
+        $i++
+        D DISKPROG $dn -1 "Réparation de ${l}: ($i/$($lettres.Count)) : lecture de chaque secteur, les fichiers sont conservés..."
+        Log "=== Réparation de ${l}: ==="
+        & chkdsk.exe "${l}:" /r /x 2>&1 | ForEach-Object { $t = ([string]$_).Trim(); if ($t -and $t -notmatch '\d+\s*%|pourcent|percent') { Log $t } }
+        if ($LASTEXITCODE -le 1) { $bilan += "${l}: réparé (secteurs abîmés mis de côté, fichiers conservés)." } else { $bilan += "${l}: des erreurs n'ont pas pu être corrigées : sauvegarde tes fichiers et pense à remplacer le disque." }
+    }
+    if ($avecC) { $bilan += "$env:SystemDrive sera réparé au prochain redémarrage du PC." }
+    D DISKMSG $(if ($bilan -match 'pas pu') { 'warn' } else { 'ok' }) 'Réparation des secteurs terminée' ($bilan -join '\n')
+}
+
+'DisqueZero' {
+    # « Formatage bas niveau » des outils de réparation : écrit des zéros sur TOUT le disque (le disque remplace lui-même ses secteurs abîmés)
+    $a = ([string]$Arg).Split('|'); $dn = [int]$a[0]; $style = if ($a[1] -eq 'MBR') { 'mbr' } else { 'gpt' }; $fs = if ($a[2] -eq 'exFAT') { 'exfat' } else { 'ntfs' }
+    if (Disque-Windows $dn) { D DISKMSG bad 'Remise à zéro refusée' 'Sécurité : on n''efface jamais le disque de Windows.'; break }
+    $d = Get-Disk -Number $dn
+    $pd = Get-PhysicalDisk -ErrorAction SilentlyContinue | Where-Object { $_.DeviceId -eq [string]$dn } | Select-Object -First 1
+    if ($pd -and [string]$pd.MediaType -eq 'SSD') { D DISKMSG warn 'Remise à zéro' 'Ce disque est un SSD : écrire des zéros partout l''userait pour rien (il gère seul ses cellules abîmées).\n\nUtilise plutôt « Effacer tout le disque et le préparer » : c''est rapide et Windows prévient le SSD que tout est libre.'; break }
+    if ($style -eq 'mbr' -and [double]$d.Size -gt 2TB) { D DISKMSG warn 'Remise à zéro' 'Le mode MBR ne gère que 2 To : choisis GPT pour ce disque.'; break }
+    $script = Join-Path $env:TEMP "OptimiseurPC_zero_$dn.txt"
+    "select disk $dn`r`nonline disk noerr`r`nattributes disk clear readonly noerr`r`nclean all`r`nconvert $style`r`ncreate partition primary`r`nformat fs=$fs label=Donnees quick`r`nassign`r`n" | Set-Content $script -Encoding ASCII
+    $heures = [math]::Max(1, [math]::Round([double]$d.Size / 1GB / 360))
+    D DISKPROG $dn -1 "Écriture de zéros sur tout le disque (environ $heures h sur un disque interne, plus en USB). Ne débranche pas le disque."
+    Log "Remise à zéro complète du disque $dn ($(Net $d.FriendlyName))..."
+    $debut = Get-Date
+    & diskpart.exe /s $script 2>&1 | ForEach-Object { $t = ([string]$_).Trim(); if ($t) { Log $t } }
+    $code = $LASTEXITCODE
+    Remove-Item $script -Force -ErrorAction SilentlyContinue
+    $duree = '{0:hh\:mm}' -f ((Get-Date) - $debut)
+    if ($code -eq 0) { D DISKMSG ok 'Remise à zéro terminée' "Le disque $dn a été entièrement remis à zéro en $duree. Il est vide et prêt ($fs, $style).\n\nConseil : relance « Santé du disque » puis « Test de surface » pour vérifier que les secteurs abîmés ont été remplacés." }
+    else { D DISKMSG bad 'Remise à zéro' "La remise à zéro du disque $dn s'est arrêtée (code $code) après $duree. Le disque a peut-être des secteurs trop abîmés : regarde « Santé du disque »." }
+}
+
+'DisqueStyle' {
+    # Conversion GPT <-> MBR d'un disque VIDE (Windows ne sait pas le faire sans effacer)
+    $a = ([string]$Arg).Split('|'); $dn = [int]$a[0]; $style = if ($a[1] -eq 'MBR') { 'MBR' } else { 'GPT' }
+    if (Disque-Windows $dn) { D DISKMSG bad 'Conversion refusée' 'Sécurité : le disque de Windows ne se convertit pas ici.'; break }
+    $d = Get-Disk -Number $dn
+    $utiles = @(Get-Partition -DiskNumber $dn -ErrorAction SilentlyContinue | Where-Object { [string]$_.Type -notmatch 'Reserved' })
+    if ($utiles.Count -gt 0) { D DISKMSG warn 'Conversion' "Le disque contient encore $($utiles.Count) partition(s). Pour le convertir en $style sans programme payant, il doit être vide : utilise « Effacer tout le disque et le préparer » en choisissant $style."; break }
+    if ($style -eq 'MBR' -and [double]$d.Size -gt 2TB) { D DISKMSG warn 'Conversion' 'Le mode MBR ne gère que 2 To : ce disque doit rester en GPT.'; break }
+    try {
+        if ($d.PartitionStyle -ne 'RAW') { Clear-Disk -Number $dn -RemoveOEM -RemoveData -Confirm:$false -ErrorAction Stop; Start-Sleep 2 }
+        Initialize-Disk -Number $dn -PartitionStyle $style -ErrorAction Stop
+        D DISKMSG ok 'Conversion' "Le disque $dn est maintenant en $style. Clic droit sur son espace libre > « Créer une partition ici »."
+    } catch { D DISKMSG bad 'Conversion' ("La conversion a échoué : " + (Net $_.Exception.Message)) }
+}
+
+'MiseANiveau' {
+    # Après une mise à jour : on remet à jour, en silence, tout ce que l'ancienne version avait installé
+    # (copie du moteur des tâches, surveillance, entretien, filtre, mode Jeu...). Ne change aucun choix de l'utilisateur.
+    Log "Application des correctifs de la nouvelle version..."
+    $null = Copier-Moteur
+    function Etape-Interne($a, $g) { $h = @{ Action = $a; Dossier = $Dossier }; if ($g) { $h.Arg = $g }; try { & $PSCommandPath @h } catch { Log ("Correctif $a : " + $_.Exception.Message) } }
+    if (Get-ScheduledTask -TaskName 'Optimiseur PC - Surveillance' -ErrorAction SilentlyContinue) { Etape-Interne 'Surveillance' 'on' }
+    if (Get-ScheduledTask -TaskName 'Optimiseur PC - Entretien' -ErrorAction SilentlyContinue) { Etape-Interne 'Entretien' 'on' }
+    Etape-Interne 'Filtre' 'etat'
+    Etape-Interne 'ModeJeuEtat' ''
+    # Nettoyage des fichiers temporaires laissés par les anciennes versions
+    Get-ChildItem $env:TEMP -Filter 'OptimiseurPC_*' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-1) -and $_.Name -notmatch 'erreur' } | Remove-Item -Force -Recurse -ErrorAction SilentlyContinue
+    Log 'Correctifs appliqués.'
+}
+
+'DisqueSante' {
+    $dn = [int]$Arg
+    $d = Get-Disk -Number $dn -ErrorAction SilentlyContinue
+    $pd = Get-PhysicalDisk -ErrorAction SilentlyContinue | Where-Object { $_.DeviceId -eq [string]$dn } | Select-Object -First 1
+    if (-not $d) { D DISKMSG bad 'Santé du disque' 'Disque introuvable.'; break }
+    $rc = $null; if ($pd) { $rc = $pd | Get-StorageReliabilityCounter -ErrorAction SilentlyContinue }
+    $l = @()
+    $etat = [string]$d.HealthStatus
+    $l += "État général : " + $(if ($etat -eq 'Healthy') { 'bon' } elseif ($etat -eq 'Warning') { 'à surveiller' } elseif ($etat -eq 'Unhealthy') { 'MAUVAIS' } else { $etat })
+    if ($rc) {
+        if ($rc.Temperature) { $l += "Température : $($rc.Temperature) °C" + $(if ($rc.TemperatureMax) { " (maximum supporté : $($rc.TemperatureMax) °C)" } else { '' }) }
+        if ($rc.Wear -ne $null) { $l += "Usure : $($rc.Wear) %" + $(if ($rc.Wear -ge 90) { '  -> presque usé, prévoir son remplacement' } else { '' }) }
+        if ($rc.PowerOnHours) { $l += "Temps d'utilisation : $($rc.PowerOnHours) heures (environ $([math]::Round($rc.PowerOnHours / 24)) jours)" }
+        if ($rc.StartStopCycleCount) { $l += "Allumages : $($rc.StartStopCycleCount)" }
+        $l += "Erreurs de lecture non corrigées : $([int]$rc.ReadErrorsUncorrected)" + $(if ($rc.ReadErrorsUncorrected -gt 0) { '  -> SAUVEGARDE TES FICHIERS' } else { '' })
+        $l += "Erreurs d'écriture non corrigées : $([int]$rc.WriteErrorsUncorrected)"
+    } else { $l += "Ce disque ne donne pas plus de détails à Windows (clé USB ou boîtier externe)." }
+    $niv = if ($etat -ne 'Healthy' -or ($rc -and ($rc.ReadErrorsUncorrected -gt 0 -or $rc.Wear -ge 90))) { 'warn' } else { 'ok' }
+    D DISKMSG $niv "Santé du disque $dn — $(Net $d.FriendlyName)" ($l -join '\n')
+    Log "Santé du disque $dn : $etat."
 }
 
 'AgrandirC' {
@@ -1804,7 +2160,9 @@ public static class DisqueBrut {
             if (-not $plusS) { D MAJ ajour $vS; break }
             $tmpS = Join-Path $Dossier 'OptimiseurPC.nouveau'
             Invoke-WebRequest -Uri ($UrlServeur + $app.fichier) -OutFile $tmpS -UseBasicParsing -Headers $hS -TimeoutSec 300
-            if ((Get-FileHash $tmpS -Algorithm SHA256).Hash.ToLower() -eq ([string]$app.sha256).ToLower()) { D MAJ prete $vS $tmpS; break }
+            # explication de la mise à jour (champ « notes » de l'index signé) : une ligne par correctif, séparées par \n
+            $notes = ((([string]$app.notes) -replace '\|', ' ') -split '\r?\n' | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() }) -join '\n'
+            if ((Get-FileHash $tmpS -Algorithm SHA256).Hash.ToLower() -eq ([string]$app.sha256).ToLower()) { D MAJ prete $vS $tmpS $notes; break }
             Remove-Item $tmpS -Force -ErrorAction SilentlyContinue
         }
     } catch { }
@@ -1897,7 +2255,7 @@ public static class DisqueBrut {
 }
 
 'VpnActiver' {
-    # Arg = "code pays[;ks][;auto]". Chiffrement AES-256-GCM uniquement ; essaie les meilleurs serveurs du pays.
+    # Arg = "code pays[;ks][;auto]". Chiffrement 256 bits uniquement (AES-256-GCM, sinon AES-256-CBC) ; essaie les meilleurs serveurs du pays.
     $pa = ([string]$Arg).Split(';'); $code = $pa[0].Trim().ToUpper(); $coupure = $pa -contains 'ks'; $auto = $pa -contains 'auto'
     $dos = Join-Path $env:ProgramData 'OptimiseurPC'
     $cache = Join-Path $dos 'vpngate.csv'; $etat = Join-Path $dos 'vpn.etat'; $echecs = Join-Path $dos 'vpn_echecs.txt'
@@ -1920,12 +2278,23 @@ public static class DisqueBrut {
     if ($coupure) { try { $null = KS-Activer @($liste | ForEach-Object { $_.IP }) } catch { Log "Coupure de sécurité non installée : $($_.Exception.Message)"; $coupure = $false } }
     $conf = Join-Path $dos 'vpn.ovpn'; $journal = Join-Path $dos 'vpn.log'
     $ok = $false; $chiffre = ''
+    # Sans DCO, OpenVPN a besoin d'une carte TAP : on la crée si elle manque (tapctl est fourni avec OpenVPN)
+    $tap = [bool](Get-NetAdapter -IncludeHidden -ErrorAction SilentlyContinue | Where-Object { $_.InterfaceDescription -match 'TAP-Windows' })
+    if (-not $tap) {
+        $tapctl = Join-Path $env:ProgramFiles 'OpenVPN\bin\tapctl.exe'
+        if (Test-Path $tapctl) { & $tapctl create --hwid root\tap0901 --name 'OptimiseurPC VPN' 2>&1 | Out-Null; Start-Sleep 2 }
+        $tap = [bool](Get-NetAdapter -IncludeHidden -ErrorAction SilentlyContinue | Where-Object { $_.InterfaceDescription -match 'TAP-Windows' })
+        if ($tap) { Log 'Carte réseau VPN (TAP) créée.' } else { Log 'Pas de carte TAP disponible : connexion avec le pilote DCO d''OpenVPN.' }
+    }
     foreach ($sv in $liste) {
         Log "Connexion à $($sv.HostName) ($($sv.CountryLong))..."
         $txt = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($sv.OpenVPN_ConfigData_Base64))
-        # Chiffrement fort uniquement (AES-256-GCM) + pas de fuite DNS + reconnexion automatique
-        $txt = ($txt -split "`r?`n" | Where-Object { $_ -notmatch '^\s*(cipher|data-ciphers|data-ciphers-fallback|ncp-ciphers|tls-cipher|block-outside-dns|ping|ping-restart|connect-retry-max)\b' }) -join "`r`n"
-        $txt += "`r`ndata-ciphers AES-256-GCM`r`ntls-cipher DEFAULT:@SECLEVEL=0`r`nblock-outside-dns`r`nping 10`r`nping-restart 60`r`nconnect-retry-max 2`r`n"
+        # Chiffrement 256 bits uniquement : AES-256-GCM si le serveur sait le négocier, sinon AES-256-CBC
+        # (les serveurs VPN Gate / SoftEther anciens ne connaissent pas le GCM). Aucun chiffrement 128 bits accepté.
+        # disable-dco : le pilote accéléré DCO d'OpenVPN 2.6+ échoue en TCP avec VPN Gate (« dco connect error »).
+        # + pas de fuite DNS + reconnexion automatique
+        $txt = ($txt -split "`r?`n" | Where-Object { $_ -notmatch '^\s*(cipher|data-ciphers|data-ciphers-fallback|ncp-ciphers|tls-cipher|block-outside-dns|ping|ping-restart|connect-retry-max|disable-dco)\b' }) -join "`r`n"
+        $txt += $(if ($tap) { "`r`ndisable-dco" } else { '' }) + "`r`ndata-ciphers AES-256-GCM:AES-256-CBC`r`ndata-ciphers-fallback AES-256-CBC`r`ntls-cipher DEFAULT:@SECLEVEL=0`r`nblock-outside-dns`r`nping 10`r`nping-restart 60`r`nconnect-retry-max 2`r`n"
         [IO.File]::WriteAllText($conf, $txt, (New-Object Text.UTF8Encoding($false)))
         Remove-Item $journal -Force -ErrorAction SilentlyContinue
         $pr = Start-Process -FilePath $ovpnExe -ArgumentList "--config `"$conf`" --log `"$journal`"" -WindowStyle Hidden -PassThru
@@ -1933,11 +2302,11 @@ public static class DisqueBrut {
             Start-Sleep 1
             $j = if (Test-Path $journal) { Get-Content $journal -Raw -ErrorAction SilentlyContinue } else { '' }
             if ($j -match 'Initialization Sequence Completed') { $ok = $true; break }
-            if ($pr.HasExited -or $j -match 'AUTH_FAILED|TLS Error|Exiting due to fatal error|Connection refused|failed to negotiate|no shared cipher|OPTIONS ERROR') { break }
+            if ($pr.HasExited -or $j -match 'AUTH_FAILED|TLS Error|Exiting due to fatal error|Connection refused|failed to negotiate|no shared cipher|OPTIONS ERROR|dco connect error|Connection timed out|SIGUSR1') { break }
         }
         if ($ok) {
-            $m = [regex]::Match($j, "Data Channel: cipher '([^']+)'")
-            $chiffre = if ($m.Success) { $m.Groups[1].Value } else { 'AES-256-GCM' }
+            $m = [regex]::Match($j, "(?i)Data Channel:.*?cipher '([^']+)'")
+            $chiffre = if ($m.Success) { $m.Groups[1].Value } else { 'AES-256' }
             if ($chiffre -and $chiffre -notmatch '256') { $ok = $false; Log "  chiffrement $chiffre trop faible, serveur ignoré" }
             else { break }
         }
@@ -2277,6 +2646,7 @@ foreach ($e in @(Get-CimInstance Win32_Process -Filter "Name='explorer.exe'")) {
 
 'EntretienAuto' {
     Log "Entretien automatique du $(Get-Date -Format 'dd/MM/yyyy HH:mm')"
+    $debutEntretien = Get-Date; $libreDebut = Libre
     # winget n'est pas dans le PATH du compte système : on le cherche
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
         $wg = Get-ChildItem "$env:ProgramFiles\WindowsApps\Microsoft.DesktopAppInstaller_*_x64__8wekyb3d8bbwe\winget.exe" -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1
@@ -2298,6 +2668,15 @@ foreach ($e in @(Get-CimInstance Win32_Process -Filter "Name='explorer.exe'")) {
     try { Start-MpScan -ScanType QuickScan -ErrorAction Stop; Log 'Analyse antivirus rapide terminée.' } catch { Log "Analyse antivirus : $($_.Exception.Message)" }
     Clear-DnsClientCache
     if (Test-Path $FlagRapport) { & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script:MoteurChemin -Action Sante -Dossier $Dossier | Where-Object { $_ -notlike '##*' } | ForEach-Object { Log $_ } }
+    # Résumé de la semaine, lu par l'Optimiseur (bulle près de l'horloge à la prochaine ouverture de session)
+    try {
+        $gagne = [math]::Max(0, (Libre) - $libreDebut)
+        $menaces = @(Get-MpThreatDetection -ErrorAction SilentlyContinue | Where-Object { $_.InitialDetectionTime -gt $debutEntretien.AddDays(-7) }).Count
+        $mauvais = @(Get-PhysicalDisk -ErrorAction SilentlyContinue | Where-Object { $_.HealthStatus -ne 'Healthy' }).Count
+        $r = Join-Path $env:ProgramData 'OptimiseurPC\resume_entretien.txt'
+        New-Item -ItemType Directory -Force -Path (Split-Path $r) | Out-Null
+        ('{0}|{1}|{2}|{3}' -f (Get-Date -Format 'yyyyMMddHHmm'), [string][double]$gagne, $menaces, $mauvais) | Set-Content $r -Encoding ASCII
+    } catch { }
     Log 'Entretien terminé.'
 }
 
@@ -2599,14 +2978,14 @@ while ($true) {
         $param = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -RestartCount 99 -RestartInterval (New-TimeSpan -Minutes 1) -Priority 7
         Register-ScheduledTask -TaskName $nomTache -Action $act -Trigger (New-ScheduledTaskTrigger -AtStartup) -Principal $princ -Settings $param -Description 'Optimiseur PC (Cédric Boboch) : clés USB, téléchargements, santé des disques, VPN et sauvegarde' -Force | Out-Null
         Stop-ScheduledTask -TaskName $nomTache -ErrorAction SilentlyContinue
-        Get-Process clamd -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        foreach ($x in @(Get-Process clamd -ErrorAction SilentlyContinue)) { & taskkill.exe /F /T /PID $x.Id 2>&1 | Out-Null }
         Start-ScheduledTask -TaskName $nomTache
         Log 'Surveillance permanente active : clés USB et disques externes, nouveaux fichiers, santé des disques, VPN, sauvegarde automatique.'
         D SURV on
     } elseif ($Arg -eq 'off') {
         Stop-ScheduledTask -TaskName $nomTache -ErrorAction SilentlyContinue
         Unregister-ScheduledTask -TaskName $nomTache -Confirm:$false -ErrorAction SilentlyContinue
-        Get-Process clamd -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        foreach ($x in @(Get-Process clamd -ErrorAction SilentlyContinue)) { & taskkill.exe /F /T /PID $x.Id 2>&1 | Out-Null }
         Log 'Surveillance permanente arrêtée.'
         D SURV off
     } else {

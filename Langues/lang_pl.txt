@@ -527,3 +527,74 @@
 527	Narzędzia techniczne dla ciekawskich: dyski, sterowniki, VPN, kwarantanna, rozwiązywanie problemów... Wszystko działa już automatycznie bez nich.
 528	Sprawdza cały komputer (ochrona, miejsce, pamięć, dyski...), a potem proponuje naprawę tego, co nie działa. Nic nie jest zmieniane bez Twojej zgody.
 529	Procesor, karta graficzna, temperatury, pamięć, dyski, co zajmuje miejsce...
+530	Stan dysku
+531	Utwórz tutaj partycję…
+532	Otwórz w Eksploratorze
+533	Powiększ lub zmniejsz…
+534	Sprawdź stan (nic nie zmienia)
+535	Napraw błędy
+536	Formatuj
+537	NTFS (Windows, dyski wewnętrzne)
+538	exFAT (pendrive'y, Mac, konsole)
+539	FAT32 (stare urządzenia, maks. 32 GB)
+540	Usuń partycję
+541	Proszę czekać, operacja jest już w toku.
+542	Wskazówka: kliknij prawym przyciskiem dysk lub partycję, aby ją otworzyć, sprawdzić, naprawić, sformatować lub zobaczyć stan dysku.
+543	Udostępnij (przypisz literę dysku)
+544	Wyczyść cały dysk i przygotuj go
+545	Test powierzchni (tylko odczyt, nic nie zmienia)
+546	Napraw uszkodzone sektory (zachowuje pliki)
+547	GPT + NTFS (nowe komputery, zalecane)
+548	GPT + exFAT (pendrive'y, Mac, konsole)
+549	MBR + NTFS (starsze komputery)
+550	MBR + exFAT (telewizory, dekodery, radia samochodowe, konsole)
+551	MBR + FAT32 (bardzo stare urządzenia, maks. 32 GB)
+552	Pełne zerowanie (ratowanie uszkodzonego dysku)
+553	Pełne zerowanie (bezcelowe na SSD)
+554	Konwertuj na GPT
+555	Konwertuj na MBR
+556	Konwertuj na GPT (dysk musi być pusty)
+557	Konwertuj na MBR (dysk musi być pusty)
+558	dysk Windows
+559	Operacje w toku
+560	Możesz dalej korzystać z Optymalizatora i komputera. Nie odłączaj tego dysku.
+561	Trwa operacja na dysku. Zamknięcie Optymalizatora ją przerwie (dysk może zostać w połowie wyczyszczony lub naprawiony).
+562	Zamknąć mimo to?
+563	Uruchamianie…
+564	Przerwać tę operację?
+565	Przerwane czyszczenie zostawia dysk w połowie wyczyszczony: trzeba będzie je powtórzyć.
+566	Operacja zakończona
+567	Czas
+568	przerwano.
+569	Test powierzchni dysku
+570	Naprawa sektorów dysku
+571	Naprawa sektorów
+572	Pełne zerowanie dysku
+573	Na tym dysku trwa już operacja: poczekaj, aż się zakończy.
+574	Szczegóły techniczne
+575	Ukryj szczegóły techniczne
+576	Wygląd
+577	Ciemny
+578	Jasny
+579	Jak w Windows
+580	Optymalizator musi się uruchomić ponownie, aby zmienić wygląd. Uruchomić ponownie teraz?
+581	Co nowego?
+582	Optymalizator został właśnie zaktualizowany do wersji
+583	Zaczynamy!
+584	Wykryto grę
+585	Tryb gry włączony
+586	cała moc komputera dla Twojej gry.
+587	Tryb gry wyłączony
+588	Gra została zamknięta: wszystko wróciło do normy.
+589	Włączaj sam, gdy uruchamia się gra (Steam, Epic, GOG, EA, Ubisoft, Riot, Battle.net, Xbox), i wyłączaj po jej zamknięciu
+590	Optimiseur PC zaktualizowany
+591	Uruchomi się ponownie sam.
+592	Konserwacja tygodnia
+593	zwolniono
+594	komputer już czysty
+595	brak zagrożeń
+596	zablokowane zagrożenia
+597	dyski w dobrym stanie
+598	dysk do obserwacji!
+599	programy i antywirus aktualne
+600	Ustawienia

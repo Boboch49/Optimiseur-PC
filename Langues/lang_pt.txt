@@ -527,3 +527,74 @@
 527	Ferramentas técnicas para curiosos: discos, controladores, VPN, quarentena, resolução de problemas... Tudo já funciona automaticamente sem elas.
 528	Verifica todo o PC (proteção, espaço, memória, discos...) e depois propõe reparar o que não está bem. Nada é alterado sem o seu consentimento.
 529	Processador, placa gráfica, temperaturas, memória, discos, o que ocupa espaço...
+530	Saúde do disco
+531	Criar uma partição aqui…
+532	Abrir no Explorador
+533	Aumentar ou reduzir…
+534	Verificar o estado (não altera nada)
+535	Reparar erros
+536	Formatar
+537	NTFS (Windows, discos internos)
+538	exFAT (pens USB, Mac, consolas)
+539	FAT32 (aparelhos antigos, máx. 32 GB)
+540	Eliminar a partição
+541	Aguarde, já há uma operação em curso.
+542	Dica: clique com o botão direito num disco ou partição para a abrir, verificar o estado, reparar, formatar ou ver a saúde do disco.
+543	Tornar acessível (atribuir uma letra)
+544	Apagar todo o disco e prepará-lo
+545	Teste de superfície (só leitura, não altera nada)
+546	Reparar setores defeituosos (mantém os ficheiros)
+547	GPT + NTFS (PC recentes, recomendado)
+548	GPT + exFAT (pens USB, Mac, consolas)
+549	MBR + NTFS (PC antigos)
+550	MBR + exFAT (TV, boxes, autorrádios, consolas)
+551	MBR + FAT32 (aparelhos muito antigos, máx. 32 GB)
+552	Reposição a zero completa (recuperar um disco avariado)
+553	Reposição a zero completa (inútil num SSD)
+554	Converter para GPT
+555	Converter para MBR
+556	Converter para GPT (o disco tem de estar vazio)
+557	Converter para MBR (o disco tem de estar vazio)
+558	disco do Windows
+559	Operações em curso
+560	Pode continuar a usar o Otimizador e o PC. Não desligue o disco em causa.
+561	Há uma operação de disco em curso. Sair do Otimizador interrompe-a (o disco pode ficar meio apagado ou reparado).
+562	Sair mesmo assim?
+563	A iniciar…
+564	Parar esta operação?
+565	Um apagamento interrompido deixa o disco meio apagado: terá de o voltar a lançar.
+566	Operação concluída
+567	Duração
+568	parada.
+569	Teste de superfície do disco
+570	Reparação de setores do disco
+571	Reparação de setores de
+572	Reposição a zero completa do disco
+573	Já há uma operação em curso neste disco: aguarde que termine.
+574	Detalhes técnicos
+575	Ocultar os detalhes técnicos
+576	Aparência
+577	Escuro
+578	Claro
+579	Como o Windows
+580	O Otimizador tem de reiniciar para mudar de aparência. Reiniciar agora?
+581	O que há de novo?
+582	O Otimizador acabou de passar para a versão
+583	Vamos lá!
+584	Jogo detetado
+585	Modo Jogo ativado
+586	toda a potência do PC para o seu jogo.
+587	Modo Jogo desativado
+588	O jogo foi fechado: tudo voltou ao normal.
+589	Ativar sozinho quando um jogo arranca (Steam, Epic, GOG, EA, Ubisoft, Riot, Battle.net, Xbox) e desativar quando fecha
+590	Optimiseur PC atualizado
+591	Reinicia sozinho.
+592	Manutenção da semana
+593	libertados
+594	PC já limpo
+595	nenhuma ameaça
+596	ameaça(s) bloqueada(s)
+597	discos em bom estado
+598	um disco a vigiar!
+599	programas e antivírus atualizados
+600	Definições

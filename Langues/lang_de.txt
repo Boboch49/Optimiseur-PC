@@ -527,3 +527,74 @@
 527	Technische Werkzeuge für Neugierige: Laufwerke, Treiber, VPN, Quarantäne, Fehlerbehebung... Alles funktioniert auch ohne sie automatisch.
 528	Prüft den ganzen PC (Schutz, Speicherplatz, Arbeitsspeicher, Laufwerke...) und bietet dann an, Probleme zu beheben. Nichts wird ohne deine Zustimmung geändert.
 529	Prozessor, Grafikkarte, Temperaturen, Arbeitsspeicher, Laufwerke, was Platz belegt...
+530	Laufwerkszustand
+531	Hier eine Partition erstellen…
+532	Im Explorer öffnen
+533	Vergrößern oder verkleinern…
+534	Zustand prüfen (ändert nichts)
+535	Fehler reparieren
+536	Formatieren
+537	NTFS (Windows, interne Laufwerke)
+538	exFAT (USB-Sticks, Mac, Konsolen)
+539	FAT32 (alte Geräte, max. 32 GB)
+540	Partition löschen
+541	Bitte warten, ein Vorgang läuft bereits.
+542	Tipp: Rechtsklick auf ein Laufwerk oder eine Partition, um sie zu öffnen, zu prüfen, zu reparieren, zu formatieren oder den Laufwerkszustand anzuzeigen.
+543	Zugänglich machen (Laufwerksbuchstaben geben)
+544	Ganzes Laufwerk löschen und vorbereiten
+545	Oberflächentest (nur lesen, ändert nichts)
+546	Defekte Sektoren reparieren (Dateien bleiben erhalten)
+547	GPT + NTFS (neuere PCs, empfohlen)
+548	GPT + exFAT (USB-Sticks, Mac, Konsolen)
+549	MBR + NTFS (ältere PCs)
+550	MBR + exFAT (Fernseher, Boxen, Autoradios, Konsolen)
+551	MBR + FAT32 (sehr alte Geräte, max. 32 GB)
+552	Komplett mit Nullen überschreiben (defektes Laufwerk retten)
+553	Komplett mit Nullen überschreiben (bei SSD sinnlos)
+554	In GPT umwandeln
+555	In MBR umwandeln
+556	In GPT umwandeln (Laufwerk muss leer sein)
+557	In MBR umwandeln (Laufwerk muss leer sein)
+558	Windows-Laufwerk
+559	Laufende Vorgänge
+560	Du kannst den Optimierer und den PC weiter benutzen. Trenne das betroffene Laufwerk nicht.
+561	Ein Laufwerksvorgang läuft. Beim Beenden des Optimierers wird er abgebrochen (das Laufwerk kann halb gelöscht oder repariert bleiben).
+562	Trotzdem beenden?
+563	Start…
+564	Diesen Vorgang abbrechen?
+565	Ein abgebrochenes Löschen lässt das Laufwerk halb gelöscht: Es muss erneut gestartet werden.
+566	Vorgang abgeschlossen
+567	Dauer
+568	abgebrochen.
+569	Oberflächentest von Laufwerk
+570	Reparatur defekter Sektoren von Laufwerk
+571	Reparatur defekter Sektoren von
+572	Komplettes Nullen von Laufwerk
+573	Auf diesem Laufwerk läuft bereits ein Vorgang: Warte, bis er fertig ist.
+574	Technische Details
+575	Technische Details ausblenden
+576	Darstellung
+577	Dunkel
+578	Hell
+579	Wie Windows
+580	Der Optimierer muss neu starten, um die Darstellung zu ändern. Jetzt neu starten?
+581	Was ist neu?
+582	Der Optimierer wurde gerade aktualisiert auf Version
+583	Los geht's!
+584	Spiel erkannt
+585	Spielmodus an
+586	die volle Leistung des PCs für dein Spiel.
+587	Spielmodus aus
+588	Das Spiel ist beendet: Alles ist wieder normal.
+589	Automatisch einschalten, wenn ein Spiel startet (Steam, Epic, GOG, EA, Ubisoft, Riot, Battle.net, Xbox), und ausschalten, wenn es beendet wird
+590	Optimiseur PC aktualisiert
+591	Er startet von selbst neu.
+592	Wartung der Woche
+593	freigegeben
+594	PC schon sauber
+595	keine Bedrohung
+596	Bedrohung(en) blockiert
+597	Laufwerke in gutem Zustand
+598	ein Laufwerk beobachten!
+599	Programme und Virenschutz aktuell
+600	Einstellungen

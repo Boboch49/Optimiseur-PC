@@ -527,3 +527,74 @@
 527	Outils techniques pour les curieux : disques, pilotes, VPN, quarantaine, dépannage... Tout fonctionne déjà automatiquement sans eux.
 528	Vérifie tout le PC (protection, place, mémoire, disques...) puis propose de réparer ce qui ne va pas. Rien n'est modifié sans ton accord.
 529	Processeur, carte graphique, températures, mémoire, disques, ce qui prend de la place...
+530	Santé du disque
+531	Créer une partition ici…
+532	Ouvrir dans l'Explorateur
+533	Agrandir ou réduire…
+534	Vérifier l'état (sans rien modifier)
+535	Réparer les erreurs
+536	Formater
+537	NTFS (Windows, disques internes)
+538	exFAT (clés USB, Mac, consoles)
+539	FAT32 (anciens appareils, 32 Go max)
+540	Supprimer la partition
+541	Patiente, une opération est déjà en cours.
+542	Astuce : clic droit sur un disque ou une partition pour l'ouvrir, vérifier son état, la réparer, la formater ou voir la santé du disque.
+543	Rendre accessible (lui donner une lettre)
+544	Effacer tout le disque et le préparer
+545	Test de surface (lecture seule, ne modifie rien)
+546	Réparer les secteurs défectueux (garde les fichiers)
+547	GPT + NTFS (PC récents, recommandé)
+548	GPT + exFAT (clés USB, Mac, consoles)
+549	MBR + NTFS (anciens PC)
+550	MBR + exFAT (TV, box, autoradios, consoles)
+551	MBR + FAT32 (très anciens appareils, 32 Go max)
+552	Remise à zéro complète (récupérer un disque en panne)
+553	Remise à zéro complète (inutile sur un SSD)
+554	Convertir en GPT
+555	Convertir en MBR
+556	Convertir en GPT (le disque doit être vide)
+557	Convertir en MBR (le disque doit être vide)
+558	disque de Windows
+559	Opérations en cours
+560	Tu peux continuer à utiliser l'Optimiseur et le PC. Ne débranche pas le disque concerné.
+561	Une opération sur un disque est en cours. Quitter l'Optimiseur l'arrête (le disque peut rester à moitié effacé ou réparé).
+562	Quitter quand même ?
+563	Démarrage…
+564	Arrêter cette opération ?
+565	Un effacement arrêté en cours laisse le disque à moitié effacé : il faudra le relancer.
+566	Opération terminée
+567	Durée
+568	arrêté.
+569	Test de surface du disque
+570	Réparation des secteurs du disque
+571	Réparation des secteurs de
+572	Remise à zéro complète du disque
+573	Une opération est déjà en cours sur ce disque : attends qu'elle se termine.
+574	Détails techniques
+575	Masquer les détails techniques
+576	Apparence
+577	Sombre
+578	Clair
+579	Comme Windows
+580	L'Optimiseur doit redémarrer pour changer d'apparence. Redémarrer maintenant ?
+581	Quoi de neuf ?
+582	L'Optimiseur vient de passer à la version
+583	C'est parti !
+584	Jeu détecté
+585	Mode Jeu activé
+586	toute la puissance du PC pour ton jeu.
+587	Mode Jeu désactivé
+588	Le jeu est fermé : tout est revenu à la normale.
+589	Activer tout seul quand un jeu se lance (Steam, Epic, GOG, EA, Ubisoft, Riot, Battle.net, Xbox), et couper quand il se ferme
+590	Optimiseur PC mis à jour
+591	Il redémarre tout seul.
+592	Entretien de la semaine
+593	libérés
+594	PC déjà propre
+595	aucune menace
+596	menace(s) bloquée(s)
+597	disques en bon état
+598	un disque à surveiller !
+599	logiciels et antivirus à jour
+600	Réglages

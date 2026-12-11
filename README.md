@@ -49,12 +49,13 @@ Après en avoir testé plusieurs, j'ai décidé de développer le mien, avec des
 | 🚫 | **Bloqueur de publicités** | Publicités, traqueurs et sites dangereux bloqués sur tout le PC (AdGuard DNS), sans extension. |
 | 👨‍👩‍👧 | **Famille** | Filtre des sites pour adultes, horaires d'utilisation des enfants, sauvegarde automatique des documents. |
 | 🔒 | **Confidentialité** | Télémétrie, publicités de Windows, applications préinstallées inutiles. Tout est réversible. |
+| 🎮 | **Jeux** | Mode Jeu automatique dès qu'un jeu se lance (Steam, Epic, GOG, EA, Ubisoft, Riot, Xbox), coupé à sa fermeture. |
 | 🌍 | **VPN** | Choix du pays, chiffrement AES-256 uniquement, coupure d'Internet si le VPN tombe et reconnexion automatique (VPN Gate, OpenVPN). |
 | 🔧 | **Pilotes et logiciels** | Windows Update, outil du fabricant, Snappy Driver Installer Origin, mises à jour winget. |
 | 💽 | **Disques et partitions** | Éditeur à curseur avec aperçu, confirmations avant toute opération risquée. |
 | 🆘 | **Secours** | Clé USB antivirus ou de clonage en un clic, aide à distance avec RustDesk. |
 | 🔄 | **Entretien automatique** | Chaque semaine : nettoyage, mises à jour et analyse antivirus. Note de santé du PC sur 100. Point de restauration avant chaque modification. |
-| 📦 | **Mises à jour automatiques** | Logiciel, outils et signatures antivirus, avec vérification de signature. |
+| 📦 | **Mises à jour automatiques** | Logiciel, outils et signatures antivirus, avec vérification de signature. Chaque mise à jour explique ce qu'elle corrige et applique ses correctifs toute seule. |
 
 Interface disponible en **10 langues** : français, anglais, espagnol, allemand, italien, portugais, néerlandais, polonais, russe et arabe.
 

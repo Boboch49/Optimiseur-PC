@@ -527,3 +527,74 @@
 527	Technical tools for the curious: disks, drivers, VPN, quarantine, troubleshooting... Everything already works automatically without them.
 528	Checks the whole PC (protection, space, memory, disks...) then offers to fix what is wrong. Nothing is changed without your consent.
 529	Processor, graphics card, temperatures, memory, disks, what takes up space...
+530	Disk health
+531	Create a partition here…
+532	Open in File Explorer
+533	Extend or shrink…
+534	Check status (changes nothing)
+535	Repair errors
+536	Format
+537	NTFS (Windows, internal drives)
+538	exFAT (USB sticks, Mac, consoles)
+539	FAT32 (old devices, 32 GB max)
+540	Delete partition
+541	Please wait, an operation is already running.
+542	Tip: right-click a disk or partition to open it, check its status, repair it, format it or see the disk health.
+543	Make accessible (give it a drive letter)
+544	Erase the whole disk and prepare it
+545	Surface test (read-only, changes nothing)
+546	Repair bad sectors (keeps your files)
+547	GPT + NTFS (recent PCs, recommended)
+548	GPT + exFAT (USB sticks, Mac, consoles)
+549	MBR + NTFS (older PCs)
+550	MBR + exFAT (TVs, set-top boxes, car radios, consoles)
+551	MBR + FAT32 (very old devices, 32 GB max)
+552	Full zero-fill (recover a failing disk)
+553	Full zero-fill (pointless on an SSD)
+554	Convert to GPT
+555	Convert to MBR
+556	Convert to GPT (disk must be empty)
+557	Convert to MBR (disk must be empty)
+558	Windows disk
+559	Operations in progress
+560	You can keep using the Optimizer and the PC. Do not unplug the disk concerned.
+561	A disk operation is in progress. Quitting the Optimizer stops it (the disk may be left half erased or repaired).
+562	Quit anyway?
+563	Starting…
+564	Stop this operation?
+565	An erase stopped midway leaves the disk half erased: you will have to run it again.
+566	Operation finished
+567	Duration
+568	stopped.
+569	Surface test of disk
+570	Bad sector repair of disk
+571	Bad sector repair of
+572	Full zero-fill of disk
+573	An operation is already running on this disk: wait for it to finish.
+574	Technical details
+575	Hide technical details
+576	Appearance
+577	Dark
+578	Light
+579	Same as Windows
+580	The Optimizer must restart to change its appearance. Restart now?
+581	What's new?
+582	The Optimizer has just been updated to version
+583	Let's go!
+584	Game detected
+585	Game Mode on
+586	all the PC's power for your game.
+587	Game Mode off
+588	The game is closed: everything is back to normal.
+589	Turn on automatically when a game starts (Steam, Epic, GOG, EA, Ubisoft, Riot, Battle.net, Xbox), and turn off when it closes
+590	Optimizer PC updated
+591	It restarts by itself.
+592	This week's maintenance
+593	freed
+594	PC already clean
+595	no threats
+596	threat(s) blocked
+597	disks in good health
+598	a disk needs watching!
+599	software and antivirus up to date
+600	Settings

@@ -25,14 +25,14 @@ using System.IO.Compression;
 [assembly: AssemblyCompany("Cédric Boboch")]
 [assembly: AssemblyCopyright("© 2026 Cédric Boboch")]
 [assembly: AssemblyDescription("Installation de l'Optimiseur PC - créé par Cédric Boboch")]
-[assembly: AssemblyVersion("1.9.3.0")]
-[assembly: AssemblyFileVersion("1.9.3.0")]
+[assembly: AssemblyVersion("1.9.4.2")]
+[assembly: AssemblyFileVersion("1.9.4.2")]
 
 namespace InstallationOptimiseur
 {
     public static class Programme
     {
-        public const string Version = "1.9.3";
+        public const string Version = "1.9.4.2";
         public const string Nom = "Optimiseur PC";
         public const string CleDesinstall = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\OptimiseurPC";
 
@@ -252,14 +252,57 @@ namespace InstallationOptimiseur
             {
                 try { p.CloseMainWindow(); if (!p.WaitForExit(3000)) { p.Kill(); p.WaitForExit(5000); } } catch { }
             }
-            // La surveillance garde ClamAV ouvert (clamd.exe) : on l'arrête le temps de la mise à jour, sinon ses fichiers sont verrouillés
+            // La surveillance garde ClamAV ouvert (clamd.exe, lancé sous le compte SYSTÈME) : on la met en pause le temps de l'installation.
+            // 1) tâche désactivée puis arrêtée (sinon elle relance ClamAV) ; 2) taskkill /F, car un simple Kill() est refusé sur un processus SYSTÈME.
+            Cacher("schtasks.exe", "/Change /TN \"Optimiseur PC - Surveillance\" /DISABLE");
             Cacher("schtasks.exe", "/End /TN \"Optimiseur PC - Surveillance\"");
-            foreach (string n in new string[] { "clamd", "clamdscan", "clamscan", "freshclam" })
-                foreach (Process p in Process.GetProcessesByName(n)) { try { p.Kill(); p.WaitForExit(5000); } catch { } }
-            System.Threading.Thread.Sleep(1500);
+            string[] clam = { "clamd", "clamdscan", "clamscan", "freshclam" };
+            for (int essai = 0; essai < 15; essai++)
+            {
+                bool reste = false;
+                foreach (string n in clam)
+                    foreach (Process p in Process.GetProcessesByName(n)) { reste = true; Cacher("taskkill.exe", "/F /T /PID " + p.Id); }
+                if (!reste) break;
+                System.Threading.Thread.Sleep(1000);
+            }
+            System.Threading.Thread.Sleep(1000);
         }
 
-        static void RelancerSurveillance() { Cacher("schtasks.exe", "/Run /TN \"Optimiseur PC - Surveillance\""); }
+        static void RelancerSurveillance()
+        {
+            Cacher("schtasks.exe", "/Change /TN \"Optimiseur PC - Surveillance\" /ENABLE");
+            Cacher("schtasks.exe", "/Run /TN \"Optimiseur PC - Surveillance\"");
+        }
+
+        // Écrit un fichier ; s'il est encore verrouillé (programme en cours d'exécution), l'ancien est renommé
+        // (Windows l'autorise même pour un .exe qui tourne) puis supprimé au prochain redémarrage.
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        static extern bool MoveFileEx(string existant, string nouveau, int options);
+
+        static void EcrireFichier(string chemin, Stream src)
+        {
+            for (int essai = 0; ; essai++)
+            {
+                try
+                {
+                    using (FileStream f = new FileStream(chemin, FileMode.Create, FileAccess.Write)) { src.CopyTo(f); }
+                    return;
+                }
+                catch (IOException)
+                {
+                    if (essai == 0) { System.Threading.Thread.Sleep(1500); continue; }
+                    if (essai > 1) throw;
+                    string vieux = chemin + "." + DateTime.Now.Ticks + ".ancien";
+                    File.Move(chemin, vieux);
+                    MoveFileEx(vieux, null, 4);   // MOVEFILE_DELAY_UNTIL_REBOOT : supprimé au redémarrage
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    if (essai > 0) throw;
+                    try { File.SetAttributes(chemin, FileAttributes.Normal); } catch { }
+                }
+            }
+        }
 
         static void Cacher(string exe, string args)
         {
@@ -353,13 +396,25 @@ namespace InstallationOptimiseur
             }
         }
 
+        static void ViderSaufSignatures(string dossier)
+        {
+            foreach (string f in Directory.GetFiles(dossier)) { try { File.SetAttributes(f, FileAttributes.Normal); File.Delete(f); } catch { } }
+            foreach (string d in Directory.GetDirectories(dossier))
+            {
+                if (string.Equals(Path.GetFileName(d), "database", StringComparison.OrdinalIgnoreCase)) continue;
+                ViderSaufSignatures(d);
+                try { Directory.Delete(d, false); } catch { }
+            }
+        }
+
         // Outils open source embarqués (Outils.zip, préparé par Construire.bat depuis GitHub)
         static void ExtraireOutils(string cible)
         {
             using (Stream z = Assembly.GetExecutingAssembly().GetManifestResourceStream("Outils.zip"))
             {
                 if (z == null) return;
-                if (Directory.Exists(cible)) { try { Directory.Delete(cible, true); } catch { } }
+                // On vide l'ancien dossier SAUF les signatures de ClamAV (« database », environ 300 Mo à retélécharger sinon)
+                if (Directory.Exists(cible)) ViderSaufSignatures(cible);
                 Directory.CreateDirectory(cible);
                 using (ZipArchive arc = new ZipArchive(z, ZipArchiveMode.Read))
                 {
@@ -370,8 +425,7 @@ namespace InstallationOptimiseur
                         if (!chemin.StartsWith(racine, StringComparison.OrdinalIgnoreCase)) continue;   // sécurité : rien en dehors du dossier
                         if (e.FullName.EndsWith("/") || e.FullName.EndsWith("\\")) { Directory.CreateDirectory(chemin); continue; }
                         Directory.CreateDirectory(Path.GetDirectoryName(chemin));
-                        using (Stream src = e.Open())
-                        using (FileStream f = new FileStream(chemin, FileMode.Create, FileAccess.Write)) { src.CopyTo(f); }
+                        using (Stream src = e.Open()) EcrireFichier(chemin, src);
                     }
                 }
             }
@@ -812,6 +866,8 @@ namespace InstallationOptimiseur
             }
             catch (Exception ex)
             {
+                // la surveillance a été mise en pause au début : on la remet en route même si l'installation a échoué
+                Task.Run(() => RelancerSurveillance());   // (pas d'await possible dans un catch en C# 5)
                 Etat("Erreur : " + ex.Message, 0);
                 btnAction.IsEnabled = true;
             }

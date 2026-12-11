@@ -22,3 +22,7 @@ serveur.txt
 
 # Service de rapports (serveur privé)
 Installer_Rapports.*
+
+# Notes de version et historique (préparés par l'auteur)
+notes_version.txt
+Historique_des_versions.txt

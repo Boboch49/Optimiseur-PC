@@ -23,8 +23,8 @@ using System.Windows.Input;
 
 [assembly: AssemblyTitle("Optimiseur PC")]
 [assembly: AssemblyProduct("Optimiseur PC")]
-[assembly: AssemblyVersion("1.9.3.0")]
-[assembly: AssemblyFileVersion("1.9.3.0")]
+[assembly: AssemblyVersion("1.9.4.2")]
+[assembly: AssemblyFileVersion("1.9.4.2")]
 [assembly: AssemblyCompany("Cédric Boboch")]
 [assembly: AssemblyCopyright("© 2026 Cédric Boboch")]
 [assembly: AssemblyDescription("Optimiseur PC - créé par Cédric Boboch")]
@@ -78,7 +78,11 @@ namespace OptimiseurPC
             veille.IsBackground = true;
             veille.Start();
             if (!reduit) f.Win.Show();
-            else app.Dispatcher.BeginInvoke(new Action(() => f.Bulle("Optimiseur PC est prêt", "Il tourne en arrière-plan. Double-clique sur son icône près de l'horloge pour l'ouvrir.")), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            else
+            {
+                app.Dispatcher.BeginInvoke(new Action(() => f.Bulle("Optimiseur PC est prêt", "Il tourne en arrière-plan. Double-clique sur son icône près de l'horloge pour l'ouvrir.")), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                app.Dispatcher.BeginInvoke(new Action(async () => await f.Initialiser()), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            }
             app.Run();
             GC.KeepAlive(verrou);
         }
@@ -93,7 +97,7 @@ namespace OptimiseurPC
     public class Fenetre
     {
         public Window Win;
-        public const string VersionApp = "1.9.3";
+        public const string VersionApp = "1.9.4.2";
         string dossier, moteur, journal;
         bool occupe, pointFait, portable;
         string gpuCible = "", vendorId = "", vendorUrl = "";
@@ -123,13 +127,16 @@ namespace OptimiseurPC
             journal = Path.Combine(dossier, "Journaux", "journal_" + DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss") + ".txt");
             moteur = ExtraireMoteur();
 
+            string theme = LireReglage("Theme", "sombre");
+            Clair = theme == "clair" || (theme == "auto" && WindowsEnClair());
             using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("Interface.xaml"))
+            using (StreamReader rd = new StreamReader(s, Encoding.UTF8))
             {
-                Win = (Window)XamlReader.Load(s);
+                Win = (Window)XamlReader.Parse(XamlAuTheme(rd.ReadToEnd()));
             }
             Win.SourceInitialized += (o, e) =>
             {
-                try { int v = 1; DwmSetWindowAttribute(new WindowInteropHelper(Win).Handle, 20, ref v, 4); } catch { }
+                try { int v = Clair ? 0 : 1; DwmSetWindowAttribute(new WindowInteropHelper(Win).Handle, 20, ref v, 4); } catch { }
             };
             Brancher();
             InitLangues();
@@ -138,8 +145,23 @@ namespace OptimiseurPC
             CreerIconeNotification();
             DemarrerDetectionUsb();
             DemarrerAssistantMaj();
-            Win.Loaded += async (o, e) =>
+            Win.Loaded += async (o, e) => await Initialiser();
+        }
+
+        // Tout ce qui se fait au démarrage. Appelé à l'ouverture de la fenêtre, OU tout de suite si l'Optimiseur démarre réduit
+        // près de l'horloge (sinon les correctifs d'une mise à jour attendraient que quelqu'un ouvre la fenêtre).
+        bool initFait;
+        public async Task Initialiser()
+        {
+            if (initFait) return;
+            initFait = true;
+            // v1.9.4.1 : correctifs de la nouvelle version, appliqués une seule fois et sans rien demander
+            if (LireReglage("Correctifs", "") != VersionApp)
             {
+                await Executer("Mise à niveau", false, new Etape("MiseANiveau", null, "Application des correctifs de la version " + VersionApp));
+                EcrireReglage("Correctifs", VersionApp);
+            }
+
                 Log("Optimiseur PC v" + VersionApp + " — créé par Cédric Boboch. Dossier : " + dossier);
                 // v1.9.3 : toutes les vérifications rapides dans UN SEUL PowerShell (au lieu d'une douzaine)
                 avAutre = ""; outils.Clear(); C<StackPanel>("spTools").Children.Clear();
@@ -162,7 +184,6 @@ namespace OptimiseurPC
                     await Lancer("Protection", null);
                 }
                 EcrireReglage("ConfigCorrectif", "1");
-            };
         }
 
         T C<T>(string nom) where T : class { return Win.FindName(nom) as T; }
@@ -208,8 +229,16 @@ namespace OptimiseurPC
             Win.Topmost = true; Win.Topmost = false;
         }
 
+        void Redemarrer()
+        {
+            try { Process.Start(new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName, "/apresmaj") { UseShellExecute = true }); } catch { return; }
+            Quitter();
+        }
+
         void Quitter()
         {
+            if (tachesDisque.Count > 0 && MessageBox.Show(Win, T("Une opération sur un disque est en cours. Quitter l'Optimiseur l'arrête (le disque peut rester à moitié effacé ou réparé).") + "\n\n" + T("Quitter quand même ?"), "Optimiseur PC", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            foreach (TacheDisque td in new List<TacheDisque>(tachesDisque.Values)) ArreterTache(td);
             quitter = true;
             try { icone.Visible = false; icone.Dispose(); } catch { }
             Application.Current.Shutdown();
@@ -244,6 +273,27 @@ namespace OptimiseurPC
             // v1.9.3 : pages lourdes chargées seulement à la première ouverture
             C<RadioButton>("navStart").Checked += async (o, e) => { if (dejaCharge.Add("start")) await RemplirDemarrage(); };
             C<RadioButton>("navDisk").Checked += async (o, e) => { if (dejaCharge.Add("disk")) await LireDisques(); };
+            // v1.9.4.1 : journal technique masqué par défaut (bouton « Détails techniques »)
+            Button btnJ = C<Button>("btnJournal");
+            Action majJournal = () => { bool v = LireReglage("Journal", "0") == "1"; C<TextBox>("txtLog").Visibility = v ? Visibility.Visible : Visibility.Collapsed; btnJ.Content = T(v ? "Masquer les détails techniques" : "Détails techniques"); };
+            btnJ.Click += (o, e) => { EcrireReglage("Journal", LireReglage("Journal", "0") == "1" ? "0" : "1"); majJournal(); };
+            Win.Loaded += (o, e) => majJournal();
+            // v1.9.4.1 : « Quoi de neuf ? » une seule fois après une mise à jour
+            Win.Loaded += (o, e) => Win.Dispatcher.BeginInvoke(new Action(QuoiDeNeuf), DispatcherPriority.ApplicationIdle);
+            // v1.9.4.1 : apparence (le changement s'applique au redémarrage de l'Optimiseur, fait tout seul)
+            string themeActuel = LireReglage("Theme", "sombre");
+            C<RadioButton>(themeActuel == "clair" ? "rbThemeClair" : themeActuel == "auto" ? "rbThemeAuto" : "rbThemeSombre").IsChecked = true;
+            foreach (string[] tv in new[] { new[] { "rbThemeSombre", "sombre" }, new[] { "rbThemeClair", "clair" }, new[] { "rbThemeAuto", "auto" } })
+            {
+                string valeur = tv[1];
+                C<RadioButton>(tv[0]).Checked += (o, e) =>
+                {
+                    if (LireReglage("Theme", "sombre") == valeur) return;
+                    EcrireReglage("Theme", valeur);
+                    if (MessageBox.Show(Win, T("L'Optimiseur doit redémarrer pour changer d'apparence. Redémarrer maintenant ?"), "Optimiseur PC", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                        Redemarrer();
+                };
+            }
             // v1.9.3 : menu court + « Outils avancés » repliable
             CheckBox chkAv = C<CheckBox>("chkAvances");
             chkAv.Checked += (o, e) => { C<StackPanel>("spAvances").Visibility = Visibility.Visible; C<TextBlock>("chevAvances").Text = "\uE70D"; };
@@ -259,6 +309,11 @@ namespace OptimiseurPC
             };
 
             PreparerHero();
+            DemarrerJeuAuto();
+            // résumé de l'entretien : vérifié une minute après le démarrage, puis toutes les heures
+            DispatcherTimer minuterieResume = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
+            minuterieResume.Tick += (o, e) => { minuterieResume.Interval = TimeSpan.FromHours(1); ResumeEntretien(); };
+            minuterieResume.Start();
             // ---------------- Protection et quarantaine
             Bouton("btnProtReparer", async () => await Executer("Protection", false, new Etape("ProtectionReparer", null, "Réparation de la protection")));
             Bouton("btnProtQuar", async () => { C<RadioButton>("navQuar").IsChecked = true; await Task.FromResult(0); });
@@ -851,7 +906,7 @@ namespace OptimiseurPC
                 if (majEnAttente != null)
                 {
                     string[] m = majEnAttente; majEnAttente = null;
-                    Win.Dispatcher.BeginInvoke(new Action(() => AppliquerMaj(m[0], m[1])), DispatcherPriority.Background);
+                    Win.Dispatcher.BeginInvoke(new Action(() => AppliquerMaj(m[0], m[1], m.Length > 2 ? m[2] : "")), DispatcherPriority.Background);
                 }
             }
             if (statut != null) Statut(statut);
@@ -935,7 +990,7 @@ namespace OptimiseurPC
                     case "MENACECOUNT": if (p[1] == "0") AjouterTexte(C<StackPanel>("spThreats"), "Aucune menace détectée récemment."); break;
                     case "CLAMPUA":
                         Border bpu = Carte("#FFB040");
-                        bpu.Child = new TextBlock { Text = p[2].Replace("PUA.", "") + "\n" + p[1], TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White };
+                        bpu.Child = new TextBlock { Text = p[2].Replace("PUA.", "") + "\n" + p[1], TextWrapping = TextWrapping.Wrap, Foreground = Brush("White") };
                         C<StackPanel>("spAdwClam").Children.Add(bpu); Apparaitre(bpu);
                         break;
                     case "CLAMPUACOUNT":
@@ -945,7 +1000,7 @@ namespace OptimiseurPC
                         break;
                     case "CLAM":
                         Border bcl = Carte("#FF5A5A");
-                        bcl.Child = new TextBlock { Text = p[2] + "\n" + p[1], TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White };
+                        bcl.Child = new TextBlock { Text = p[2] + "\n" + p[1], TextWrapping = TextWrapping.Wrap, Foreground = Brush("White") };
                         C<StackPanel>("spClam").Children.Add(bcl); Apparaitre(bcl);
                         break;
                     case "CLAMCOUNT":
@@ -960,6 +1015,11 @@ namespace OptimiseurPC
                     case "CLEFIN": FinCle(p[1] == "1", p.Length > 2 ? p[2] : ""); break;
                     case "MAJ": ResultatMaj(p); break;
                     case "LIMITES": LimitesPartition(p); break;
+                    case "DISKPROG": ProgresTache(p); break;
+                    case "DISKMSG":
+                        if (p.Length > 3)
+                            MessageBox.Show(Win, p[3].Replace("\\n", "\n"), p[2], MessageBoxButton.OK, p[1] == "ok" ? MessageBoxImage.Information : p[1] == "warn" ? MessageBoxImage.Warning : MessageBoxImage.Error);
+                        break;
                     case "AIDE": ResultatAide(p); break;
                     case "VPNPAYS":
                         C<ComboBox>("cbVpnPays").Items.Add(new ComboBoxItem { Content = p[2] + " (" + p[3] + " " + T("serveurs") + (p.Length > 4 && p[4] != "0" ? ", " + p[4] + " Mbit/s" : "") + ")", Tag = p[1] });
@@ -1168,7 +1228,7 @@ namespace OptimiseurPC
             DockPanel.SetDock(boutons, Dock.Right);
             dp.Children.Add(boutons);
             StackPanel info = new StackPanel();
-            info.Children.Add(new TextBlock { Text = p[2], FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap });
+            info.Children.Add(new TextBlock { Text = p[2], FontWeight = FontWeights.SemiBold, Foreground = Brush("White"), TextWrapping = TextWrapping.Wrap });
             info.Children.Add(new TextBlock { Text = p[6] + "  •  " + p[3] + (p[4] != "" ? "\n" + T("Venait de") + " : " + p[4] : ""), FontSize = 12, Foreground = Brush("#9A9AB0"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) });
             dp.Children.Add(info);
             if (defender)
@@ -1242,7 +1302,7 @@ namespace OptimiseurPC
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             StackPanel txt = new StackPanel();
-            txt.Children.Add(new TextBlock { Text = nom, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White });
+            txt.Children.Add(new TextBlock { Text = nom, FontWeight = FontWeights.SemiBold, Foreground = Brush("White") });
             txt.Children.Add(new TextBlock { Text = cmd, FontSize = 12, Foreground = Brush("#8A8AA0"), TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 3, 0, 0) });
             CheckBox cb = new CheckBox { IsChecked = actif, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 0, 0), ToolTip = "Allumé = le programme se lance tout seul au démarrage du PC. Éteint = il ne se lance plus, mais reste installé : tu peux le rallumer quand tu veux." };
             cb.Click += async (o, e) =>
@@ -1269,7 +1329,7 @@ namespace OptimiseurPC
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             StackPanel t = new StackPanel();
             t.Children.Add(new TextBlock { Text = cat.ToUpper(), FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Brush("#FFB040") });
-            t.Children.Add(new TextBlock { Text = titre, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap });
+            t.Children.Add(new TextBlock { Text = titre, FontWeight = FontWeights.SemiBold, Foreground = Brush("White"), TextWrapping = TextWrapping.Wrap });
             t.Children.Add(new TextBlock { Text = detail, FontSize = 12, Foreground = Brush("#9A9AB0"), TextWrapping = TextWrapping.Wrap });
             g.Children.Add(t);
             string libelle = type == "uninstall" ? "Désinstaller" : type == "ext" ? "Comment faire" : "Corriger";
@@ -1312,12 +1372,16 @@ namespace OptimiseurPC
             public string Disque, Num, Lettre, Type, Nom;
             public double Taille, Offset, Dispo = -1;   // Dispo : espace libre à l'intérieur de la partition (-1 = inconnu)
             public bool Libre { get { return Type == "Non alloué"; } }
-            public bool Protegee { get { return Type == "Démarrage (EFI)" || Type == "Réservée" || Type == "Récupération" || Type == "Cachée"; } }
-            public string Titre { get { return (Lettre != "" ? Lettre + " " : "") + (Libre ? "Espace libre" : Type) + (Nom != "" ? " « " + Nom + " »" : ""); } }
+            public bool DisqueSysteme;
+            // Une partition « cachée » n'est protégée que sur le disque de Windows (sur un disque externe, on peut la rendre accessible)
+            public bool Protegee { get { return Type == "Démarrage (EFI)" || Type == "Réservée" || Type == "Récupération" || (Type == "Cachée" && DisqueSysteme); } }
+            public string Titre { get { return (Lettre != "" ? Lettre + " " : "") + (Libre ? "Espace libre" : Type == "Cachée" ? "Partition cachée" : Type) + (Nom != "" && !Nom.Equals(Type, StringComparison.OrdinalIgnoreCase) ? " « " + Nom + " »" : ""); } }
         }
         Dictionary<string, List<Seg>> segsDisques = new Dictionary<string, List<Seg>>();
         Dictionary<string, Border> panneauxDisques = new Dictionary<string, Border>();
         Dictionary<string, double> taillesDisques = new Dictionary<string, double>();
+        HashSet<string> disquesSysteme = new HashSet<string>();
+        Dictionary<string, string[]> infosDisques = new Dictionary<string, string[]>();
         Seg segChoisi;
         Slider curseur;
         TextBlock txtCurseur;
@@ -1328,15 +1392,22 @@ namespace OptimiseurPC
             // DISK | num | nom | media | bus | taille | style | systeme | etat
             string num = p[1];
             bool sys = p[7] == "1";
-            string media = p[3] == "SSD" ? "SSD" : p[3] == "HDD" ? "Disque dur" : p[3];
-            string etat = p[8] == "Healthy" ? "bon état" : p[8];
+            string media = p[3] == "SSD" ? "SSD" : p[3] == "HDD" ? "Disque dur" : p[4] == "USB" ? "Disque externe" : "Disque";
+            string bus = p[4] == "Unspecified" || p[4] == "Unknown" ? "" : p[4];
+            string etat = p[8] == "Healthy" ? "bon état" : p[8] == "Warning" ? "à surveiller" : p[8] == "Unhealthy" ? "en mauvais état" : p[8];
             Border carte = new Border { Background = Brush("#1B1B28"), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 12, 16, 12), Margin = new Thickness(0, 6, 0, 6),
                                         BorderBrush = sys ? Brush("#4F8CFF") : Brush("#33334A"), BorderThickness = new Thickness(1) };
             StackPanel sp = new StackPanel();
-            sp.Children.Add(new TextBlock { Text = "Disque " + num + " — " + p[2] + (sys ? "   (disque de Windows)" : ""), FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap });
-            sp.Children.Add(new TextBlock { Text = Taille(Nb(p[5])) + "  •  " + media + " " + p[4] + "  •  " + (p[6] == "GPT" ? "GPT (moderne)" : p[6] == "MBR" ? "MBR (ancien)" : p[6]) + "  •  " + etat,
-                                            FontSize = 12.5, Foreground = Brush("#9A9AB0"), Margin = new Thickness(0, 3, 0, 8),
-                                            ToolTip = "GPT ou MBR : la façon dont le disque est organisé. Pour cloner, le nouveau disque doit être dans le même mode que l'ancien (les outils de clonage s'en occupent)." });
+            sp.Children.Add(new TextBlock { Text = "Disque " + num + " — " + p[2] + (sys ? "   (disque de Windows)" : ""), FontWeight = FontWeights.SemiBold, Foreground = Brush("White"), TextWrapping = TextWrapping.Wrap });
+            // ligne d'infos : taille • type • GPT/MBR • état (pastille de couleur)
+            WrapPanel infos = new WrapPanel { Margin = new Thickness(0, 3, 0, 8) };
+            infos.Children.Add(new TextBlock { Text = Taille(Nb(p[5])) + "  •  " + media + (bus != "" ? " " + bus : "") + "  •  " + (p[6] == "GPT" ? "GPT (moderne)" : p[6] == "MBR" ? "MBR (ancien)" : p[6] == "RAW" ? "non initialisé" : p[6]) + "  •  ",
+                                               FontSize = 12.5, Foreground = Brush("#9A9AB0"),
+                                               ToolTip = "GPT ou MBR : la façon dont le disque est organisé. Pour cloner, le nouveau disque doit être dans le même mode que l'ancien (les outils de clonage s'en occupent)." });
+            string coulEtat = p[8] == "Healthy" ? "#2FB574" : p[8] == "Warning" ? "#FFB040" : "#FF5A5A";
+            infos.Children.Add(new Border { Width = 8, Height = 8, CornerRadius = new CornerRadius(4), Background = Brush(coulEtat), Margin = new Thickness(0, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center });
+            infos.Children.Add(new TextBlock { Text = etat, FontSize = 12.5, Foreground = Brush(coulEtat), ToolTip = "Clic droit sur le disque > Santé du disque pour le détail (température, usure, erreurs)." });
+            sp.Children.Add(infos);
             Grid barre = new Grid { Height = 34, Cursor = Cursors.Hand };
             sp.Children.Add(new Border { CornerRadius = new CornerRadius(6), ClipToBounds = true, Child = barre, Background = Brush("#2A2A3C") });
             WrapPanel legende = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
@@ -1344,11 +1415,14 @@ namespace OptimiseurPC
             Border panneau = new Border { Visibility = Visibility.Collapsed, Background = Brush("#22223A"), CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 12, 14, 12), Margin = new Thickness(0, 10, 0, 0) };
             sp.Children.Add(panneau);
             carte.Child = sp;
+            infosDisques[num] = p;
+            carte.ContextMenu = MenuDisque(num);
             C<StackPanel>("spDisks").Children.Add(carte);
             Apparaitre(carte);
             barresDisques[num] = barre; legendesDisques[num] = legende; panneauxDisques[num] = panneau;
             segsDisques[num] = new List<Seg>();
             taillesDisques[num] = Nb(p[5]);
+            if (sys) disquesSysteme.Add(num); else disquesSysteme.Remove(num);
         }
 
         void AjouterPartition(string[] p)
@@ -1356,7 +1430,7 @@ namespace OptimiseurPC
             // PART | disque | lettre | type | nom | taille | numéro | offset
             string num = p[1];
             if (!segsDisques.ContainsKey(num)) return;
-            Seg s = new Seg { Disque = num, Lettre = p[2], Type = p[3], Nom = p[4], Taille = Nb(p[5]), Num = p.Length > 6 ? p[6] : "", Offset = p.Length > 7 ? Nb(p[7]) : 0, Dispo = p.Length > 8 && p[8] != "" ? Nb(p[8]) : -1 };
+            Seg s = new Seg { Disque = num, Lettre = p[2], Type = p[3], Nom = p[4], Taille = Nb(p[5]), Num = p.Length > 6 ? p[6] : "", Offset = p.Length > 7 ? Nb(p[7]) : 0, Dispo = p.Length > 8 && p[8] != "" ? Nb(p[8]) : -1, DisqueSysteme = disquesSysteme.Contains(num) };
             segsDisques[num].Add(s);
             DessinerBarre(num, null);
             DessinerLegende(num);
@@ -1374,6 +1448,7 @@ namespace OptimiseurPC
                  : s.Type == "Récupération" ? "Partition cachée qui contient les outils de dépannage de Windows. À ne pas toucher."
                  : s.Type == "Démarrage (EFI)" ? "Petite partition cachée indispensable pour démarrer Windows. À ne jamais toucher."
                  : s.Type == "Réservée" ? "Petite partition cachée réservée par Windows."
+                 : s.Type == "Cachée" && !s.DisqueSysteme ? "Partition cachée : Windows ne l'affiche pas. Clic droit > « Rendre accessible » pour lui donner une lettre."
                  : "Partition de données. Clique pour changer sa taille ou la supprimer.";
         }
 
@@ -1408,7 +1483,7 @@ namespace OptimiseurPC
                 }
                 b.Child = interieur;
                 Seg cible = s;
-                if (apercu == null) b.MouseLeftButtonUp += (o, e) => ChoisirPartition(cible);
+                if (apercu == null) { b.MouseLeftButtonUp += (o, e) => ChoisirPartition(cible); b.ContextMenu = MenuPartition(cible); }
                 Grid.SetColumn(b, barre.ColumnDefinitions.Count - 1);
                 barre.Children.Add(b);
             }
@@ -1425,13 +1500,14 @@ namespace OptimiseurPC
                 l.Children.Add(new TextBlock { Text = s.Titre + " : " + Taille(s.Taille) + (s.Dispo >= 0 ? " — " + Taille(s.Dispo) + " " + T("disponibles") : ""), FontSize = 12, Foreground = Brush("#C8C8D8") });
                 Seg cible = s;
                 l.MouseLeftButtonUp += (o, e) => ChoisirPartition(cible);
+                l.ContextMenu = MenuPartition(cible);
                 lg.Children.Add(l);
             }
             double dispoTotal = 0; bool connu = false;
             foreach (Seg s in segsDisques[num]) { if (s.Dispo >= 0) { dispoTotal += s.Dispo; connu = true; } else if (s.Libre) { dispoTotal += s.Taille; connu = true; } }
             if (connu)
             {
-                lg.Children.Add(new TextBlock { Text = T("Espace disponible sur ce disque") + " : " + Taille(dispoTotal), FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = Brush("#2FB574"), Margin = new Thickness(0, 2, 16, 2),
+                lg.Children.Add(new TextBlock { Text = T("Espace disponible sur ce disque") + " : " + Taille(dispoTotal), FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = Brush("White"), Margin = new Thickness(0, 2, 16, 2),
                     ToolTip = T("Place libre dans les partitions, plus l'espace non alloué (non utilisé par une partition).") });
             }
         }
@@ -1462,8 +1538,8 @@ namespace OptimiseurPC
             DessinerBarre(s.Disque, null);
             Border panneau = panneauxDisques[s.Disque];
             StackPanel sp = new StackPanel();
-            sp.Children.Add(new TextBlock { Text = s.Titre + " — " + Taille(s.Taille), FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White });
-            if (s.Dispo >= 0) sp.Children.Add(new TextBlock { Text = T("Utilisé") + " : " + Taille(s.Taille - s.Dispo) + "   •   " + T("Disponible") + " : " + Taille(s.Dispo), Foreground = Brush("#2FB574"), Margin = new Thickness(0, 4, 0, 0) });
+            sp.Children.Add(new TextBlock { Text = s.Titre + " — " + Taille(s.Taille), FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Brush("White") });
+            if (s.Dispo >= 0) sp.Children.Add(new TextBlock { Text = T("Utilisé") + " : " + Taille(s.Taille - s.Dispo) + "   •   " + T("Disponible") + " : " + Taille(s.Dispo), Foreground = Brush("White"), Margin = new Thickness(0, 4, 0, 0) });
             panneau.Child = sp;
             panneau.Visibility = Visibility.Visible;
 
@@ -1522,6 +1598,306 @@ namespace OptimiseurPC
                 Task t = Executer("Partitions", false, new Etape("PartLimites", s.Disque + "|" + s.Num, "Tailles possibles pour " + s.Titre));
             }
             else ApercuPartition(s);
+        }
+
+        // ------------------------------------------------ v1.9.3 : menu du clic droit sur les disques et partitions
+        MenuItem ElementMenu(string texte, string icone, Func<Task> action, bool actif = true)
+        {
+            MenuItem mi = new MenuItem { Header = T(texte), IsEnabled = actif };
+            if (icone != null) mi.Icon = new TextBlock { Text = icone, FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 14, VerticalAlignment = VerticalAlignment.Center };
+            if (action != null) mi.Click += async (o, e) => { if (occupe) { MessageBox.Show(Win, T("Patiente, une opération est déjà en cours."), "Optimiseur PC"); return; } await action(); };
+            return mi;
+        }
+
+        // Menu du disque : reconstruit à chaque ouverture (les partitions sont connues à ce moment-là)
+        ContextMenu MenuDisque(string num)
+        {
+            ContextMenu m = new ContextMenu();
+            m.Items.Add(new MenuItem { Header = "…" });
+            m.Opened += (o, e) => RemplirMenuDisque(m, num);
+            return m;
+        }
+
+        void RemplirMenuDisque(ContextMenu m, string num)
+        {
+            m.Items.Clear();
+            string[] p = infosDisques.ContainsKey(num) ? infosDisques[num] : new string[9];
+            bool sys = disquesSysteme.Contains(num);
+            string nomDisque = p[2] ?? ("Disque " + num);
+            bool ssd = p[3] == "SSD";
+            string style = p[6] ?? "";
+            double taille = taillesDisques.ContainsKey(num) ? taillesDisques[num] : 0;
+            bool vide = segsDisques.ContainsKey(num) && segsDisques[num].TrueForAll(x => x.Libre || x.Type == "Réservée");
+            bool mbrPossible = taille <= 2199023255552.0;
+
+            m.Items.Add(new MenuItem { Header = "Disque " + num + " — " + nomDisque + (sys ? "  (" + T("disque de Windows") + ")" : ""), IsEnabled = false, FontWeight = FontWeights.SemiBold });
+            m.Items.Add(new Separator());
+            // 1) Diagnostiquer (sans danger)
+            m.Items.Add(ElementMenu("Santé du disque", "\uE9D9", async () => await Executer("Disques", false, new Etape("DisqueSante", num, "Santé du disque " + num))));
+            m.Items.Add(ElementMenu("Test de surface (lecture seule, ne modifie rien)", "\uE9D5", async () =>
+            {
+                if (!Confirmer("Lancer le test de surface du disque " + num + " ?\n\nIl lit tout le disque sans rien modifier. La progression s'affiche en haut de cette page. Durée : environ 1 heure par 400 Go (plus en USB).")) return;
+                LancerLong(num, T("Test de surface du disque") + " " + num + " — " + nomDisque, "DisqueSurface", num); await Task.FromResult(0);
+            }));
+            // 2) Réparer en gardant les fichiers
+            m.Items.Add(ElementMenu("Réparer les secteurs défectueux (garde les fichiers)", "\uE90F", async () =>
+            {
+                if (!Confirmer("Réparer les secteurs défectueux du disque " + num + " ?\n\nChaque secteur est relu ; les secteurs abîmés sont mis de côté et leurs données déplacées quand c'est possible. Les fichiers sont conservés.\n\nC'est long (plusieurs heures pour un gros disque) et les partitions sont indisponibles pendant ce temps." + (sys ? "\n\nLa partition de Windows sera réparée au prochain redémarrage." : ""))) return;
+                LancerLong(num, T("Réparation des secteurs du disque") + " " + num + " — " + nomDisque, "DisqueSecteurs", num); await Task.FromResult(0);
+            }));
+            if (!sys)
+            {
+                m.Items.Add(new Separator());
+                // 3) Effacer
+                MenuItem eff = ElementMenu("Effacer tout le disque et le préparer", "\uE74D", null);
+                eff.Items.Add(ElementMenu("GPT + NTFS (PC récents, recommandé)", null, async () => await EffacerDisque(num, nomDisque, "NTFS", "GPT")));
+                eff.Items.Add(ElementMenu("GPT + exFAT (clés USB, Mac, consoles)", null, async () => await EffacerDisque(num, nomDisque, "exFAT", "GPT")));
+                eff.Items.Add(ElementMenu("MBR + NTFS (anciens PC)", null, async () => await EffacerDisque(num, nomDisque, "NTFS", "MBR"), mbrPossible));
+                eff.Items.Add(ElementMenu("MBR + exFAT (TV, box, autoradios, consoles)", null, async () => await EffacerDisque(num, nomDisque, "exFAT", "MBR"), mbrPossible));
+                eff.Items.Add(ElementMenu("MBR + FAT32 (très anciens appareils, 32 Go max)", null, async () => await EffacerDisque(num, nomDisque, "FAT32", "MBR"), taille <= 34359738368.0));
+                m.Items.Add(eff);
+                // 4) Remise à zéro complète (disques durs seulement)
+                MenuItem zero = ElementMenu(ssd ? "Remise à zéro complète (inutile sur un SSD)" : "Remise à zéro complète (récupérer un disque en panne)", "\uE777", null, !ssd);
+                zero.Items.Add(ElementMenu("GPT + NTFS", null, async () => await RemiseAZero(num, nomDisque, "GPT", "NTFS", taille)));
+                zero.Items.Add(ElementMenu("GPT + exFAT", null, async () => await RemiseAZero(num, nomDisque, "GPT", "exFAT", taille)));
+                zero.Items.Add(ElementMenu("MBR + NTFS", null, async () => await RemiseAZero(num, nomDisque, "MBR", "NTFS", taille), mbrPossible));
+                zero.Items.Add(ElementMenu("MBR + exFAT", null, async () => await RemiseAZero(num, nomDisque, "MBR", "exFAT", taille), mbrPossible));
+                m.Items.Add(zero);
+                // 5) Convertir (disque vide)
+                string autre = style == "GPT" ? "MBR" : "GPT";
+                MenuItem conv = ElementMenu(vide ? "Convertir en " + autre : "Convertir en " + autre + " (le disque doit être vide)", "\uE8AB", async () =>
+                {
+                    if (!Confirmer("Convertir le disque " + num + " (vide) en " + autre + " ?")) return;
+                    await Executer("Disques", false, new Etape("DisqueStyle", num + "|" + autre, "Conversion du disque " + num + " en " + autre));
+                    await LireDisques();
+                }, vide && (autre == "GPT" || mbrPossible) && style != "");
+                m.Items.Add(conv);
+            }
+            m.Items.Add(new Separator());
+            m.Items.Add(ElementMenu("Actualiser", "\uE72C", async () => await LireDisques()));
+        }
+
+        // ------------------------------------------------ v1.9.3 : opérations longues sur les disques, affichées dans la page (pas de fenêtre à part)
+        class TacheDisque { public string Disque, Titre; public Process P; public ProgressBar Pb; public TextBlock Txt; public Border Ui; public DateTime Debut; public string Dernier = ""; }
+        Dictionary<string, TacheDisque> tachesDisque = new Dictionary<string, TacheDisque>();
+        DispatcherTimer minuterieTaches;
+
+        void LancerLong(string disque, string titre, string action, string arg)
+        {
+            if (tachesDisque.ContainsKey(disque)) { MessageBox.Show(Win, T("Une opération est déjà en cours sur ce disque : attends qu'elle se termine."), "Optimiseur PC"); return; }
+            TacheDisque td = new TacheDisque { Disque = disque, Titre = titre, Debut = DateTime.Now };
+            StackPanel sp = new StackPanel();
+            DockPanel tete = new DockPanel();
+            Button annuler = new Button { Content = T("Annuler"), Style = (Style)Win.FindResource("Btn2"), Padding = new Thickness(12, 4, 12, 4), FontSize = 12.5 };
+            DockPanel.SetDock(annuler, Dock.Right);
+            tete.Children.Add(annuler);
+            tete.Children.Add(new TextBlock { Text = titre, FontWeight = FontWeights.SemiBold, Foreground = Brush("White"), VerticalAlignment = VerticalAlignment.Center });
+            sp.Children.Add(tete);
+            td.Pb = new ProgressBar { Height = 8, Margin = new Thickness(0, 8, 0, 4), Maximum = 100, IsIndeterminate = true };
+            sp.Children.Add(td.Pb);
+            td.Txt = new TextBlock { Text = T("Démarrage…"), FontSize = 12.5, Foreground = Brush("#C8C8D8"), TextWrapping = TextWrapping.Wrap };
+            sp.Children.Add(td.Txt);
+            td.Ui = new Border { Child = sp, Background = Brush("#22223A"), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 6, 0, 0) };
+            C<StackPanel>("spTachesDisque").Children.Add(td.Ui);
+            C<Border>("bdTachesDisque").Visibility = Visibility.Visible;
+            annuler.Click += (o, e) =>
+            {
+                if (MessageBox.Show(Win, T("Arrêter cette opération ?") + "\n\n" + titre + "\n\n" + T("Un effacement arrêté en cours laisse le disque à moitié effacé : il faudra le relancer."), "Optimiseur PC", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                ArreterTache(td);
+            };
+            tachesDisque[disque] = td;
+            Log(""); Log("▶ " + titre);
+
+            string args = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + moteur + "\" -Action " + action + " -Dossier \"" + dossier + "\" -Arg \"" + arg.Replace("\"", "'") + "\"";
+            ProcessStartInfo psi = new ProcessStartInfo("powershell.exe", args) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+            Encoding oem = Encoding.GetEncoding(CultureInfo.CurrentCulture.TextInfo.OEMCodePage);
+            psi.StandardOutputEncoding = oem; psi.StandardErrorEncoding = oem;
+            Process pr = new Process { StartInfo = psi, EnableRaisingEvents = true };
+            pr.OutputDataReceived += (s2, e2) => { if (e2.Data != null) Win.Dispatcher.BeginInvoke(new Action(() => Ligne(e2.Data))); };
+            pr.ErrorDataReceived += (s2, e2) => { if (!string.IsNullOrWhiteSpace(e2.Data)) Win.Dispatcher.BeginInvoke(new Action(() => Log("  [!] " + e2.Data))); };
+            pr.Exited += (s2, e2) => Win.Dispatcher.BeginInvoke(new Action(async () =>
+            {
+                FinTache(td);
+                Bulle(T("Opération terminée"), titre);
+                if (!occupe && tachesDisque.Count == 0) await LireDisques();
+            }));
+            td.P = pr;
+            pr.Start(); pr.BeginOutputReadLine(); pr.BeginErrorReadLine();
+
+            if (minuterieTaches == null)
+            {
+                minuterieTaches = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
+                minuterieTaches.Tick += (o, e) => { foreach (TacheDisque t in tachesDisque.Values) AfficherTache(t); };
+            }
+            minuterieTaches.Start();
+        }
+
+        void AfficherTache(TacheDisque td)
+        {
+            TimeSpan ecoule = DateTime.Now - td.Debut;
+            td.Txt.Text = td.Dernier + (td.Dernier != "" ? "   •   " : "") + T("Durée") + " : " + ((int)ecoule.TotalHours).ToString() + " h " + ecoule.Minutes.ToString("00") + " min";
+        }
+
+        void ProgresTache(string[] p)
+        {
+            // DISKPROG | disque | pourcentage (-1 = inconnu) | texte
+            TacheDisque td;
+            if (p.Length < 3 || !tachesDisque.TryGetValue(p[1], out td)) return;
+            int pc; int.TryParse(p[2], out pc);
+            td.Pb.IsIndeterminate = pc < 0;
+            if (pc >= 0) td.Pb.Value = pc;
+            td.Dernier = (pc >= 0 ? pc + " %  -  " : "") + (p.Length > 3 ? p[3] : "");
+            AfficherTache(td);
+        }
+
+        void FinTache(TacheDisque td)
+        {
+            if (!tachesDisque.ContainsKey(td.Disque)) return;
+            tachesDisque.Remove(td.Disque);
+            C<StackPanel>("spTachesDisque").Children.Remove(td.Ui);
+            if (tachesDisque.Count == 0) { C<Border>("bdTachesDisque").Visibility = Visibility.Collapsed; if (minuterieTaches != null) minuterieTaches.Stop(); }
+        }
+
+        void ArreterTache(TacheDisque td)
+        {
+            // On arrête le moteur ET ce qu'il a lancé (chkdsk, diskpart)
+            try { Process.Start(new ProcessStartInfo("taskkill.exe", "/PID " + td.P.Id + " /T /F") { CreateNoWindow = true, UseShellExecute = false }).WaitForExit(5000); } catch { }
+            Log(titreArret(td));
+            FinTache(td);
+        }
+
+        string titreArret(TacheDisque td) { return "■ " + td.Titre + " : " + T("arrêté."); }
+
+        async Task RemiseAZero(string num, string nomDisque, string style, string fs, double taille)
+        {
+            int heures = Math.Max(1, (int)Math.Round(taille / 1073741824.0 / 360));
+            if (MessageBox.Show(Win, "REMISE À ZÉRO COMPLÈTE du disque " + num + " (" + nomDisque + ") ?\n\nDes zéros sont écrits sur TOUT le disque : le disque en profite pour remplacer ses secteurs abîmés par des secteurs de réserve. C'est ce que font les outils payants de « formatage bas niveau ».\n\n⚠ TOUT le contenu est EFFACÉ DÉFINITIVEMENT.\nDurée : environ " + heures + " heure(s) sur un disque interne, beaucoup plus en USB.\nÀ la fin : une partition " + fs + " (" + style + ") prête à l'emploi.\n\nSi le disque contient des fichiers importants, copie-les d'abord.",
+                "Remise à zéro complète", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show(Win, "Dernière confirmation : effacer DÉFINITIVEMENT tout le disque " + num + " (" + nomDisque + ") ?", "Remise à zéro complète", MessageBoxButton.YesNo, MessageBoxImage.Stop, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            LancerLong(num, T("Remise à zéro complète du disque") + " " + num + " — " + nomDisque, "DisqueZero", num + "|" + style + "|" + fs); await Task.FromResult(0);
+        }
+
+        ContextMenu MenuPartition(Seg s)
+        {
+            ContextMenu m = new ContextMenu();
+            m.Items.Add(new MenuItem { Header = s.Titre + " — " + Taille(s.Taille), IsEnabled = false, FontWeight = FontWeights.SemiBold });
+            m.Items.Add(new Separator());
+            if (s.Libre)
+            {
+                m.Items.Add(ElementMenu("Créer une partition ici…", "\uE710", async () => { ChoisirPartition(s); await Task.FromResult(0); }));
+            }
+            else
+            {
+                string id = s.Disque + "|" + s.Num;
+                bool aNum = s.Num != "";
+                if (s.Lettre == "" && aNum && !s.Protegee) m.Items.Add(ElementMenu("Rendre accessible (lui donner une lettre)", "\uE8A7", async () =>
+                {
+                    await Executer("Disques", false, new Etape("PartAcces", id, "Rendre accessible " + s.Titre));
+                    segChoisi = null; await LireDisques();
+                }));
+                if (s.Lettre != "") m.Items.Add(ElementMenu("Ouvrir dans l'Explorateur", "\uE838", async () => { Process.Start("explorer.exe", s.Lettre + "\\"); await Task.FromResult(0); }));
+                if (!s.Protegee && aNum) m.Items.Add(ElementMenu("Agrandir ou réduire…", "\uE740", async () => { ChoisirPartition(s); await Task.FromResult(0); }));
+                if (aNum) m.Items.Add(ElementMenu("Vérifier l'état (sans rien modifier)", "\uE9D5", async () => await Executer("Disques", false, new Etape("PartVerifier", id, "Vérification de " + s.Titre))));
+                if (aNum && !s.Protegee) m.Items.Add(ElementMenu("Réparer les erreurs", "\uE90F", async () =>
+                {
+                    string msg = s.Type == "Windows"
+                        ? "Réparer " + s.Titre + " ?\n\nLa partition de Windows ne peut être réparée qu'au redémarrage : la réparation se fera au prochain démarrage du PC (quelques minutes)."
+                        : "Réparer " + s.Titre + " ?\n\nLa partition sera indisponible quelques instants. Ferme d'abord les fichiers ouverts dessus.";
+                    if (!Confirmer(msg)) return;
+                    await Executer("Disques", false, new Etape("PartReparer", id, "Réparation de " + s.Titre));
+                }));
+                if (aNum && s.Lettre != "") m.Items.Add(ElementMenu("Réparer les secteurs défectueux (garde les fichiers)", "\uE90F", async () =>
+                {
+                    if (!Confirmer("Réparer les secteurs défectueux de " + s.Titre + " ?\n\nChaque secteur est relu ; les fichiers sont conservés. C'est long (plusieurs heures pour une grosse partition)." + (s.Type == "Windows" ? "\n\nPour Windows, cela se fera au prochain redémarrage." : ""))) return;
+                    LancerLong(s.Disque, T("Réparation des secteurs de") + " " + s.Titre, "DisqueSecteurs", s.Disque + "|" + s.Num); await Task.FromResult(0);
+                }));
+                if (aNum && !s.Protegee && s.Type != "Windows")
+                {
+                    MenuItem fmt = ElementMenu("Formater", "\uE74D", null);
+                    fmt.Items.Add(ElementMenu("NTFS (Windows, disques internes)", null, async () => await FormaterPartition(s, "NTFS")));
+                    fmt.Items.Add(ElementMenu("exFAT (clés USB, Mac, consoles)", null, async () => await FormaterPartition(s, "exFAT")));
+                    fmt.Items.Add(ElementMenu("FAT32 (anciens appareils, 32 Go max)", null, async () => await FormaterPartition(s, "FAT32"), s.Taille <= 34359738368.0));
+                    m.Items.Add(fmt);
+                    m.Items.Add(ElementMenu("Supprimer la partition", "\uE74D", async () => await SupprimerPartition(s)));
+                }
+            }
+            m.Items.Add(new Separator());
+            m.Items.Add(ElementMenu("Santé du disque", "\uE9D9", async () => await Executer("Disques", false, new Etape("DisqueSante", s.Disque, "Santé du disque " + s.Disque))));
+            return m;
+        }
+
+        async Task FormaterPartition(Seg s, string fs)
+        {
+            if (MessageBox.Show(Win, "FORMATER " + s.Titre + " (" + Taille(s.Taille) + ") en " + fs + " ?\n\n⚠ TOUS LES FICHIERS qu'elle contient seront EFFACÉS DÉFINITIVEMENT.\nIl n'y a pas de corbeille ni de retour en arrière.\n\nAs-tu copié ailleurs tout ce qui est important ?",
+                "Formater une partition", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show(Win, "Dernière confirmation : effacer tout le contenu de " + s.Titre + " ?", "Formater une partition", MessageBoxButton.YesNo, MessageBoxImage.Stop, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            string nom = (s.Nom != "" ? s.Nom : "Données").Replace("|", " ");
+            await Executer("Disques", false, new Etape("PartFormater", s.Disque + "|" + s.Num + "|" + fs + "|" + nom, "Formatage de " + s.Titre));
+            segChoisi = null; await LireDisques();
+        }
+
+        async Task EffacerDisque(string num, string nomDisque, string fs, string style)
+        {
+            if (MessageBox.Show(Win, "EFFACER TOUT LE DISQUE " + num + " (" + nomDisque + ") ?\n\n⚠ TOUTES les partitions et TOUS les fichiers de ce disque seront EFFACÉS DÉFINITIVEMENT.\nIl n'y a pas de corbeille ni de retour en arrière.\n\nEnsuite, le disque aura une seule partition en " + fs + " (" + style + "), prête à l'emploi.\n\nAs-tu copié ailleurs tout ce qui est important ?",
+                "Effacer un disque", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show(Win, "Dernière confirmation : effacer TOUT le disque " + num + " (" + nomDisque + ") ?", "Effacer un disque", MessageBoxButton.YesNo, MessageBoxImage.Stop, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            await Executer("Disques", false, new Etape("DisqueEffacer", num + "|" + fs + "|Données|" + style, "Effacement du disque " + num));
+            segChoisi = null; await LireDisques();
+        }
+
+        async Task SupprimerPartition(Seg s)
+        {
+            if (MessageBox.Show(Win, "SUPPRIMER " + s.Titre + " (" + Taille(s.Taille) + ") ?\n\n⚠ TOUS LES FICHIERS qu'elle contient seront PERDUS DÉFINITIVEMENT.\nIl n'y a pas de corbeille ni de retour en arrière.\n\nAs-tu copié ailleurs tout ce qui est important ?\n\nContinuer ?", "Supprimer une partition", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            await Executer("Partitions", false, new Etape("PartSuppr", s.Disque + "|" + s.Num, "Suppression de la partition"));
+            segChoisi = null; await LireDisques();
+        }
+
+        // ------------------------------------------------ v1.9.4.1 : quoi de neuf après une mise à jour
+        static readonly string[] Nouveautes = {
+            "Nouvel accueil : bouclier de protection, note de santé et gros bouton « Analyser » qui vérifie tout puis propose les réparations.",
+            "Menu plus court : les outils techniques sont rangés dans « Outils avancés ».",
+            "Démarrage plus rapide.",
+            "Disques et partitions : clic droit pour vérifier, réparer, formater, rendre accessible une partition cachée, tester la surface, réparer les secteurs défectueux ou remettre un disque à zéro.",
+            "Pastille de santé sur chaque disque.",
+            "Mode Jeu automatique quand un jeu se lance, et coupé au redémarrage du PC.",
+            "Bloqueur de publicités remis tout seul sur chaque nouvelle carte réseau.",
+            "Thème clair ou sombre, ou comme Windows (Réglages).",
+            "Résumé de l'entretien de la semaine près de l'horloge."
+        };
+
+        void QuoiDeNeuf()
+        {
+            string vue = LireReglage("VersionVue", "");
+            EcrireReglage("VersionVue", VersionApp);
+            bool dejaInstalle = vue != "" || LireReglage("ConfigAuto", "") != "";   // les versions d'avant la 1.9.4.1 n'enregistraient pas la version vue
+            if (!dejaInstalle || vue == VersionApp) return;   // première installation, ou rien de nouveau
+            Window w = new Window { Owner = Win, Width = 560, SizeToContent = SizeToContent.Height, WindowStartupLocation = WindowStartupLocation.CenterOwner, ResizeMode = ResizeMode.NoResize,
+                                    Title = "Optimiseur PC", Background = (System.Windows.Media.Brush)Win.Resources["FondCarte"] ?? Brush("#1B1B28"), WindowStyle = WindowStyle.ToolWindow };
+            StackPanel sp = new StackPanel { Margin = new Thickness(26, 22, 26, 20) };
+            sp.Children.Add(new TextBlock { Text = T("Quoi de neuf ?"), FontSize = 22, FontWeight = FontWeights.SemiBold, Foreground = Brush("#4F8CFF") });
+            sp.Children.Add(new TextBlock { Text = T("L'Optimiseur vient de passer à la version") + " " + VersionApp + ".", Foreground = Brush("#9A9AB0"), Margin = new Thickness(0, 4, 0, 14) });
+            List<string> lignes = new List<string>();
+            // 1) note intégrée à l'exe à la compilation (toujours la bonne, même installé par clé USB) ; 2) note reçue avec la mise à jour
+            string notesMaj = "";
+            try { using (Stream rs = Assembly.GetExecutingAssembly().GetManifestResourceStream("notes_version.txt")) if (rs != null) using (StreamReader rd = new StreamReader(rs, Encoding.UTF8)) notesMaj = rd.ReadToEnd().Trim().Replace("\r\n", "\\n").Replace("\n", "\\n"); } catch { }
+            if (notesMaj == "" && LireReglage("NotesMajVersion", "") == VersionApp) notesMaj = LireReglage("NotesMaj", "");
+            if (notesMaj.Trim() != "") lignes.AddRange(notesMaj.Replace("\\n", "\n").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries));
+            else if (VersionApp == "1.9.4.1") lignes.AddRange(Nouveautes);
+            if (lignes.Count == 0) return;
+            foreach (string n in lignes)
+            {
+                DockPanel l = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
+                TextBlock puce = new TextBlock { Text = "\uE73E", FontFamily = new FontFamily("Segoe MDL2 Assets"), Foreground = Brush("#2FB574"), Margin = new Thickness(0, 3, 10, 0) };
+                DockPanel.SetDock(puce, Dock.Left);
+                l.Children.Add(puce);
+                l.Children.Add(new TextBlock { Text = T(n), TextWrapping = TextWrapping.Wrap, Foreground = (System.Windows.Media.Brush)Win.Resources["TexteFort"] ?? Brush("White"), FontSize = 13.5 });
+                sp.Children.Add(l);
+            }
+            Button ok = new Button { Content = T("C'est parti !"), Style = (Style)Win.FindResource("BtnGo"), HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0), Padding = new Thickness(22, 8, 22, 8) };
+            ok.Click += (o, e) => w.Close();
+            sp.Children.Add(ok);
+            w.Content = sp;
+            w.ShowDialog();
         }
 
         void AjouterBoutonFermer(StackPanel sp)
@@ -1680,7 +2056,7 @@ namespace OptimiseurPC
             if (m.TempZone > 0) lignes.Add("Capteur carte mère (ACPI) : " + m.TempZone.ToString("0") + " °C");
             if (m.TempCpu <= 0) lignes.Add("Processeur : Windows ne fournit pas sa température sur ce PC");
             tt.Text = titre.Count > 0 ? string.Join("  •  ", titre) : "—";
-            tt.Foreground = pire >= 3 ? Brush("#FF5A5A") : pire >= 2 ? Brush("#FFB040") : pire >= 1 ? Brush("#2FB574") : Brushes.White;
+            tt.Foreground = pire >= 3 ? Brush("#FF5A5A") : pire >= 2 ? Brush("#FFB040") : pire >= 1 ? Brush("#2FB574") : Brush("White");
             ts.Text = string.Join("\n", lignes);
             ts.Foreground = Brush("#9A9AB0");
             C<Button>("btnCpuTemp").Visibility = m.TempCpu > 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -1836,7 +2212,7 @@ namespace OptimiseurPC
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             StackPanel t = new StackPanel();
-            t.Children.Add(new TextBlock { Text = nom, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap });
+            t.Children.Add(new TextBlock { Text = nom, FontWeight = FontWeights.SemiBold, Foreground = Brush("White"), TextWrapping = TextWrapping.Wrap });
             t.Children.Add(new TextBlock { Text = (classe != "" ? classe + " — " : "") + ExpliquerProbleme(pb), FontSize = 12, Foreground = Brush("#9A9AB0"), TextWrapping = TextWrapping.Wrap });
             g.Children.Add(t);
             StackPanel bs = new StackPanel { Orientation = Orientation.Horizontal };
@@ -1892,7 +2268,7 @@ namespace OptimiseurPC
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             StackPanel t = new StackPanel();
-            t.Children.Add(new TextBlock { Text = p[1], Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis });
+            t.Children.Add(new TextBlock { Text = p[1], Foreground = Brush("White"), TextTrimming = TextTrimming.CharacterEllipsis });
             t.Children.Add(new TextBlock { Text = p[2] + " — version " + p[3], FontSize = 12, Foreground = Brush("#9A9AB0"), TextTrimming = TextTrimming.CharacterEllipsis });
             g.Children.Add(t);
             string date = p[4];
@@ -1912,8 +2288,96 @@ namespace OptimiseurPC
             Apparaitre(carte);
         }
 
+        // ------------------------------------------------ v1.9.4.1 : résumé de l'entretien de la semaine (bulle près de l'horloge)
+        void ResumeEntretien()
+        {
+            try
+            {
+                string f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OptimiseurPC", "resume_entretien.txt");
+                if (!File.Exists(f)) return;
+                string[] r = File.ReadAllText(f).Trim().Split('|');
+                if (r.Length < 4 || string.Compare(r[0], LireReglage("ResumeVu", ""), StringComparison.Ordinal) <= 0) return;
+                EcrireReglage("ResumeVu", r[0]);
+                double gagne = Nb(r[1]); int menaces, mauvais; int.TryParse(r[2], out menaces); int.TryParse(r[3], out mauvais);
+                string texte = (gagne >= 104857600 ? Taille(gagne) + " " + T("libérés") : T("PC déjà propre"))
+                             + "  •  " + (menaces == 0 ? T("aucune menace") : menaces + " " + T("menace(s) bloquée(s)"))
+                             + "  •  " + (mauvais == 0 ? T("disques en bon état") : T("un disque à surveiller !"))
+                             + "  •  " + T("logiciels et antivirus à jour");
+                Bulle(T("Entretien de la semaine"), texte);
+            }
+            catch { }
+        }
+
+        // ------------------------------------------------ v1.9.4.1 : mode Jeu automatique
+        DispatcherTimer minuterieJeu;
+        bool modeJeuActif, jeuAutoActif;
+        DateTime dernierJeuVu = DateTime.MinValue;
+        static readonly string[] DossiersJeux = { "\\steamapps\\common\\", "\\epic games\\", "\\gog galaxy\\games\\", "\\gog games\\", "\\ea games\\", "\\origin games\\",
+                                                  "\\ubisoft game launcher\\games\\", "\\riot games\\", "\\xboxgames\\", "\\battlestate games\\", "\\rockstar games\\" };
+        static readonly string[] PasDesJeux = { "\\epic games\\launcher\\", "\\riot client\\", "\\steamapps\\common\\steamworks shared\\", "\\steamapps\\common\\steam controller configs\\",
+                                                "\\rockstar games\\launcher\\", "\\rockstar games\\social club\\", "crashhandler", "crashreport", "launcher", "redist", "setup", "installer", "unitycrashhandler", "easyanticheat", "battleye" };
+
+        void DemarrerJeuAuto()
+        {
+            CheckBox c = C<CheckBox>("chkJeuAuto");
+            c.IsChecked = LireReglage("JeuAuto", "1") == "1";
+            c.Checked += (o, e) => EcrireReglage("JeuAuto", "1");
+            c.Unchecked += (o, e) => EcrireReglage("JeuAuto", "0");
+            minuterieJeu = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
+            minuterieJeu.Tick += async (o, e) => await VerifierJeu();
+            minuterieJeu.Start();
+        }
+
+        static string JeuEnCours()
+        {
+            try
+            {
+                using (ManagementObjectSearcher q = new ManagementObjectSearcher("SELECT ExecutablePath FROM Win32_Process"))
+                    foreach (ManagementObject mo in q.Get())
+                    {
+                        string ch = mo["ExecutablePath"] as string;
+                        if (string.IsNullOrEmpty(ch)) continue;
+                        string l = ch.ToLowerInvariant();
+                        bool jeu = false;
+                        foreach (string d in DossiersJeux) if (l.Contains(d)) { jeu = true; break; }
+                        if (!jeu) continue;
+                        foreach (string x in PasDesJeux) if (l.Contains(x)) { jeu = false; break; }
+                        if (!jeu) continue;
+                        string nom = "";
+                        try { nom = FileVersionInfo.GetVersionInfo(ch).ProductName; } catch { }
+                        return string.IsNullOrWhiteSpace(nom) ? Path.GetFileNameWithoutExtension(ch) : nom.Trim();
+                    }
+            }
+            catch { }
+            return null;
+        }
+
+        async Task VerifierJeu()
+        {
+            if (LireReglage("JeuAuto", "1") != "1") return;
+            string jeu = await Task.Run(() => JeuEnCours());
+            if (jeu != null)
+            {
+                dernierJeuVu = DateTime.Now;
+                if (!modeJeuActif && !occupe)
+                {
+                    jeuAutoActif = true;
+                    Log(""); Log("▶ " + T("Jeu détecté") + " : " + jeu);
+                    await Lancer("ModeJeu", "on");
+                    Bulle(T("Mode Jeu activé"), jeu + " — " + T("toute la puissance du PC pour ton jeu."));
+                }
+            }
+            else if (jeuAutoActif && modeJeuActif && (DateTime.Now - dernierJeuVu).TotalSeconds > 60)
+            {
+                jeuAutoActif = false;
+                await Lancer("ModeJeu", "off");
+                Bulle(T("Mode Jeu désactivé"), T("Le jeu est fermé : tout est revenu à la normale."));
+            }
+        }
+
         void EtatJeu(bool actif)
         {
+            modeJeuActif = actif;
             TextBlock t = C<TextBlock>("txtGameState");
             t.Text = actif ? "ACTIVÉ — bon jeu !" : "Désactivé";
             t.Foreground = actif ? Brush("#2FB574") : Brush("#9A9AB0");
@@ -1949,7 +2413,7 @@ namespace OptimiseurPC
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(190) });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             g.Children.Add(new TextBlock { Text = cle, Foreground = Brush("#9A9AB0"), TextWrapping = TextWrapping.Wrap });
-            TextBox v = new TextBox { Text = val, IsReadOnly = true, BorderThickness = new Thickness(0), Background = Brushes.Transparent, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, ToolTip = "Tu peux sélectionner ce texte pour le copier." };
+            TextBox v = new TextBox { Text = val, IsReadOnly = true, BorderThickness = new Thickness(0), Background = Brushes.Transparent, Foreground = Brush("White"), TextWrapping = TextWrapping.Wrap, ToolTip = "Tu peux sélectionner ce texte pour le copier." };
             Grid.SetColumn(v, 1);
             g.Children.Add(v);
             grilleSys.Children.Add(g);
@@ -1996,7 +2460,7 @@ namespace OptimiseurPC
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             StackPanel t = new StackPanel();
             StackPanel titre = new StackPanel { Orientation = Orientation.Horizontal };
-            titre.Children.Add(new TextBlock { Text = nom, FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White });
+            titre.Children.Add(new TextBlock { Text = nom, FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = Brush("White") });
             titre.Children.Add(new Border { Background = Brush("#2A2A48"), CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
                                             Child = new TextBlock { Text = version, FontSize = 11.5, Foreground = Brush("#9AB8FF") } });
             t.Children.Add(titre);
@@ -2076,7 +2540,7 @@ namespace OptimiseurPC
             if (active) menacesActives++;
             Border carte = Carte(active ? "#FF5A5A" : "#2FB574");
             StackPanel s = new StackPanel();
-            s.Children.Add(new TextBlock { Text = p[1] + "  —  " + p[4], FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap });
+            s.Children.Add(new TextBlock { Text = p[1] + "  —  " + p[4], FontWeight = FontWeights.SemiBold, Foreground = Brush("White"), TextWrapping = TextWrapping.Wrap });
             s.Children.Add(new TextBlock { Text = p[5] + "  •  " + p[3], FontSize = 12, Foreground = Brush("#9A9AB0"), TextWrapping = TextWrapping.Wrap });
             carte.Child = s;
             C<StackPanel>("spThreats").Children.Add(carte);
@@ -2365,16 +2829,16 @@ namespace OptimiseurPC
             TextBlock t = C<TextBlock>("txtMaj");
             if (p[1] == "ajour") t.Text = "Optimiseur à jour (v" + VersionApp + ").";
             else if (p[1] == "aucune") { t.Text = "Dernière vérification : " + DateTime.Now.ToString("dd/MM/yyyy HH:mm") + " (" + (p.Length > 2 ? p[2] : "") + ")."; }
-            else if (p[1] == "prete" && p.Length > 3) AppliquerMaj(p[2], p[3]);
+            else if (p[1] == "prete" && p.Length > 3) AppliquerMaj(p[2], p[3], p.Length > 4 ? p[4] : "");
         }
 
-        void AppliquerMaj(string version, string fichier)
+        void AppliquerMaj(string version, string fichier, string notes = "")
         {
             if (occupe && !majVisible)
             {
                 // une opération lancée par l'utilisateur est en cours (partition, clé USB...) : on ne quitte pas au milieu
                 if (majEnAttente == null) Log("Nouvelle version " + version + " prête : installation dès la fin de l'opération en cours.");
-                majEnAttente = new string[] { version, fichier };
+                majEnAttente = new string[] { version, fichier, notes };
                 return;
             }
             try
@@ -2386,7 +2850,11 @@ namespace OptimiseurPC
                 try { File.Move(fichier, exe); }
                 catch { try { File.Move(ancien, exe); } catch { } throw; }
                 Log("Nouvelle version " + version + " installée : redémarrage de l'Optimiseur.");
-                Bulle("Optimiseur PC mis à jour", "Version " + version + " installée. Il redémarre tout seul.");
+                // L'explication de la mise à jour est gardée pour l'écran « Quoi de neuf ? »
+                EcrireReglage("NotesMaj", notes ?? ""); EcrireReglage("NotesMajVersion", version);
+                string resume = string.IsNullOrWhiteSpace(notes) ? T("Il redémarre tout seul.") : notes.Replace("\\n", " • ");
+                if (resume.Length > 200) resume = resume.Substring(0, 197) + "…";
+                Bulle(T("Optimiseur PC mis à jour") + " (v" + version + ")", resume);
                 Process.Start(new ProcessStartInfo(exe, Win.IsVisible ? "/apresmaj" : "/apresmaj /reduit") { UseShellExecute = true });
                 Quitter();
             }
@@ -2409,7 +2877,39 @@ namespace OptimiseurPC
             try { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\OptimiseurPC")) k.SetValue(nom, valeur); } catch { }
         }
 
-        static SolidColorBrush Brush(string hex) { return (SolidColorBrush)new BrushConverter().ConvertFromString(hex); }
+        // ------------------------------------------------ v1.9.4.1 : thème clair / sombre / comme Windows
+        // Les couleurs de l'interface sont celles du thème sombre ; en thème clair, chacune est remplacée par sa version claire.
+        public static bool Clair;
+        static readonly Dictionary<string, string> PaletteClaire = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) {
+            // fonds et bordures
+            { "#111119", "#F3F3F7" }, { "#16161F", "#F6F6F9" }, { "#15151F", "#F6F6F9" }, { "#1B1B27", "#ECECF2" }, { "#1B1B28", "#FFFFFF" }, { "#1C1C2A", "#F4F4F8" },
+            { "#0E0E15", "#FAFAFC" }, { "#22222F", "#F7F7FB" }, { "#26263A", "#EFEFF6" }, { "#22223A", "#EEF1F8" }, { "#23233A", "#E9E9F2" }, { "#2A2A48", "#DCE6FF" },
+            { "#2A2A3C", "#E2E2EA" }, { "#2E2E48", "#E2E2EA" }, { "#33334A", "#E4E4EC" }, { "#44445A", "#C8C8D4" }, { "#26263C", "#E2E2EA" }, { "#1E2433", "#EEF3FF" },
+            { "#1B2B22", "#E6F6EE" }, { "#2E2618", "#FFF4E0" }, { "#331B1B", "#FDE8E8" }, { "#3A1F24", "#FDE8E8" }, { "#2B2430", "#F5EEF8" }, { "#1E1E33", "#EEF1F8" },
+            // textes
+            { "White", "#1A1A24" }, { "#FFFFFF", "#1A1A24" }, { "#E6E6F0", "#22222C" }, { "#E8E8F0", "#1A1A24" }, { "#F0F0F8", "#1A1A24" }, { "#C8C8D8", "#3A3A4A" },
+            { "#9A9AB0", "#5E5E70" }, { "#A8A8BC", "#5E5E70" }, { "#8A8AA0", "#5E5E70" }, { "#6A6A85", "#6A6A7A" }, { "#A8D8B0", "#2E5E3A" },
+            { "#FFD0D0", "#A02020" }, { "#FF9A9A", "#C03030" }, { "#FF7A7A", "#C83A3A" }, { "#FF8A8A", "#C83A3A" }, { "#F0D8B0", "#7A5200" }, { "#F0C8C8", "#8A2A2A" },
+            { "#FFD27A", "#8A5A00" }, { "#9AB8FF", "#2F5FD0" },
+            // couleurs vives : un peu plus foncées pour rester lisibles sur fond blanc
+            { "#FFB040", "#C27400" }, { "#2FB574", "#1E8A55" }, { "#4F8CFF", "#2F6FEB" }, { "#FF5A5A", "#D93636" }, { "#8A6FD8", "#6F55C2" }
+        };
+
+        static bool WindowsEnClair()
+        {
+            try { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize")) return k != null && Convert.ToInt32(k.GetValue("AppsUseLightTheme", 0)) == 1; }
+            catch { return false; }
+        }
+
+        static string Couleur(string c) { string v; return Clair && c != null && PaletteClaire.TryGetValue(c, out v) ? v : c; }
+
+        static string XamlAuTheme(string xaml)
+        {
+            if (!Clair) return xaml;
+            return System.Text.RegularExpressions.Regex.Replace(xaml, "\"(#[0-9A-Fa-f]{6}|White)\"", m => "\"" + Couleur(m.Groups[1].Value) + "\"");
+        }
+
+        static SolidColorBrush Brush(string hex) { return (SolidColorBrush)new BrushConverter().ConvertFromString(Couleur(hex)); }
 
         // ------------------------------------------------------ actions groupées
         async Task AvecMesureEspace(TextBlock cible, string titre, List<Etape> l)

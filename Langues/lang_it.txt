@@ -527,3 +527,74 @@
 527	Strumenti tecnici per i curiosi: dischi, driver, VPN, quarantena, risoluzione problemi... Tutto funziona già automaticamente senza di essi.
 528	Controlla tutto il PC (protezione, spazio, memoria, dischi...) poi propone di riparare ciò che non va. Nulla viene modificato senza il tuo consenso.
 529	Processore, scheda grafica, temperature, memoria, dischi, cosa occupa spazio...
+530	Salute del disco
+531	Crea una partizione qui…
+532	Apri in Esplora file
+533	Estendi o riduci…
+534	Controlla lo stato (non modifica nulla)
+535	Ripara gli errori
+536	Formatta
+537	NTFS (Windows, dischi interni)
+538	exFAT (chiavette USB, Mac, console)
+539	FAT32 (vecchi dispositivi, max 32 GB)
+540	Elimina la partizione
+541	Attendi, un'operazione è già in corso.
+542	Suggerimento: clic destro su un disco o una partizione per aprirla, controllarne lo stato, ripararla, formattarla o vedere la salute del disco.
+543	Rendila accessibile (assegna una lettera)
+544	Cancella tutto il disco e preparalo
+545	Test di superficie (sola lettura, non modifica nulla)
+546	Ripara i settori danneggiati (conserva i file)
+547	GPT + NTFS (PC recenti, consigliato)
+548	GPT + exFAT (chiavette USB, Mac, console)
+549	MBR + NTFS (PC vecchi)
+550	MBR + exFAT (TV, decoder, autoradio, console)
+551	MBR + FAT32 (dispositivi molto vecchi, max 32 GB)
+552	Azzeramento completo (recuperare un disco guasto)
+553	Azzeramento completo (inutile su un SSD)
+554	Converti in GPT
+555	Converti in MBR
+556	Converti in GPT (il disco deve essere vuoto)
+557	Converti in MBR (il disco deve essere vuoto)
+558	disco di Windows
+559	Operazioni in corso
+560	Puoi continuare a usare l'Ottimizzatore e il PC. Non scollegare il disco interessato.
+561	È in corso un'operazione su un disco. Chiudere l'Ottimizzatore la interrompe (il disco può restare cancellato o riparato a metà).
+562	Uscire comunque?
+563	Avvio…
+564	Interrompere questa operazione?
+565	Una cancellazione interrotta lascia il disco cancellato a metà: bisognerà rilanciarla.
+566	Operazione terminata
+567	Durata
+568	interrotta.
+569	Test di superficie del disco
+570	Riparazione dei settori del disco
+571	Riparazione dei settori di
+572	Azzeramento completo del disco
+573	È già in corso un'operazione su questo disco: attendi che finisca.
+574	Dettagli tecnici
+575	Nascondi i dettagli tecnici
+576	Aspetto
+577	Scuro
+578	Chiaro
+579	Come Windows
+580	L'Ottimizzatore deve riavviarsi per cambiare aspetto. Riavviare ora?
+581	Novità
+582	L'Ottimizzatore è appena passato alla versione
+583	Si parte!
+584	Gioco rilevato
+585	Modalità Gioco attivata
+586	tutta la potenza del PC per il tuo gioco.
+587	Modalità Gioco disattivata
+588	Il gioco è chiuso: tutto è tornato normale.
+589	Attiva da sola quando parte un gioco (Steam, Epic, GOG, EA, Ubisoft, Riot, Battle.net, Xbox) e disattiva quando si chiude
+590	Optimiseur PC aggiornato
+591	Si riavvia da solo.
+592	Manutenzione della settimana
+593	liberati
+594	PC già pulito
+595	nessuna minaccia
+596	minaccia/e bloccata/e
+597	dischi in buono stato
+598	un disco da tenere d'occhio!
+599	programmi e antivirus aggiornati
+600	Impostazioni

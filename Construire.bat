@@ -13,7 +13,7 @@ if not exist "%FW%\csc.exe" (
   exit /b 1
 )
 set "WPF=/r:"%FW%\WPF\PresentationFramework.dll" /r:"%FW%\WPF\PresentationCore.dll" /r:"%FW%\WPF\WindowsBase.dll" /r:"%FW%\System.Xaml.dll""
-set "VERSION=1.9.3"
+set "VERSION=1.9.4.2"
 set "DIST=%~dp0Distribution\OptimiseurPC_v%VERSION%"
 
 echo %time% [0/4]>> "%~dp0Journaux\etapes.txt"
@@ -27,11 +27,12 @@ echo       (seulement ce qui a change depuis la derniere fois)
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Moteur.ps1" -Action OutilsTelecharger -Arg "%~dp0Outils" -Dossier "%~dp0." >> "%~dp0Journaux\etapes.txt" 2>&1
 if errorlevel 1 (echo   ATTENTION : outils non mis a jour, voir Journaux\etapes.txt & set "AVERT=1")
 
+if not exist "%~dp0notes_version.txt" type nul > "%~dp0notes_version.txt"
 echo %time% [2/4]>> "%~dp0Journaux\etapes.txt"
 echo [2/4] Compilation de OptimiseurPC.exe...
 "%FW%\csc.exe" /nologo /codepage:65001 /target:winexe /optimize+ /out:OptimiseurPC.exe /win32manifest:app.manifest /win32icon:OptimiseurPC.ico ^
   %WPF% /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll ^
-  /resource:Interface.xaml,Interface.xaml /resource:Moteur.ps1,Moteur.ps1 ^
+  /resource:Interface.xaml,Interface.xaml /resource:Moteur.ps1,Moteur.ps1 /resource:notes_version.txt,notes_version.txt ^
   /resource:Langues\lang_fr.txt,lang_fr.txt /resource:Langues\lang_en.txt,lang_en.txt /resource:Langues\lang_es.txt,lang_es.txt /resource:Langues\lang_de.txt,lang_de.txt /resource:Langues\lang_it.txt,lang_it.txt /resource:Langues\lang_pt.txt,lang_pt.txt /resource:Langues\lang_nl.txt,lang_nl.txt /resource:Langues\lang_pl.txt,lang_pl.txt /resource:Langues\lang_ru.txt,lang_ru.txt /resource:Langues\lang_ar.txt,lang_ar.txt ^
   OptimiseurPC.cs Moniteur.cs > "%~dp0Journaux\construction_app.txt" 2>&1
 if errorlevel 1 (type "%~dp0Journaux\construction_app.txt" & goto echec)
@@ -48,6 +49,7 @@ echo [4/4] Preparation du dossier d'installation complet...
 if not exist "%DIST%" mkdir "%DIST%"
 copy /y "Installer_OptimiseurPC_v%VERSION%.exe" "%DIST%\" >nul
 copy /y "Controle_Intelligent_Applications.bat" "%DIST%\" >nul
+for %%A in ("%~dp0notes_version.txt") do if %%~zA GTR 0 copy /y "%~dp0notes_version.txt" "%DIST%\Nouveautes_v%VERSION%.txt" >nul
 if exist "%~dp0Outils\outils.json" robocopy "%~dp0Outils" "%DIST%\Outils" /MIR /NJH /NJS /NP /NFL /NDL >nul
 > "%DIST%\LISEZ-MOI.txt" (
   echo OPTIMISEUR PC v%VERSION% - cree par Cedric Boboch
